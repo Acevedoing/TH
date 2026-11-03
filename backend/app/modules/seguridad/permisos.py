@@ -1,0 +1,115 @@
+"""Catálogo de permisos y matriz de roles del sistema. `python -m app.seed` lo sincroniza con la BD."""
+
+from app.core.rbac import Alcance
+
+# codigo -> (modulo, descripcion)
+PERMISOS: dict[str, tuple[str, str]] = {
+    "usuarios:leer": ("seguridad", "Consultar usuarios"),
+    "usuarios:gestionar": ("seguridad", "Crear, modificar y desactivar usuarios y sus roles"),
+    "roles:leer": ("seguridad", "Consultar roles y permisos"),
+    "auditoria:leer": ("seguridad", "Consultar el registro de auditoría"),
+    "parametros:leer": ("parametros", "Consultar parámetros legales, festivos y SMLMV"),
+    "parametros:gestionar": ("parametros", "Registrar nuevas vigencias de parámetros legales"),
+    "colaboradores:leer": ("personal", "Consultar expedientes"),
+    "colaboradores:gestionar": ("personal", "Crear y modificar expedientes"),
+    "datos_sensibles:leer": ("personal", "Ver datos sensibles (Ley 1581)"),
+    "datos_sensibles:gestionar": ("personal", "Registrar datos sensibles (Ley 1581)"),
+    "contratos:leer": ("contratos", "Consultar contratos"),
+    "contratos:gestionar": ("contratos", "Crear, prorrogar y terminar contratos"),
+    "novedades:solicitar": ("tiempos", "Solicitar vacaciones, permisos y licencias"),
+    "novedades:leer": ("tiempos", "Consultar novedades"),
+    "novedades:aprobar": ("tiempos", "Aprobar o rechazar novedades"),
+    "prenomina:gestionar": ("tiempos", "Cerrar cortes y exportar prenómina"),
+    "formacion:leer": ("formacion", "Consultar capacitaciones y certificados"),
+    "formacion:gestionar": ("formacion", "Gestionar cursos, sesiones y matriz de formación"),
+    "bienestar:leer": ("bienestar", "Consultar plan de bienestar y beneficios"),
+    "bienestar:gestionar": ("bienestar", "Gestionar plan de bienestar y beneficios"),
+    "comites:leer": ("comites", "Consultar comités, actas y compromisos"),
+    "comites:gestionar": ("comites", "Gestionar comités, elecciones y actas"),
+    "convivencia_caso:gestionar": ("comites", "Gestionar casos del Comité de Convivencia (Ley 1010)"),
+    "encuestas:responder": ("encuestas", "Responder encuestas"),
+    "encuestas:gestionar": ("encuestas", "Diseñar y lanzar encuestas"),
+    "encuesta_resultado:ver": ("encuestas", "Ver resultados agregados de encuestas"),
+    "ciclo_vida:gestionar": ("ciclo_vida", "Gestionar onboarding y offboarding"),
+    "paz_salvo:aprobar": ("ciclo_vida", "Aprobar paz y salvo de un área"),
+    "analitica:ver": ("analitica", "Ver tableros de rotación, ausentismo y retención"),
+    "sst:leer": ("sst", "Consultar información de SST"),
+    "sst:gestionar": ("sst", "Gestionar dotación, EPP y profesiograma"),
+    "examenes_medicos:gestionar": ("sst", "Gestionar exámenes médicos y restricciones"),
+    "desempeno:evaluar": ("desempeno", "Diligenciar evaluaciones de desempeño"),
+    "desempeno:gestionar": ("desempeno", "Configurar ciclos y competencias de desempeño"),
+}
+
+_COLABORADOR = [
+    "colaboradores:leer",
+    "novedades:solicitar",
+    "novedades:leer",
+    "formacion:leer",
+    "bienestar:leer",
+    "encuestas:responder",
+    "desempeno:evaluar",
+]
+
+# codigo -> (nombre, alcance por defecto, permisos)
+ROLES: dict[str, tuple[str, Alcance, list[str]]] = {
+    "ADMIN_TH": (
+        "Administrador de Talento Humano",
+        Alcance.EMPRESA,
+        [p for p in PERMISOS if p != "convivencia_caso:gestionar"],
+    ),
+    "GERENCIA": (
+        "Gerencia",
+        Alcance.EMPRESA,
+        [
+            "colaboradores:leer",
+            "contratos:leer",
+            "novedades:leer",
+            "novedades:aprobar",
+            "formacion:leer",
+            "bienestar:leer",
+            "comites:leer",
+            "encuesta_resultado:ver",
+            "analitica:ver",
+            "sst:leer",
+            "parametros:leer",
+            "desempeno:evaluar",
+        ],
+    ),
+    "HSEQ_SST": (
+        "HSEQ / SST",
+        Alcance.EMPRESA,
+        [
+            "colaboradores:leer",
+            "datos_sensibles:leer",
+            "datos_sensibles:gestionar",
+            "formacion:leer",
+            "formacion:gestionar",
+            "comites:leer",
+            "comites:gestionar",
+            "sst:leer",
+            "sst:gestionar",
+            "examenes_medicos:gestionar",
+            "paz_salvo:aprobar",
+            "parametros:leer",
+            "encuesta_resultado:ver",
+        ],
+    ),
+    "LIDER_PROCESO": (
+        "Líder de proceso",
+        Alcance.EQUIPO,
+        [
+            "colaboradores:leer",
+            "novedades:leer",
+            "novedades:aprobar",
+            "formacion:leer",
+            "desempeno:evaluar",
+            "paz_salvo:aprobar",
+        ],
+    ),
+    "COLABORADOR": ("Colaborador", Alcance.PROPIO, _COLABORADOR),
+    "COMITE_CONVIVENCIA": (
+        "Miembro del Comité de Convivencia",
+        Alcance.EMPRESA,
+        ["comites:leer", "convivencia_caso:gestionar"],
+    ),
+}

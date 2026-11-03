@@ -1,0 +1,92 @@
+# CLAUDE.md — Plataforma de Gestión del Talento Humano (Colombia)
+
+HRIS web para una empresa colombiana. Monolito modular: `backend/` (FastAPI + SQLAlchemy 2 async + PostgreSQL) y `frontend/` (React + Vite + TS + Tailwind + shadcn/ui, aún sin inicializar).
+Diseño completo: `docs/fase-1-arquitectura-y-modelo-de-datos.md`. Léelo antes de crear tablas nuevas.
+
+## Comandos (desde `backend/`)
+
+```bash
+python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"   # Windows; en Linux/macOS: .venv/bin/
+.venv/Scripts/python -m pytest                     # pruebas (SQLite temporal por defecto)
+TEST_DATABASE_URL=postgresql+asyncpg://... .venv/Scripts/python -m pytest   # pruebas contra PostgreSQL
+.venv/Scripts/python -m ruff check . && .venv/Scripts/python -m ruff format --check .
+.venv/Scripts/alembic upgrade head                 # migraciones (requiere PostgreSQL)
+.venv/Scripts/python -m app.seed                   # roles, permisos, parámetros legales, festivos, admin
+.venv/Scripts/uvicorn app.main:app --reload        # API en http://localhost:8000/api/docs
+```
+
+En esta máquina el venv vive en `C:\Users\a.acevedo\.venvs\th` (la ruta del proyecto es demasiado larga para las DLL de SQLAlchemy): usar `/c/Users/a.acevedo/.venvs/th/Scripts/python`.
+Las pruebas corren sobre SQLite (esquemas aplanados con `schema_translate_map`); la restricción `EXCLUDE` de vigencias y el índice parcial solo existen en PostgreSQL vía Alembic. Al agregar modelos: generar las operaciones con `python -m scripts.generar_ops <esquema|esquema.tabla> ...`, pegarlas en una migración nueva y correr las pruebas: `tests/test_migraciones.py` falla si modelos y migraciones no coinciden.
+- **No nombrar `version` a ninguna columna de negocio**: es la columna de control de `AuditMixin` (por eso la política usa `numero_version`).
+
+## Reglas de arquitectura (obligatorias)
+
+1. **Ningún valor legal va en el código.** Jornada, recargos, topes de horas extra, días de vacaciones, preaviso, SMLMV, festivos, cuotas… se leen de `param.parametro_legal` / `param.smlmv` / `param.festivo` **con la fecha del hecho** (`parametros.service.valor_vigente(session, codigo, fecha)`). Los códigos válidos están en `app/reglas_legales/codigos.py`. Si una norma nueva cambia un valor, se inserta una vigencia nueva; nunca se edita la anterior.
+2. **Cálculos normativos = funciones puras** en `app/reglas_legales/` (sin BD, sin FastAPI). Reciben los parámetros ya resueltos y devuelven resultados con trazabilidad (qué parámetro y qué vigencia se aplicó). Cada regla tiene pruebas con fechas de corte (antes/después de cada cambio de vigencia).
+3. **Capas por módulo** (`app/modules/<modulo>/`): `router` (HTTP + permisos) → `service` (reglas de negocio, `commit`) → `repository`/consultas → `models`. El router nunca hace `commit`; el service sí (una transacción por caso de uso).
+4. **Un esquema de PostgreSQL por módulo** (`seguridad`, `auditoria`, `param`, `personal`, `contratos`, `tiempos`, `formacion`, `bienestar`, `comites`, `encuesta`, `encuesta_anon`, `ciclo_vida`, `sst`, `desempeno`). Los nombres de tabla deben ser únicos entre esquemas (en SQLite de pruebas los esquemas se aplanan).
+5. **Toda tabla de negocio** hereda `AuditMixin` (id UUIDv7, created/updated, version) y, si es eliminable, `SoftDeleteMixin`. **Prohibido el borrado físico** de entidades con `SoftDeleteMixin` (el listener de auditoría lo bloquea). Los registros de SST se conservan mínimo 20 años (Decreto 1072, art. 2.2.4.6.13).
+6. **Auditoría automática**: el listener `before_flush` (`app/core/audit.py`) escribe `auditoria.cambio` con antes/después. Columnas sensibles se enmascaran (`__audit_mask__` o tipo `TextoCifrado`). No escribas auditoría a mano.
+7. **Datos sensibles (Ley 1581/2012, art. 5)** —salud, discapacidad, diagnósticos, firmas/biometría, etnia, datos de víctimas, casos de convivencia— van en columnas `TextoCifrado` (AES-256-GCM, llaves fuera de la BD) y solo se leen con el permiso `datos_sensibles:leer`. Si se requiere búsqueda exacta, añade una columna `<campo>_hash` con `hash_busqueda()`.
+8. **Fechas**: `date` para hechos laborales; `FechaHoraUTC` para instantes (siempre con zona). La zona de negocio es `America/Bogota`.
+9. **Dinero** `Numeric(14,2)` COP, **horas** `Numeric(6,2)`. Nunca `float`.
+10. **Relaciones ORM**: `lazy="selectin"` o carga explícita; el `AsyncSession` no admite lazy loading implícito.
+11. **Errores de dominio** con `app/core/errors.py` (`NoEncontrado`, `Conflicto`, `ReglaNegocio`, `Prohibido`); respuesta `{"error": {"codigo", "mensaje", "detalle"}}`.
+12. Código, nombres de tablas, columnas, endpoints y mensajes **en español**; sin tildes ni ñ en identificadores (`anio`, `dias_habiles`).
+
+## Seguridad y RBAC
+
+- Access token JWT de 15 min (Bearer). Refresh token opaco en cookie `httpOnly` `th_refresh` (path `/api/v1/auth`), rotativo, con **detección de reuso** (si se reusa un refresh revocado se revoca toda la familia).
+- `token_version` del usuario invalida todos sus access tokens (cambio de contraseña, desactivación).
+- Bloqueo tras `LOGIN_MAX_INTENTOS` fallos. Mensaje de error genérico (no revela si el usuario existe).
+- Permisos `recurso:accion`, catálogo en `app/modules/seguridad/permisos.py`. El **alcance** (`propio < equipo < area < sede < empresa`) se otorga en la asignación usuario-rol, no en el rol.
+- En los routers: `Depends(requiere("contratos:gestionar", Alcance.EMPRESA))`. Los services filtran por alcance cuando el permiso es menor que `empresa`.
+- Roles base: `ADMIN_TH`, `GERENCIA`, `HSEQ_SST`, `LIDER_PROCESO`, `COLABORADOR`, `COMITE_CONVIVENCIA`. **Los casos de convivencia (Ley 1010/2006) solo los ve `COMITE_CONVIVENCIA`**, ni siquiera `ADMIN_TH`.
+
+## Reglas de negocio legales (Colombia) — referencia para implementar
+
+> Valores parametrizados; estas son las reglas de *comportamiento*. Validar con asesoría jurídica antes de producción.
+
+**Contratos (CST, Ley 2466 de 2025)**
+- Regla general: término **indefinido**. Si el tipo no se especifica, es indefinido.
+- **Fijo**: debe constar por escrito; preaviso ≥ 30 días antes del vencimiento (si no, se prorroga por un periodo igual). Duración acumulada con prórrogas ≤ 4 años (`CONTRATO_FIJO_MAX_ANIOS`); al superarlo se convierte en indefinido. Inferior a 1 año: hasta 3 prórrogas por periodos iguales o inferiores; luego, mínimo 1 año.
+- **Obra o labor**: descripción precisa y detallada de la obra obligatoria.
+- **Aprendizaje SENA / prácticas**: no se prorroga; apoyo de sostenimiento según fase y SMLMV vigente. Norma reglamentaria referida por el negocio: Decreto 223 de 2026 (**pendiente de verificar** su texto).
+- **Periodo de prueba**: ≤ 2 meses; en fijo < 1 año, ≤ 1/5 de la duración. Debe constar por escrito.
+- **Cuota SENA**: 1 aprendiz por cada 20 trabajadores + 1 por fracción ≥ 10; empresas con 15–20 trabajadores: 1.
+- **Cuota de discapacidad**: parametrizada (`CUOTA_DISCAPACIDAD_*`), norma por confirmar.
+
+**Jornada y recargos**
+- Jornada máxima semanal: 44 h desde 15-jul-2025, **42 h desde 15-jul-2026** (Ley 2101/2021).
+- Trabajo nocturno: desde **19:00** (desde 25-dic-2025, Ley 2466) hasta 06:00. Recargo nocturno 35 %.
+- Dominical/festivo: 80 % desde 1-jul-2025, **90 % desde 1-jul-2026**, 100 % desde 1-jul-2027 (Ley 2466). El % aplicable es el vigente en la **fecha trabajada**.
+- Horas extra: diurna +25 %, nocturna +75 %; **máximo 2 diarias y 12 semanales**. Los recargos se acumulan (extra dominical nocturna = dominical + extra nocturna).
+- Festivos: Ley 51 de 1983 (Ley Emiliani) — calculados en `reglas_legales/festivos.py`.
+
+**Vacaciones y licencias**
+- 15 días hábiles por año de servicio (proporcional). Sábado hábil o no según la jornada pactada. Festivos nunca son hábiles.
+- Licencias: maternidad 18 semanas (Ley 1822/2017), paternidad (Ley 2114/2021, parametrizar), luto 5 días hábiles (Ley 1280/2009), y las licencias de la Ley 2466 (citas médicas especializadas, obligaciones escolares, etc.) como `tipo_novedad` parametrizable.
+
+**Incapacidades**
+- Origen común: días 1–2 empleador; días 3–180 EPS (66,67 %, nunca inferior al SMLMV diario); 181–540 AFP. Las prórrogas acumulan el conteo desde la inicial.
+- Origen laboral: ARL 100 % desde el día siguiente al evento.
+
+**SST (Decreto 1072/2015)**
+- Exámenes médicos de ingreso, periódicos y egreso (el egreso se ordena al terminar y el trabajador tiene 5 días hábiles). El empleador guarda **solo el concepto de aptitud y las recomendaciones**; nunca la historia clínica.
+- Dotación (CST art. 230): 3 entregas al año (30-abr, 31-ago, 20-dic) a quienes devengan ≤ 2 SMLMV y tengan > 3 meses de antigüedad. No se compensa en dinero.
+- Batería psicosocial (Res. 2764/2022): la plataforma registra seguimiento y cobertura, no aplica los instrumentos. Periodicidad: anual si riesgo alto, cada 2 años si medio/bajo.
+
+**Encuestas anónimas**
+- Participación (`encuesta.participacion`) y contenido (`encuesta_anon.*`) **sin FK, sin ID compartido, sin hora** (solo fecha), insertadas en lote con orden aleatorio. UUID v4 (no v7) en el esquema anónimo.
+- No se reporta un segmento con menos de `umbral_minimo_reporte` (5) respuestas. La auditoría no registra el contenido anónimo.
+
+**Habeas data**
+- Antes de guardar datos sensibles debe existir `personal.autorizacion_datos` vigente con `incluye_sensibles = true` para la versión actual de la política.
+
+## Estado
+
+- [x] Fase 1 — arquitectura y modelo de datos
+- [x] Fase 2 — base del backend: configuración, BD, auditoría, cifrado, auth JWT + RBAC, parámetros legales, festivos
+- [x] Sprint 1 — organización, personal (expediente cifrado, afiliaciones, habeas data, datos sensibles), contratos (validación normativa, prórrogas, preaviso, otrosí, terminación, alertas, cuota SENA)
+- [ ] Pendiente del Sprint 1: documentos/soportes (hoja de vida, académicos, antecedentes) con almacenamiento de archivos, contactos y beneficiarios, worker de alertas
+- [ ] Sprint 2 — tiempos, vacaciones, incapacidades y prenómina

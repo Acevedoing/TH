@@ -1,0 +1,53 @@
+# Plataforma de Gestión del Talento Humano
+
+HRIS para Colombia: personal y contratos, tiempos y prenómina, formación, bienestar, comités, encuestas anónimas, rotación y SG-SST.
+
+- Diseño y modelo de datos: [docs/fase-1-arquitectura-y-modelo-de-datos.md](docs/fase-1-arquitectura-y-modelo-de-datos.md)
+- Reglas para desarrollar: [CLAUDE.md](CLAUDE.md)
+
+## Arranque rápido con Docker
+
+```bash
+cp .env.example .env        # complete JWT_SECRET, DATA_ENCRYPTION_KEYS, DATA_HASH_KEY, ADMIN_*
+docker compose up --build
+```
+
+API: http://localhost:8000/api/docs
+
+## Desarrollo local del backend
+
+Requiere Python 3.12+ y PostgreSQL 15+.
+
+```bash
+cd backend
+python -m venv .venv
+.venv/Scripts/python -m pip install -e ".[dev]"
+.venv/Scripts/python -m pytest
+```
+
+> En Windows, si la ruta del proyecto es muy larga, cree el entorno virtual en una ruta corta
+> (p. ej. `C:\venvs\th`): las DLL de SQLAlchemy no cargan en rutas que superan el límite de Windows.
+
+## API disponible (Fase 2)
+
+| Método | Ruta | Permiso |
+|---|---|---|
+| POST | `/api/v1/auth/login` · `/refresh` · `/logout` | — |
+| GET | `/api/v1/auth/me` | autenticado |
+| POST | `/api/v1/auth/cambiar-password` | autenticado |
+| GET/POST | `/api/v1/usuarios` | `usuarios:leer` / `usuarios:gestionar` (empresa) |
+| GET/PATCH | `/api/v1/usuarios/{id}` | ídem |
+| PUT | `/api/v1/usuarios/{id}/roles` | `usuarios:gestionar` (empresa) |
+| GET | `/api/v1/roles` | `roles:leer` |
+| GET | `/api/v1/auditoria` | `auditoria:leer` |
+| GET/POST | `/api/v1/parametros` | `parametros:leer` / `parametros:gestionar` |
+| GET | `/api/v1/parametros/{codigo}/vigente?fecha=` | `parametros:leer` |
+| GET/POST | `/api/v1/parametros/festivos` · `/festivos/generar` · `/smlmv` | ídem |
+| GET/POST/PATCH | `/api/v1/organizacion/{empresas,sedes,areas,centros-costo,cargos}` | `colaboradores:leer` / `colaboradores:gestionar` (empresa) |
+| GET/POST/PATCH | `/api/v1/colaboradores` · `/{id}` | `colaboradores:leer` (según alcance) / `colaboradores:gestionar` |
+| GET/PUT | `/api/v1/colaboradores/{id}/sensibles?finalidad=` | `datos_sensibles:leer` / `datos_sensibles:gestionar` + autorización vigente |
+| GET/POST | `/api/v1/colaboradores/{id}/autorizaciones` · `/{aut}/revocar` | titular o `colaboradores:gestionar` (empresa) |
+| GET/POST | `/api/v1/colaboradores/{id}/afiliaciones` · `/api/v1/entidades-ss` | `colaboradores:leer` / `colaboradores:gestionar` |
+| GET/POST | `/api/v1/habeas-data/politicas` · `/politicas/vigente` | autenticado / `colaboradores:gestionar` (empresa) |
+| GET/POST | `/api/v1/contratos` · `/{id}` · `/alertas` · `/cuota-sena` | `contratos:leer` (según alcance) / `contratos:gestionar` (empresa) |
+| POST | `/api/v1/contratos/{id}/{prorrogas,preaviso,procesar-vencimiento,otrosies,terminar}` | `contratos:gestionar` (empresa) |

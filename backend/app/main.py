@@ -1,0 +1,68 @@
+from contextlib import asynccontextmanager
+
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import get_settings
+from app.core.db import db
+from app.core.errors import registrar_manejadores
+from app.modules.contratos.router import router as contratos_router
+from app.modules.organizacion.router import router as organizacion_router
+from app.modules.parametros.router import router as parametros_router
+from app.modules.personal.router import entidades_router, habeas_router
+from app.modules.personal.router import router as personal_router
+from app.modules.seguridad.router import auditoria_router, auth_router, roles_router, usuarios_router
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    if not db.configurada:
+        db.configurar(get_settings().database_url)
+    yield
+    await db.cerrar()
+
+
+def crear_app() -> FastAPI:
+    settings = get_settings()
+    docs = settings.app_env != "produccion"
+    app = FastAPI(
+        title="Plataforma de Gestión del Talento Humano",
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url="/api/docs" if docs else None,
+        redoc_url=None,
+        openapi_url="/api/openapi.json" if docs else None,
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    registrar_manejadores(app)
+
+    api = APIRouter(prefix="/api/v1")
+    for router in (
+        auth_router,
+        usuarios_router,
+        roles_router,
+        auditoria_router,
+        parametros_router,
+        organizacion_router,
+        personal_router,
+        habeas_router,
+        entidades_router,
+        contratos_router,
+    ):
+        api.include_router(router)
+    app.include_router(api)
+
+    @app.get("/health", tags=["Sistema"])
+    async def health() -> dict[str, str]:
+        return {"estado": "ok"}
+
+    return app
+
+
+app = crear_app()
