@@ -78,6 +78,7 @@ class ContratoOut(BaseModel):
     empresa_id: uuid.UUID
     numero: str
     colaborador_id: uuid.UUID
+    colaborador_nombre: str | None = None
     tipo: TipoContrato
     cargo_id: uuid.UUID
     area_id: uuid.UUID | None
@@ -116,6 +117,7 @@ class AlertaVencimiento(BaseModel):
     contrato_id: uuid.UUID
     numero: str
     colaborador_id: uuid.UUID
+    colaborador_nombre: str | None = None
     fecha_fin_vigente: date
     dias_para_vencer: int
     fecha_limite_preaviso: date

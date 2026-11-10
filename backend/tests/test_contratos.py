@@ -8,6 +8,7 @@ async def test_crear_indefinido_por_defecto_activa_colaborador(cliente, admin):
     c = await colaborador(cliente, admin, est["empresa"])
     k = await contrato(cliente, admin, est, c["id"])
     assert k["tipo"] == "indefinido" and k["numero"] == "CT-2026-00001" and k["estado"] == "vigente"
+    assert k["colaborador_nombre"] == f"{c['nombres']} {c['apellidos']}"
     col = (await cliente.get(f"/api/v1/colaboradores/{c['id']}", headers=admin)).json()
     assert col["estado"] == "activo" and col["fecha_ingreso_empresa"] == "2026-08-01"
     # Un solo contrato vigente por colaborador.
@@ -158,3 +159,20 @@ async def test_cuota_sena(cliente, admin):
         )
     ).json()
     assert r["trabajadores_base"] == 16 and r["aprendices_requeridos"] == 1 and r["faltantes"] == 1
+
+
+async def test_fijo_anterior_a_ley_2466_no_rompe_alertas(cliente, admin):
+    """El tope de 4 años rige desde 25-jun-2025: un contrato anterior no tiene ese parámetro."""
+    est = await estructura(cliente, admin)
+    c = await colaborador(cliente, admin, est["empresa"])
+    k = await contrato(
+        cliente, admin, est, c["id"], tipo="fijo", fecha_inicio="2025-03-01",
+        fecha_fin_pactada="2025-12-31", periodo_prueba_dias=30, salario="2000000",
+    )  # fmt: skip
+    alertas = (
+        await cliente.get(f"{C}/alertas", params={"hoy": "2025-12-01", "dias": 45}, headers=admin)
+    ).json()
+    assert alertas[0]["sin_preaviso_pasaria_a_indefinido"] is False
+    assert "régimen de transición" in alertas[0]["accion_sugerida"]
+    r = await cliente.post(f"{C}/{k['id']}/prorrogas", json={"fecha_fin": "2026-09-30"}, headers=admin)
+    assert r.status_code == 422 and r.json()["error"]["codigo"] == "regimen_transicion_sin_definir"

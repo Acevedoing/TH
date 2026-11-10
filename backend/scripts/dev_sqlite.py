@@ -1,0 +1,199 @@
+"""Entorno local de demostración sin PostgreSQL: `python -m scripts.dev_sqlite`.
+
+- Crea backend/.env (si no existe) con secretos aleatorios, base SQLite y un ADMIN_TH de prueba.
+- Crea las tablas, aplica la semilla y carga datos ficticios de demostración.
+
+Solo para desarrollo: en SQLite no existen las restricciones exclusivas de PostgreSQL
+(EXCLUDE de vigencias, índices parciales). Producción usa PostgreSQL + Alembic.
+"""
+
+import asyncio
+import base64
+import os
+import secrets
+import unicodedata
+from datetime import date, timedelta
+from decimal import Decimal
+
+from app.core.config import ARCHIVO_ENV
+
+
+def _crear_env() -> None:
+    if ARCHIVO_ENV.exists():
+        return
+    base = ARCHIVO_ENV.parent / "dev.db"
+    contenido = f"""# Generado por scripts/dev_sqlite.py — SOLO DESARROLLO LOCAL. No subir al repositorio.
+APP_ENV=desarrollo
+DATABASE_URL=sqlite+aiosqlite:///{base.as_posix()}
+JWT_SECRET={secrets.token_urlsafe(48)}
+DATA_ENCRYPTION_KEYS=1:{base64.b64encode(os.urandom(32)).decode()}
+DATA_ENCRYPTION_KEY_ACTIVA=1
+DATA_HASH_KEY={secrets.token_urlsafe(32)}
+COOKIE_SECURE=false
+ADMIN_EMAIL=admin.demo@empresa.com.co
+ADMIN_PASSWORD=Demo{secrets.token_hex(6)}9
+"""
+    ARCHIVO_ENV.write_text(contenido, encoding="utf-8")
+    print(f"Creado {ARCHIVO_ENV} (credenciales del admin de prueba en ADMIN_EMAIL / ADMIN_PASSWORD)")
+
+
+def _sin_tildes(texto: str) -> str:
+    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+
+
+async def _demo(session) -> None:
+    from sqlalchemy import select
+
+    from app.core.crypto import hash_busqueda
+    from app.modules.contratos.models import Contrato, EstadoContrato, Modalidad
+    from app.modules.organizacion.models import Area, Cargo, Empresa, Sede
+    from app.modules.personal.models import Colaborador, EstadoColaborador, TipoDocumento
+    from app.reglas_legales.contratos import TipoContrato, TipoSalario
+    from app.reglas_legales.identificacion import digito_verificacion_nit
+
+    if await session.scalar(select(Empresa.id)):
+        return
+    nit = "901234567"  # NIT ficticio de demostración
+    empresa = Empresa(
+        nit=nit, dv=str(digito_verificacion_nit(nit)), razon_social="Demostración Andina S.A.S.", ciiu="7020"
+    )
+    session.add(empresa)
+    await session.flush()
+    sede = Sede(
+        empresa_id=empresa.id, nombre="Sede principal", municipio_dane="11001", direccion="Calle 100 # 10-20"
+    )
+    ops = Area(empresa_id=empresa.id, nombre="Operaciones")
+    th = Area(empresa_id=empresa.id, nombre="Talento Humano")
+    session.add_all([sede, ops, th])
+    await session.flush()
+    tecnico = Cargo(
+        empresa_id=empresa.id,
+        nombre="Técnico de campo",
+        area_id=ops.id,
+        nivel_riesgo_arl=4,
+        requiere_dotacion=True,
+        es_critico=True,
+    )
+    analista = Cargo(
+        empresa_id=empresa.id, nombre="Analista de Talento Humano", area_id=th.id, nivel_riesgo_arl=1
+    )
+    session.add_all([tecnico, analista])
+    await session.flush()
+
+    personas = [
+        ("1010101010", "Laura", "Gómez Ruiz", "F", "1988-03-14"),
+        ("2020202020", "Andrés", "Pérez Mora", "M", "1992-07-02"),
+        ("3030303030", "Camila", "Rojas Díaz", "F", "1995-11-23"),
+        ("4040404040", "Julián", "Castro Peña", "M", "1990-01-30"),
+    ]
+    colaboradores = []
+    for doc, nombres, apellidos, sexo, nacimiento in personas:
+        c = Colaborador(
+            empresa_id=empresa.id,
+            tipo_documento=TipoDocumento.CC,
+            numero_documento=doc,
+            numero_documento_hash=hash_busqueda(doc),
+            nombres=nombres,
+            apellidos=apellidos,
+            sexo=sexo,
+            fecha_nacimiento=date.fromisoformat(nacimiento),
+            estado=EstadoColaborador.ACTIVO,
+            fecha_ingreso_empresa=date(2025, 2, 1),
+            email_corporativo=_sin_tildes(f"{nombres}.{apellidos.split()[0]}@demo.com.co".lower()),
+        )
+        session.add(c)
+        colaboradores.append(c)
+    await session.flush()
+    jefe = colaboradores[0]
+    hoy = date.today()
+
+    def contrato(c, numero, tipo, cargo, area, inicio, fin=None, jefe_id=None, salario="2800000"):
+        return Contrato(
+            empresa_id=empresa.id, colaborador_id=c.id, numero=numero, tipo=tipo, cargo_id=cargo.id, area_id=area.id,
+            sede_id=sede.id, jefe_inmediato_id=jefe_id, fecha_inicio=inicio, fecha_fin_pactada=fin, fecha_fin_vigente=fin,
+            salario=Decimal(salario), tipo_salario=TipoSalario.ORDINARIO, horas_semanales=Decimal(42),
+            modalidad=Modalidad.PRESENCIAL, periodo_prueba_dias=0, estado=EstadoContrato.VIGENTE,
+        )  # fmt: skip
+
+    session.add_all(
+        [
+            contrato(
+                jefe,
+                "CT-2025-00001",
+                TipoContrato.INDEFINIDO,
+                analista,
+                th,
+                date(2025, 2, 1),
+                salario="4500000",
+            ),
+            contrato(
+                colaboradores[1],
+                "CT-2025-00002",
+                TipoContrato.FIJO,
+                tecnico,
+                ops,
+                date(2025, 2, 1),
+                hoy + timedelta(days=20),
+                jefe.id,
+            ),
+            contrato(
+                colaboradores[2],
+                "CT-2025-00003",
+                TipoContrato.FIJO,
+                tecnico,
+                ops,
+                date(2025, 2, 1),
+                hoy + timedelta(days=50),
+                jefe.id,
+            ),
+            contrato(
+                colaboradores[3],
+                "CT-2025-00004",
+                TipoContrato.INDEFINIDO,
+                tecnico,
+                ops,
+                date(2025, 2, 1),
+                jefe_id=jefe.id,
+            ),
+        ]
+    )
+    await session.commit()
+    print(
+        "Datos de demostración cargados (empresa, 4 colaboradores ficticios, 2 contratos fijos por vencer)."
+    )
+
+
+async def main() -> None:
+    _crear_env()
+    from app.core.config import get_settings
+    from app.core.db import Base, db
+    from app.seed import crear_admin_inicial, sembrar_parametros, sembrar_seguridad
+
+    settings = get_settings()
+    if not settings.database_url.startswith("sqlite"):
+        raise SystemExit("Este script es solo para SQLite local; con PostgreSQL use alembic + app.seed")
+    db.configurar(settings.database_url)
+    async with db.engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    async with db.sessionmaker() as session:
+        await sembrar_seguridad(session)
+        await sembrar_parametros(session)
+        await crear_admin_inicial(
+            session,
+            os.environ.get("ADMIN_EMAIL") or _leer_env("ADMIN_EMAIL"),
+            _leer_env("ADMIN_PASSWORD"),
+            "Administrador Demo",
+        )
+        await _demo(session)
+    await db.cerrar()
+
+
+def _leer_env(clave: str) -> str:
+    for linea in ARCHIVO_ENV.read_text(encoding="utf-8").splitlines():
+        if linea.startswith(f"{clave}="):
+            return linea.split("=", 1)[1]
+    raise SystemExit(f"Falta {clave} en {ARCHIVO_ENV}")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

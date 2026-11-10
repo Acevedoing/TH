@@ -1,12 +1,16 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# backend/.env, sin importar desde qué carpeta se arranque el proceso.
+ARCHIVO_ENV = Path(__file__).resolve().parents[2] / ".env"
+
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=ARCHIVO_ENV, env_file_encoding="utf-8", extra="ignore")
 
     app_env: Literal["desarrollo", "pruebas", "produccion"] = "desarrollo"
     database_url: str = "postgresql+asyncpg://th:th@localhost:5432/talento_humano"

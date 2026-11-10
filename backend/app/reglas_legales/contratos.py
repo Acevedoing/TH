@@ -106,7 +106,7 @@ class ParamsContrato:
     salario_integral_min_smlmv: Decimal
     jornada_max_semanal: Decimal
     periodo_prueba_max_dias: int
-    contrato_fijo_max_anios: int
+    contrato_fijo_max_anios: int | None  # None: inicio anterior a la primera vigencia del tope
 
 
 @dataclass(frozen=True)
@@ -138,7 +138,11 @@ def validar_contrato(d: DatosContrato, p: ParamsContrato) -> ResultadoValidacion
     if d.fecha_fin is not None and d.fecha_fin < d.fecha_inicio:
         errores.append("La fecha de terminación es anterior a la de inicio")
 
-    if d.tipo == TipoContrato.FIJO and d.fecha_fin and d.fecha_fin >= d.fecha_inicio:
+    if d.tipo == TipoContrato.FIJO and p.contrato_fijo_max_anios is None:
+        advertencias.append(
+            "Contrato iniciado antes del tope legal de duración vigente: verifique el régimen de transición aplicable"
+        )
+    elif d.tipo == TipoContrato.FIJO and d.fecha_fin and d.fecha_fin >= d.fecha_inicio:
         tope = sumar_anios(d.fecha_inicio, p.contrato_fijo_max_anios) - timedelta(days=1)
         if d.fecha_fin > tope:
             errores.append(f"El término fijo no puede superar {p.contrato_fijo_max_anios} años")

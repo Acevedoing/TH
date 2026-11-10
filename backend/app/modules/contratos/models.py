@@ -61,8 +61,13 @@ class Contrato(AuditMixin, Base):
     preaviso_notificado_el: Mapped[date | None] = mapped_column(Date)
     estado: Mapped[EstadoContrato] = mapped_column(_enum(EstadoContrato), default=EstadoContrato.VIGENTE)
 
+    colaborador: Mapped["Colaborador"] = relationship(foreign_keys=[colaborador_id], lazy="selectin")  # noqa: F821
     prorrogas: Mapped[list["Prorroga"]] = relationship(lazy="selectin", order_by="Prorroga.numero")
     terminacion: Mapped["Terminacion | None"] = relationship(lazy="selectin")
+
+    @property
+    def colaborador_nombre(self) -> str:
+        return f"{self.colaborador.nombres} {self.colaborador.apellidos}"
 
 
 class Prorroga(AuditMixin, Base):

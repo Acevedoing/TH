@@ -1,6 +1,6 @@
 # CLAUDE.md — Plataforma de Gestión del Talento Humano (Colombia)
 
-HRIS web para una empresa colombiana. Monolito modular: `backend/` (FastAPI + SQLAlchemy 2 async + PostgreSQL) y `frontend/` (React + Vite + TS + Tailwind + shadcn/ui, aún sin inicializar).
+HRIS web para una empresa colombiana. Monolito modular: `backend/` (FastAPI + SQLAlchemy 2 async + PostgreSQL) y `frontend/` (React 18 + Vite + TS + Tailwind v4 + componentes estilo shadcn en `src/components/ui.tsx`, TanStack Query, React Router, react-hook-form).
 Diseño completo: `docs/fase-1-arquitectura-y-modelo-de-datos.md`. Léelo antes de crear tablas nuevas.
 
 ## Comandos (desde `backend/`)
@@ -18,6 +18,19 @@ TEST_DATABASE_URL=postgresql+asyncpg://... .venv/Scripts/python -m pytest   # pr
 En esta máquina el venv vive en `C:\Users\a.acevedo\.venvs\th` (la ruta del proyecto es demasiado larga para las DLL de SQLAlchemy): usar `/c/Users/a.acevedo/.venvs/th/Scripts/python`.
 Las pruebas corren sobre SQLite (esquemas aplanados con `schema_translate_map`); la restricción `EXCLUDE` de vigencias y el índice parcial solo existen en PostgreSQL vía Alembic. Al agregar modelos: generar las operaciones con `python -m scripts.generar_ops <esquema|esquema.tabla> ...`, pegarlas en una migración nueva y correr las pruebas: `tests/test_migraciones.py` falla si modelos y migraciones no coinciden.
 - **No nombrar `version` a ninguna columna de negocio**: es la columna de control de `AuditMixin` (por eso la política usa `numero_version`).
+
+## Frontend (desde `frontend/`)
+
+```bash
+npm install && npm run dev        # http://localhost:5173, proxy /api -> :8000
+npm run typecheck && npm run build
+```
+
+- `node_modules` es una unión (junction) a `C:\Users\a.acevedo\.venvs\th-front-nm` por el límite de ruta de Windows.
+- Demo local sin PostgreSQL: `python -m scripts.dev_sqlite` (backend) crea `backend/.env`, `dev.db` y datos ficticios. `.claude/launch.json` define los servidores `api` y `web`.
+- Tipos de la API en `src/lib/tipos.ts` (espejo manual de los schemas Pydantic: actualizarlos al cambiar un schema). Cliente en `src/lib/api.ts`: access token en memoria y refresh en cookie con una sola renovación a la vez (el backend revoca la familia si se reusa un refresh).
+- El menú y las rutas se filtran con `puede(permiso, alcance)` (`src/lib/sesion.tsx`), con el mismo criterio que el backend; el backend sigue siendo la autoridad.
+- La empresa activa (selector del encabezado) vive en `src/lib/empresa.tsx`.
 
 ## Reglas de arquitectura (obligatorias)
 
@@ -88,5 +101,6 @@ Las pruebas corren sobre SQLite (esquemas aplanados con `schema_translate_map`);
 - [x] Fase 1 — arquitectura y modelo de datos
 - [x] Fase 2 — base del backend: configuración, BD, auditoría, cifrado, auth JWT + RBAC, parámetros legales, festivos
 - [x] Sprint 1 — organización, personal (expediente cifrado, afiliaciones, habeas data, datos sensibles), contratos (validación normativa, prórrogas, preaviso, otrosí, terminación, alertas, cuota SENA)
+- [x] Frontend de lo construido: login, cambio de contraseña, inicio, colaboradores y expediente (datos, contratos, seguridad social, habeas data, sensibles), contratos (detalle, preaviso, prórroga, vencimiento, otrosí, terminación), vencimientos, organización, parámetros, habeas data y entidades, usuarios y roles, auditoría
 - [ ] Pendiente del Sprint 1: documentos/soportes (hoja de vida, académicos, antecedentes) con almacenamiento de archivos, contactos y beneficiarios, worker de alertas
 - [ ] Sprint 2 — tiempos, vacaciones, incapacidades y prenómina

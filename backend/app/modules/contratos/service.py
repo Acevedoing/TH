@@ -37,13 +37,21 @@ async def _smlmv(session: AsyncSession, anio: int) -> Decimal:
 
 
 async def _params(session: AsyncSession, fecha: date) -> reglas.ParamsContrato:
-    return reglas.ParamsContrato(
-        smlmv=await _smlmv(session, fecha.year),
-        salario_integral_min_smlmv=await _num(session, C.SALARIO_INTEGRAL_MIN_SMLMV, fecha),
-        jornada_max_semanal=await _num(session, C.JORNADA_MAX_SEMANAL_H, fecha),
-        periodo_prueba_max_dias=int(await _num(session, C.PERIODO_PRUEBA_MAX_DIAS, fecha)),
-        contrato_fijo_max_anios=int(await _num(session, C.CONTRATO_FIJO_MAX_ANIOS, fecha)),
-    )
+    try:
+        tope = int(await _num(session, C.CONTRATO_FIJO_MAX_ANIOS, fecha))
+    except NoEncontrado:
+        tope = None
+    try:
+        return reglas.ParamsContrato(
+            smlmv=await _smlmv(session, fecha.year),
+            salario_integral_min_smlmv=await _num(session, C.SALARIO_INTEGRAL_MIN_SMLMV, fecha),
+            jornada_max_semanal=await _num(session, C.JORNADA_MAX_SEMANAL_H, fecha),
+            periodo_prueba_max_dias=int(await _num(session, C.PERIODO_PRUEBA_MAX_DIAS, fecha)),
+            contrato_fijo_max_anios=tope,
+        )
+    except NoEncontrado as exc:
+        # Contrato histórico anterior a la carga de parámetros: es un dato faltante, no un recurso inexistente.
+        raise ReglaNegocio(exc.mensaje, codigo="parametro_sin_vigencia") from exc
 
 
 def _validar(contrato: Contrato, params: reglas.ParamsContrato) -> reglas.ResultadoValidacion:
@@ -103,6 +111,26 @@ async def listar(
     if tipo:
         consulta = consulta.where(Contrato.tipo == tipo)
     return list(await session.scalars(consulta.order_by(Contrato.fecha_inicio.desc())))
+
+
+async def _tope_fijo(session: AsyncSession, contrato: Contrato) -> int | None:
+    """Tope acumulado (años) aplicable al contrato fijo según su fecha de inicio. None si el contrato
+    inició antes de la primera vigencia registrada (régimen de transición sin parametrizar)."""
+    try:
+        return int(await _num(session, C.CONTRATO_FIJO_MAX_ANIOS, contrato.fecha_inicio))
+    except NoEncontrado:
+        return None
+
+
+async def _tope_fijo_exigible(session: AsyncSession, contrato: Contrato) -> int:
+    tope = await _tope_fijo(session, contrato)
+    if tope is None:
+        raise ReglaNegocio(
+            f"No hay tope legal de duración parametrizado para contratos fijos iniciados el {contrato.fecha_inicio}. "
+            "Defina el régimen de transición aplicable (vigencia de CONTRATO_FIJO_MAX_ANIOS) antes de prorrogar.",
+            codigo="regimen_transicion_sin_definir",
+        )
+    return tope
 
 
 def _vigente_fijo(contrato: Contrato) -> None:
@@ -169,6 +197,7 @@ async def crear(session: AsyncSession, datos: schemas.ContratoCrear) -> schemas.
         colaborador.estado = EstadoColaborador.ACTIVO
         colaborador.fecha_ingreso_empresa = datos.fecha_inicio
         colaborador.fecha_retiro_empresa = None
+    contrato.colaborador = colaborador
     contrato.prorrogas = []
     contrato.terminacion = None  # colecciones iniciales: evita carga perezosa al serializar
     session.add(contrato)
@@ -187,7 +216,7 @@ async def prorrogar(
     contrato = await obtener_visible(session, principal, contrato_id)
     _vigente_fijo(contrato)
     inicial, prorrogas = _periodos(contrato)
-    max_anios = int(await _num(session, C.CONTRATO_FIJO_MAX_ANIOS, contrato.fecha_inicio))
+    max_anios = await _tope_fijo_exigible(session, contrato)
     try:
         nueva = reglas.validar_prorroga(inicial, prorrogas, fecha_fin, max_anios)
     except reglas.ErrorContrato as exc:
@@ -236,7 +265,7 @@ async def procesar_vencimiento(
         raise ReglaNegocio("Hubo preaviso oportuno: registre la terminación por vencimiento del plazo")
 
     inicial, prorrogas = _periodos(contrato)
-    max_anios = int(await _num(session, C.CONTRATO_FIJO_MAX_ANIOS, contrato.fecha_inicio))
+    max_anios = await _tope_fijo_exigible(session, contrato)
     propuesta = reglas.prorroga_automatica(inicial, prorrogas, max_anios)
     if propuesta.convertir_en_indefinido:
         session.add(
@@ -278,11 +307,14 @@ async def alertas(
     for contrato in await session.scalars(consulta.order_by(Contrato.fecha_fin_vigente)):
         fin = contrato.fecha_fin_vigente
         preaviso_dias = int(await _num(session, C.PREAVISO_FIJO_DIAS, fin))
-        max_anios = int(await _num(session, C.CONTRATO_FIJO_MAX_ANIOS, contrato.fecha_inicio))
+        max_anios = await _tope_fijo(session, contrato)
         limite = reglas.fecha_limite_preaviso(fin, preaviso_dias)
         oportuno = reglas.preaviso_oportuno(contrato.preaviso_notificado_el, fin, preaviso_dias)
         inicial, prorrogas = _periodos(contrato)
-        a_indefinido = reglas.prorroga_automatica(inicial, prorrogas, max_anios).convertir_en_indefinido
+        a_indefinido = (
+            max_anios is not None
+            and reglas.prorroga_automatica(inicial, prorrogas, max_anios).convertir_en_indefinido
+        )
         if fin < hoy:
             accion = "Vencido: registrar terminación o procesar la prórroga automática"
         elif oportuno:
@@ -291,13 +323,16 @@ async def alertas(
             accion = f"Decidir y notificar preaviso a más tardar el {limite}"
         else:
             accion = "Venció el plazo de preaviso: el contrato se prorrogará automáticamente"
-        if a_indefinido and not oportuno:
+        if max_anios is None:
+            accion += " (iniciado antes del tope legal vigente: verificar régimen de transición)"
+        elif a_indefinido and not oportuno:
             accion += " (sin preaviso pasará a término indefinido)"
         resultado.append(
             schemas.AlertaVencimiento(
                 contrato_id=contrato.id,
                 numero=contrato.numero,
                 colaborador_id=contrato.colaborador_id,
+                colaborador_nombre=contrato.colaborador_nombre,
                 fecha_fin_vigente=fin,
                 dias_para_vencer=(fin - hoy).days,
                 fecha_limite_preaviso=limite,

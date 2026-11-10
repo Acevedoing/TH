@@ -1,0 +1,74 @@
+import type { ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Cargando } from "@/components/ui";
+import { Plantilla } from "@/components/Plantilla";
+import { ProveedorEmpresa } from "@/lib/empresa";
+import { ProveedorSesion, useSesion } from "@/lib/sesion";
+import type { Alcance } from "@/lib/tipos";
+import { Auditoria } from "@/paginas/Auditoria";
+import { CambiarPassword } from "@/paginas/CambiarPassword";
+import { DetalleColaborador } from "@/paginas/colaboradores/DetalleColaborador";
+import { Colaboradores } from "@/paginas/colaboradores/Colaboradores";
+import { Contratos } from "@/paginas/contratos/Contratos";
+import { DetalleContrato } from "@/paginas/contratos/DetalleContrato";
+import { Vencimientos } from "@/paginas/contratos/Vencimientos";
+import { HabeasData } from "@/paginas/HabeasData";
+import { Inicio } from "@/paginas/Inicio";
+import { Login } from "@/paginas/Login";
+import { Organizacion } from "@/paginas/Organizacion";
+import { Parametros } from "@/paginas/Parametros";
+import { Usuarios } from "@/paginas/Usuarios";
+
+function Protegida({ children }: { children: ReactNode }) {
+  const { me, cargando } = useSesion();
+  const ubicacion = useLocation();
+  if (cargando) return <Cargando texto="Verificando sesión…" />;
+  if (!me) return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />;
+  if (me.debe_cambiar_password && ubicacion.pathname !== "/cambiar-password") {
+    return <Navigate to="/cambiar-password" replace />;
+  }
+  return <>{children}</>;
+}
+
+function ConPermiso({ permiso, alcance, children }: { permiso: string; alcance?: Alcance; children: ReactNode }) {
+  const { puede } = useSesion();
+  if (!puede(permiso, alcance)) {
+    return <p className="p-6 text-sm text-slate-600">No tiene permiso para ver esta sección.</p>;
+  }
+  return <>{children}</>;
+}
+
+export function Aplicacion() {
+  return (
+    <BrowserRouter>
+      <ProveedorSesion>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route
+            element={
+              <Protegida>
+                <ProveedorEmpresa>
+                  <Plantilla />
+                </ProveedorEmpresa>
+              </Protegida>
+            }
+          >
+            <Route index element={<Inicio />} />
+            <Route path="cambiar-password" element={<CambiarPassword />} />
+            <Route path="colaboradores" element={<ConPermiso permiso="colaboradores:leer" alcance="equipo"><Colaboradores /></ConPermiso>} />
+            <Route path="colaboradores/:id" element={<ConPermiso permiso="colaboradores:leer"><DetalleColaborador /></ConPermiso>} />
+            <Route path="contratos" element={<ConPermiso permiso="contratos:leer" alcance="equipo"><Contratos /></ConPermiso>} />
+            <Route path="contratos/vencimientos" element={<ConPermiso permiso="contratos:leer" alcance="equipo"><Vencimientos /></ConPermiso>} />
+            <Route path="contratos/:id" element={<ConPermiso permiso="contratos:leer"><DetalleContrato /></ConPermiso>} />
+            <Route path="organizacion" element={<ConPermiso permiso="colaboradores:gestionar" alcance="empresa"><Organizacion /></ConPermiso>} />
+            <Route path="habeas-data" element={<ConPermiso permiso="colaboradores:gestionar" alcance="empresa"><HabeasData /></ConPermiso>} />
+            <Route path="parametros" element={<ConPermiso permiso="parametros:leer"><Parametros /></ConPermiso>} />
+            <Route path="usuarios" element={<ConPermiso permiso="usuarios:leer" alcance="empresa"><Usuarios /></ConPermiso>} />
+            <Route path="auditoria" element={<ConPermiso permiso="auditoria:leer" alcance="empresa"><Auditoria /></ConPermiso>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </ProveedorSesion>
+    </BrowserRouter>
+  );
+}

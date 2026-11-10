@@ -5,6 +5,7 @@ import os
 os.environ.update(
     {
         "APP_ENV": "pruebas",
+        "DATABASE_URL": "postgresql+asyncpg://pruebas:pruebas@localhost:5432/pruebas",
         "JWT_SECRET": "secreto-de-pruebas-con-mas-de-32-caracteres",
         "DATA_ENCRYPTION_KEYS": "1:"
         + base64.b64encode(b"k" * 32).decode()

@@ -14,6 +14,23 @@ docker compose up --build
 
 API: http://localhost:8000/api/docs
 
+## Demostración local sin PostgreSQL
+
+```bash
+cd backend
+python -m scripts.dev_sqlite      # crea backend/.env, la base SQLite y datos ficticios
+uvicorn app.main:app --port 8000
+```
+
+```bash
+cd frontend
+npm install
+npm run dev                       # http://localhost:5173 (usa la API por proxy)
+```
+
+El usuario de prueba queda en `backend/.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`); al primer ingreso pide cambiar la contraseña.
+SQLite es solo para demostración: producción usa PostgreSQL con Alembic.
+
 ## Desarrollo local del backend
 
 Requiere Python 3.12+ y PostgreSQL 15+.
