@@ -18,6 +18,10 @@ import { Login } from "@/paginas/Login";
 import { Organizacion } from "@/paginas/Organizacion";
 import { Parametros } from "@/paginas/Parametros";
 import { Usuarios } from "@/paginas/Usuarios";
+import { Horas } from "@/paginas/tiempos/Horas";
+import { Incapacidades } from "@/paginas/tiempos/Incapacidades";
+import { Novedades } from "@/paginas/tiempos/Novedades";
+import { Prenomina } from "@/paginas/tiempos/Prenomina";
 
 function Protegida({ children }: { children: ReactNode }) {
   const { me, cargando } = useSesion();
@@ -60,6 +64,10 @@ export function Aplicacion() {
             <Route path="contratos" element={<ConPermiso permiso="contratos:leer" alcance="equipo"><Contratos /></ConPermiso>} />
             <Route path="contratos/vencimientos" element={<ConPermiso permiso="contratos:leer" alcance="equipo"><Vencimientos /></ConPermiso>} />
             <Route path="contratos/:id" element={<ConPermiso permiso="contratos:leer"><DetalleContrato /></ConPermiso>} />
+            <Route path="novedades" element={<Novedades />} />
+            <Route path="incapacidades" element={<ConPermiso permiso="novedades:leer" alcance="equipo"><Incapacidades /></ConPermiso>} />
+            <Route path="horas" element={<ConPermiso permiso="novedades:leer" alcance="equipo"><Horas /></ConPermiso>} />
+            <Route path="prenomina" element={<ConPermiso permiso="prenomina:gestionar" alcance="empresa"><Prenomina /></ConPermiso>} />
             <Route path="organizacion" element={<ConPermiso permiso="colaboradores:gestionar" alcance="empresa"><Organizacion /></ConPermiso>} />
             <Route path="habeas-data" element={<ConPermiso permiso="colaboradores:gestionar" alcance="empresa"><HabeasData /></ConPermiso>} />
             <Route path="parametros" element={<ConPermiso permiso="parametros:leer"><Parametros /></ConPermiso>} />

@@ -13,3 +13,11 @@ from app.modules.personal.models import (  # noqa: F401
     PoliticaDatosVersion,
 )
 from app.modules.seguridad.models import Permiso, RefreshToken, Rol, Usuario, UsuarioRol  # noqa: F401
+from app.modules.tiempos.models import (  # noqa: F401
+    Incapacidad,
+    PrenominaCorte,
+    PrenominaItem,
+    RegistroHoras,
+    SolicitudNovedad,
+    TipoNovedad,
+)

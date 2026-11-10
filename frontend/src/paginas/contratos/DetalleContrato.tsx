@@ -124,6 +124,7 @@ export function DetalleContrato() {
             <Dato titulo="Salario">{`${cop(k.salario)} · ${etiqueta(k.tipo_salario)}`}</Dato>
             <Dato titulo="Jornada">{`${Number(k.horas_semanales)} h/semana`}</Dato>
             <Dato titulo="Modalidad">{etiqueta(k.modalidad)}</Dato>
+            <Dato titulo="Sábado">{k.sabado_laboral ? "Laboral" : "No laboral"}</Dato>
             <Dato titulo="Inicio">{fecha(k.fecha_inicio)}</Dato>
             <Dato titulo="Periodo de prueba">{k.periodo_prueba_dias ? `${k.periodo_prueba_dias} días` : "Sin periodo de prueba"}</Dato>
             {k.fecha_fin_pactada && <Dato titulo="Fin pactado">{fecha(k.fecha_fin_pactada)}</Dato>}

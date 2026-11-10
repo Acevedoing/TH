@@ -68,3 +68,8 @@ python -m venv .venv
 | GET/POST | `/api/v1/habeas-data/politicas` · `/politicas/vigente` | autenticado / `colaboradores:gestionar` (empresa) |
 | GET/POST | `/api/v1/contratos` · `/{id}` · `/alertas` · `/cuota-sena` | `contratos:leer` (según alcance) / `contratos:gestionar` (empresa) |
 | POST | `/api/v1/contratos/{id}/{prorrogas,preaviso,procesar-vencimiento,otrosies,terminar}` | `contratos:gestionar` (empresa) |
+| GET/POST | `/api/v1/tiempos/novedades` · `/{id}/decision` · `/{id}/anular` | `novedades:leer` / titular (`novedades:solicitar`) o `novedades:aprobar` |
+| GET | `/api/v1/tiempos/vacaciones/{colaborador}/saldo` | `novedades:leer` |
+| GET/POST/PATCH | `/api/v1/tiempos/incapacidades` · `/{id}/anular` | `novedades:leer` / `incapacidades:gestionar` |
+| GET/POST | `/api/v1/tiempos/horas` · `/{id}/anular` | `novedades:leer` / `horas:registrar` |
+| GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

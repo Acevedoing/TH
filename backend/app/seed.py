@@ -23,6 +23,8 @@ from app.modules.parametros import service as parametros_service
 from app.modules.parametros.models import ParametroLegal, Smlmv
 from app.modules.seguridad.models import Permiso, Rol, Usuario, UsuarioRol
 from app.modules.seguridad.permisos import PERMISOS, ROLES
+from app.modules.tiempos.models import TipoNovedad
+from app.modules.tiempos.semilla import TIPOS_NOVEDAD
 
 
 async def sembrar_seguridad(session: AsyncSession) -> None:
@@ -71,6 +73,28 @@ async def sembrar_parametros(session: AsyncSession) -> None:
         await parametros_service.generar_festivos(session, anio)
 
 
+async def sembrar_tiempos(session: AsyncSession) -> None:
+    existentes = set(await session.scalars(select(TipoNovedad.codigo)))
+    for codigo, nombre, categoria, remunerada, unidad, parametro, soporte, norma in TIPOS_NOVEDAD:
+        if codigo in existentes:
+            continue
+        session.add(
+            TipoNovedad(
+                codigo=codigo,
+                nombre=nombre,
+                categoria=categoria,
+                remunerada=remunerada,
+                unidad=unidad,
+                parametro_dias_max=parametro.value if parametro else None,
+                requiere_soporte=soporte,
+                norma=norma,
+                codigo_exportacion=codigo,
+                activo=True,
+            )
+        )
+    await session.commit()
+
+
 async def crear_admin_inicial(
     session: AsyncSession, email: str, password: str, nombre: str
 ) -> Usuario | None:
@@ -99,6 +123,7 @@ async def main() -> None:
     async with db.sessionmaker() as session:
         await sembrar_seguridad(session)
         await sembrar_parametros(session)
+        await sembrar_tiempos(session)
         email, password = os.environ.get("ADMIN_EMAIL"), os.environ.get("ADMIN_PASSWORD")
         if email and password:
             if await crear_admin_inicial(session, email, password, "Administrador TH"):

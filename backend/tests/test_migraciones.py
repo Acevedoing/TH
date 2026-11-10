@@ -34,6 +34,10 @@ def _tablas_en_sql(sql: str) -> dict[str, set[str]]:
             ):
                 columnas.add(linea.split()[0])
         tablas[nombre] = columnas
+    for nombre, columna in re.findall(r"ALTER TABLE (\S+) ADD COLUMN (\S+)", sql):
+        tablas[nombre].add(columna)
+    for nombre, columna in re.findall(r"ALTER TABLE (\S+) DROP COLUMN (\S+)", sql):
+        tablas[nombre].discard(columna.rstrip(";"))
     return tablas
 
 

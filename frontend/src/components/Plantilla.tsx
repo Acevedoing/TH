@@ -1,5 +1,9 @@
 import {
   BellRing,
+  CalendarDays,
+  Clock,
+  FileSpreadsheet,
+  HeartPulse,
   Building2,
   FileSignature,
   History,
@@ -35,6 +39,15 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
       { a: "/colaboradores", titulo: "Colaboradores", icono: Users, permiso: ["colaboradores:leer", "equipo"] },
       { a: "/contratos", titulo: "Contratos", icono: FileSignature, permiso: ["contratos:leer", "equipo"] },
       { a: "/contratos/vencimientos", titulo: "Vencimientos", icono: BellRing, permiso: ["contratos:leer", "equipo"] },
+    ],
+  },
+  {
+    titulo: "Tiempos",
+    items: [
+      { a: "/novedades", titulo: "Vacaciones y permisos", icono: CalendarDays, permiso: ["novedades:solicitar"] },
+      { a: "/incapacidades", titulo: "Incapacidades", icono: HeartPulse, permiso: ["novedades:leer", "equipo"] },
+      { a: "/horas", titulo: "Horas extra y recargos", icono: Clock, permiso: ["novedades:leer", "equipo"] },
+      { a: "/prenomina", titulo: "Pre-nómina", icono: FileSpreadsheet, permiso: ["prenomina:gestionar", "empresa"] },
     ],
   },
   {

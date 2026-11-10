@@ -23,7 +23,7 @@ from sqlalchemy import text  # noqa: E402
 
 from app.core.db import Base, db, esquemas  # noqa: E402
 from app.main import app  # noqa: E402
-from app.seed import crear_admin_inicial, sembrar_parametros, sembrar_seguridad  # noqa: E402
+from app.seed import crear_admin_inicial, sembrar_parametros, sembrar_seguridad, sembrar_tiempos  # noqa: E402
 
 ADMIN_EMAIL = "admin@empresa.com.co"
 ADMIN_PASSWORD = "AdminSeguro2026"
@@ -43,6 +43,7 @@ async def base_datos(tmp_path):
     async with db.sessionmaker() as session:
         await sembrar_seguridad(session)
         await sembrar_parametros(session)
+        await sembrar_tiempos(session)
         await crear_admin_inicial(session, ADMIN_EMAIL, ADMIN_PASSWORD, "Admin Pruebas")
     yield db
     await db.cerrar()

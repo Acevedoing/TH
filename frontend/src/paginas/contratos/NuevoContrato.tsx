@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-import { AlertaError, AreaTexto, Boton, Campo, Entrada, PieFormulario, Seleccion } from "@/components/ui";
+import { AlertaError, AreaTexto, Boton, Campo, Casilla, Entrada, PieFormulario, Seleccion } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -27,6 +27,7 @@ interface FormContrato {
   horas_semanales: string;
   modalidad: string;
   periodo_prueba_dias: number;
+  sabado_laboral: boolean;
 }
 
 export function NuevoContrato({ colaboradorId, alCerrar }: { colaboradorId?: string; alCerrar: () => void }) {
@@ -130,6 +131,7 @@ export function NuevoContrato({ colaboradorId, alCerrar }: { colaboradorId?: str
           <Entrada type="number" min={0} {...register("periodo_prueba_dias", { valueAsNumber: true })} />
         </Campo>
       </div>
+      <Casilla etiqueta="El sábado es día laboral (afecta el conteo de días hábiles de vacaciones)" {...register("sabado_laboral")} />
       {tipo === "obra_labor" && (
         <Campo etiqueta="Descripción detallada de la obra o labor">
           <AreaTexto required minLength={30} {...register("descripcion_obra")} />

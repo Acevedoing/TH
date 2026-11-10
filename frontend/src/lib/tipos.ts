@@ -226,6 +226,7 @@ export interface Contrato {
   horas_semanales: string;
   modalidad: string;
   periodo_prueba_dias: number;
+  sabado_laboral: boolean;
   preaviso_notificado_el: string | null;
   estado: EstadoContrato;
   prorrogas: { numero: number; fecha_inicio: string; fecha_fin: string; origen: string }[];
@@ -266,4 +267,116 @@ export interface CuotaSena {
   aprendices_vinculados: number;
   faltantes: number;
   criterio: string;
+}
+
+// ---------- Sprint 2: tiempos ----------
+
+export type Unidad = "dias_habiles" | "dias_calendario" | "horas";
+export type EstadoSolicitud = "pendiente" | "aprobada" | "rechazada" | "anulada";
+
+export interface TipoNovedad {
+  id: string;
+  codigo: string;
+  nombre: string;
+  categoria: string;
+  remunerada: boolean;
+  unidad: Unidad;
+  parametro_dias_max: string | null;
+  requiere_soporte: boolean;
+  norma: string;
+}
+
+export interface Solicitud {
+  id: string;
+  colaborador_id: string;
+  colaborador_nombre: string | null;
+  tipo: { codigo: string; nombre: string; categoria: string; unidad: Unidad };
+  fecha_inicio: string;
+  fecha_fin: string;
+  horas: string | null;
+  cantidad: string;
+  fecha_reintegro: string | null;
+  motivo: string | null;
+  estado: EstadoSolicitud;
+  decidida_at: string | null;
+  comentario_decision: string | null;
+  advertencias: string[];
+}
+
+export interface SaldoVacaciones {
+  colaborador_id: string;
+  fecha_ingreso: string;
+  corte: string;
+  dias_servicio: number;
+  dias_no_computables: number;
+  causados: string;
+  disfrutados: string;
+  pendientes: string;
+  saldo: string;
+  saldo_disponible: string;
+}
+
+export interface Tramo {
+  pagador: "empleador" | "eps" | "afp" | "arl";
+  dia_desde: number;
+  dia_hasta: number;
+  dias: number;
+  fecha_desde: string;
+  fecha_hasta: string;
+  porcentaje: string;
+  valor_diario: string | null;
+  valor_estimado: string | null;
+}
+
+export interface Incapacidad {
+  id: string;
+  colaborador_id: string;
+  colaborador_nombre: string | null;
+  origen: "comun" | "laboral";
+  tipo: string;
+  prorroga_de_id: string | null;
+  fecha_inicio: string;
+  fecha_fin: string;
+  dias: number;
+  dias_previos: number;
+  diagnostico_cie10: string | null;
+  entidad_id: string | null;
+  numero_radicado: string | null;
+  estado_cobro: "pendiente" | "radicada" | "pagada" | "rechazada" | "no_aplica";
+  valor_reconocido: string | null;
+  anulada: boolean;
+  tramos: Tramo[];
+}
+
+export interface RegistroHoras {
+  id: string;
+  colaborador_id: string;
+  colaborador_nombre: string | null;
+  fecha: string;
+  hora_inicio: string;
+  hora_fin: string;
+  es_extra: boolean;
+  motivo: string | null;
+  calculo: { total_horas: string; horas: Record<string, string>; porcentajes: Record<string, string> };
+  anulado: boolean;
+}
+
+export interface Corte {
+  id: string;
+  empresa_id: string;
+  periodo_desde: string;
+  periodo_hasta: string;
+  estado: "abierto" | "cerrado";
+  cerrado_at: string | null;
+}
+
+export interface ItemPrenomina {
+  colaborador_id: string;
+  documento: string;
+  nombre: string;
+  centro_costo: string | null;
+  concepto: string;
+  cantidad: string;
+  unidad: string;
+  detalle: string;
 }

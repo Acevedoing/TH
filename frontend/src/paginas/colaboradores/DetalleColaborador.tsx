@@ -23,8 +23,10 @@ import { api } from "@/lib/api";
 import { nombrePor, useAccion, useCatalogoOrganizacion, useEntidades } from "@/lib/consultas";
 import { cop, etiqueta, fecha, fechaHora, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
-import type { Afiliacion, Autorizacion, Colaborador, Contrato, Politica, Sensibles } from "@/lib/tipos";
+import type { Afiliacion, Autorizacion, Colaborador, Contrato, Incapacidad, Politica, Sensibles, Solicitud } from "@/lib/tipos";
 import { NuevoContrato } from "../contratos/NuevoContrato";
+import { TramosIncapacidad } from "../tiempos/Incapacidades";
+import { SaldoVacaciones, SolicitarNovedad, TablaSolicitudes } from "../tiempos/Novedades";
 import { TONO_ESTADO } from "./Colaboradores";
 
 // ---------- datos personales ----------
@@ -391,6 +393,44 @@ function DatosSensibles({ c }: { c: Colaborador }) {
   );
 }
 
+// ---------- tiempo ----------
+
+function TiempoColaborador({ c }: { c: Colaborador }) {
+  const { puede } = useSesion();
+  const [nueva, setNueva] = useState(false);
+  const novedades = useQuery({ queryKey: ["novedades", "colaborador", c.id], queryFn: () => api<Solicitud[]>("/tiempos/novedades", { query: { colaborador_id: c.id } }) });
+  const incapacidades = useQuery({ queryKey: ["incapacidades", c.id], queryFn: () => api<Incapacidad[]>("/tiempos/incapacidades", { query: { colaborador_id: c.id } }) });
+  return (
+    <div className="space-y-4">
+      {c.fecha_ingreso_empresa && <SaldoVacaciones colaboradorId={c.id} />}
+      <Tarjeta>
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+          <h2 className="text-sm font-semibold">Vacaciones, licencias y permisos</h2>
+          {puede("novedades:aprobar", "equipo") && c.estado === "activo" && <Boton tamano="sm" onClick={() => setNueva(true)}><Plus /> Registrar</Boton>}
+        </div>
+        <TablaSolicitudes filas={novedades.data} cargando={novedades.isLoading} mostrarColaborador={false} decidir={puede("novedades:aprobar", "equipo")} />
+      </Tarjeta>
+      <Tarjeta>
+        <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Incapacidades</h2>
+        <Tabla
+          filas={incapacidades.data}
+          cargando={incapacidades.isLoading}
+          clave={(i) => i.id}
+          vacio="Sin incapacidades."
+          columnas={[
+            { titulo: "Periodo", celda: (i) => `${fecha(i.fecha_inicio)} – ${fecha(i.fecha_fin)} (${i.dias} días)` },
+            { titulo: "Origen", celda: (i) => (i.origen === "laboral" ? "Laboral" : "Común") },
+            { titulo: "Quién paga", celda: (i) => <TramosIncapacidad i={i} /> },
+          ]}
+        />
+      </Tarjeta>
+      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Registrar novedad">
+        <SolicitarNovedad colaboradorFijo={c.id} alCerrar={() => setNueva(false)} />
+      </Dialogo>
+    </div>
+  );
+}
+
 // ---------- página ----------
 
 export function DetalleColaborador() {
@@ -427,6 +467,7 @@ export function DetalleColaborador() {
         pestanas={[
           { id: "datos", titulo: "Datos personales", contenido: <DatosPersonales c={c} editable={editable} /> },
           ...(puede("contratos:leer") ? [{ id: "contratos", titulo: "Contratos", contenido: <ContratosColaborador c={c} /> }] : []),
+          ...(puede("novedades:leer") ? [{ id: "tiempo", titulo: "Tiempo", contenido: <TiempoColaborador c={c} /> }] : []),
           { id: "afiliaciones", titulo: "Seguridad social", contenido: <Afiliaciones c={c} editable={editable} /> },
           { id: "habeas", titulo: "Habeas data", contenido: <HabeasDataColaborador c={c} /> },
           ...(puede("datos_sensibles:leer") ? [{ id: "sensibles", titulo: "Datos sensibles", contenido: <DatosSensibles c={c} /> }] : []),

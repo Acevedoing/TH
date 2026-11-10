@@ -167,7 +167,7 @@ async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
     from app.core.db import Base, db
-    from app.seed import crear_admin_inicial, sembrar_parametros, sembrar_seguridad
+    from app.seed import crear_admin_inicial, sembrar_parametros, sembrar_seguridad, sembrar_tiempos
 
     settings = get_settings()
     if not settings.database_url.startswith("sqlite"):
@@ -178,6 +178,7 @@ async def main() -> None:
     async with db.sessionmaker() as session:
         await sembrar_seguridad(session)
         await sembrar_parametros(session)
+        await sembrar_tiempos(session)
         await crear_admin_inicial(
             session,
             os.environ.get("ADMIN_EMAIL") or _leer_env("ADMIN_EMAIL"),

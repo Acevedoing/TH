@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import Date, Enum, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, Date, Enum, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
@@ -58,6 +58,7 @@ class Contrato(AuditMixin, Base):
     horas_semanales: Mapped[Decimal] = mapped_column(Numeric(6, 2))
     modalidad: Mapped[Modalidad] = mapped_column(_enum(Modalidad))
     periodo_prueba_dias: Mapped[int] = mapped_column(Integer, default=0)
+    sabado_laboral: Mapped[bool] = mapped_column(Boolean, default=False)  # define si el sábado es hábil
     preaviso_notificado_el: Mapped[date | None] = mapped_column(Date)
     estado: Mapped[EstadoContrato] = mapped_column(_enum(EstadoContrato), default=EstadoContrato.VIGENTE)
 

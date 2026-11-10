@@ -24,6 +24,7 @@ class ContratoCrear(BaseModel):
     horas_semanales: Decimal = Field(gt=0, max_digits=6, decimal_places=2)
     modalidad: Modalidad = Modalidad.PRESENCIAL
     periodo_prueba_dias: int = Field(default=0, ge=0)
+    sabado_laboral: bool = False
 
 
 class ProrrogaIn(BaseModel):
@@ -94,6 +95,7 @@ class ContratoOut(BaseModel):
     horas_semanales: Decimal
     modalidad: Modalidad
     periodo_prueba_dias: int
+    sabado_laboral: bool
     preaviso_notificado_el: date | None
     estado: EstadoContrato
     prorrogas: list[ProrrogaOut]

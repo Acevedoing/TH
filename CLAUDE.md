@@ -103,4 +103,5 @@ npm run typecheck && npm run build
 - [x] Sprint 1 — organización, personal (expediente cifrado, afiliaciones, habeas data, datos sensibles), contratos (validación normativa, prórrogas, preaviso, otrosí, terminación, alertas, cuota SENA)
 - [x] Frontend de lo construido: login, cambio de contraseña, inicio, colaboradores y expediente (datos, contratos, seguridad social, habeas data, sensibles), contratos (detalle, preaviso, prórroga, vencimiento, otrosí, terminación), vencimientos, organización, parámetros, habeas data y entidades, usuarios y roles, auditoría
 - [ ] Pendiente del Sprint 1: documentos/soportes (hoja de vida, académicos, antecedentes) con almacenamiento de archivos, contactos y beneficiarios, worker de alertas
-- [ ] Sprint 2 — tiempos, vacaciones, incapacidades y prenómina
+- [x] Sprint 2 — tiempos: novedades con aprobación (vacaciones en días hábiles con reintegro, licencias con topes parametrizados, permisos por horas), saldo de vacaciones (año de 360 días, descuenta licencias no remuneradas y suspensiones), incapacidades (reparto empleador/EPS/AFP/ARL, prórrogas, diagnóstico cifrado), horas extra y recargos (clasificación por minuto, límites 2/12), pre-nómina (consolidado, cierre congelado, exportación CSV/Excel/JSON) + pantallas
+- [ ] Siguiente: documentos y firma electrónica; luego formación (LMS, QR, certificados)

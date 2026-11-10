@@ -73,3 +73,19 @@ def es_dia_habil(fecha: date, festivos: set[date], sabado_habil: bool = False) -
     if fecha in festivos or fecha.weekday() == 6:
         return False
     return sabado_habil or fecha.weekday() != 5
+
+
+def dias_habiles(inicio: date, fin: date, festivos: set[date], sabado_habil: bool = False) -> int:
+    """Días hábiles entre inicio y fin, ambos incluidos."""
+    return sum(
+        es_dia_habil(inicio + timedelta(days=i), festivos, sabado_habil)
+        for i in range((fin - inicio).days + 1)
+    )
+
+
+def siguiente_dia_habil(fecha: date, festivos: set[date], sabado_habil: bool = False) -> date:
+    """Primer día hábil estrictamente posterior a `fecha` (p. ej. fecha de reintegro)."""
+    dia = fecha + timedelta(days=1)
+    while not es_dia_habil(dia, festivos, sabado_habil):
+        dia += timedelta(days=1)
+    return dia

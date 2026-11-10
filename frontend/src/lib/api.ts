@@ -101,3 +101,23 @@ export async function api<T>(ruta: string, opciones: Opciones = {}, reintentar =
   if (r.status === 204) return undefined as T;
   return (await r.json()) as T;
 }
+
+/** Descarga un archivo autenticado (exportaciones) y lo entrega al navegador. */
+export async function descargar(ruta: string, query?: Query, reintentar = true): Promise<void> {
+  const r = await fetch(construirUrl(ruta, query), {
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+    credentials: "include",
+  });
+  if (r.status === 401 && reintentar && (await refrescarSesion())) return descargar(ruta, query, false);
+  if (!r.ok) {
+    const cuerpo = await r.json().catch(() => null);
+    throw new ApiError(r.status, cuerpo?.error?.codigo ?? "error", cuerpo?.error?.mensaje ?? `Error ${r.status}`);
+  }
+  const nombre = /filename="([^"]+)"/.exec(r.headers.get("content-disposition") ?? "")?.[1] ?? "archivo";
+  const url = URL.createObjectURL(await r.blob());
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = nombre;
+  enlace.click();
+  URL.revokeObjectURL(url);
+}
