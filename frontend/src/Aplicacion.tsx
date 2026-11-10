@@ -19,6 +19,9 @@ import { Organizacion } from "@/paginas/Organizacion";
 import { Parametros } from "@/paginas/Parametros";
 import { Usuarios } from "@/paginas/Usuarios";
 import { Documentos } from "@/paginas/documentos/Documentos";
+import { Formacion } from "@/paginas/formacion/Formacion";
+import { MiFormacion, RegistrarAsistencia, VerificarCertificado } from "@/paginas/formacion/Participante";
+import { DetalleSesion, ProyectarQr } from "@/paginas/formacion/Sesion";
 import { MisFirmas } from "@/paginas/documentos/MisFirmas";
 import { Horas } from "@/paginas/tiempos/Horas";
 import { Incapacidades } from "@/paginas/tiempos/Incapacidades";
@@ -50,6 +53,8 @@ export function Aplicacion() {
       <ProveedorSesion>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/verificar" element={<VerificarCertificado />} />
+          <Route path="/verificar/:codigo" element={<VerificarCertificado />} />
           <Route
             element={
               <Protegida>
@@ -68,6 +73,11 @@ export function Aplicacion() {
             <Route path="contratos/:id" element={<ConPermiso permiso="contratos:leer"><DetalleContrato /></ConPermiso>} />
             <Route path="novedades" element={<Novedades />} />
             <Route path="firmas" element={<MisFirmas />} />
+            <Route path="mi-formacion" element={<MiFormacion />} />
+            <Route path="asistencia/:id" element={<RegistrarAsistencia />} />
+            <Route path="formacion" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><Formacion /></ConPermiso>} />
+            <Route path="formacion/sesiones/:id" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><DetalleSesion /></ConPermiso>} />
+            <Route path="formacion/sesiones/:id/qr" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><ProyectarQr /></ConPermiso>} />
             <Route path="documentos" element={<ConPermiso permiso="colaboradores:gestionar" alcance="empresa"><Documentos /></ConPermiso>} />
             <Route path="incapacidades" element={<ConPermiso permiso="novedades:leer" alcance="equipo"><Incapacidades /></ConPermiso>} />
             <Route path="horas" element={<ConPermiso permiso="novedades:leer" alcance="equipo"><Horas /></ConPermiso>} />

@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     # Archivos cifrados en disco (en producción: volumen persistente con respaldo).
     almacenamiento_dir: str = str(ARCHIVO_ENV.parent / "archivos")
     archivo_max_mb: int = 10
+    url_publica: str = "http://localhost:5173"  # base de los enlaces de QR y verificación
     zona_horaria: str = "America/Bogota"
 
     @model_validator(mode="after")

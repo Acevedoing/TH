@@ -199,6 +199,72 @@ async def _usuario_colaborador(session) -> None:
     await session.commit()
 
 
+async def _demo_formacion(session) -> None:
+    """Curso con evaluación, requisito del cargo técnico y una sesión en curso para probar el QR."""
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import select
+
+    from app.modules.formacion.models import (
+        CategoriaCurso,
+        Convocatoria,
+        Curso,
+        EstadoSesion,
+        Modalidad,
+        RequisitoFormacion,
+        Sesion,
+    )
+    from app.modules.organizacion.models import Cargo, Empresa
+    from app.modules.personal.models import Colaborador
+
+    if await session.scalar(select(Curso.id)):
+        return
+    empresa = await session.scalar(select(Empresa))
+    tecnico = await session.scalar(select(Cargo).where(Cargo.nombre == "Técnico de campo"))
+    curso = Curso(
+        empresa_id=empresa.id,
+        codigo="TSA-01",
+        nombre="Trabajo seguro en alturas (reentrenamiento)",
+        categoria=CategoriaCurso.CERTIFICACION_CRITICA,
+        modalidad=Modalidad.PRESENCIAL,
+        horas=Decimal(8),
+        vigencia_meses=12,
+        puntaje_minimo=80,
+        evaluacion=[
+            {
+                "texto": "¿Desde qué altura se considera trabajo en alturas?",
+                "opciones": ["1,0 m", "2,0 m", "3,0 m"],
+                "correcta": 1,
+            },
+            {
+                "texto": "¿Se debe inspeccionar el arnés antes de cada uso?",
+                "opciones": ["Sí", "No"],
+                "correcta": 0,
+            },
+        ],
+    )
+    session.add(curso)
+    await session.flush()
+    session.add(
+        RequisitoFormacion(curso_id=curso.id, curso=curso, cargo_id=tecnico.id, plazo_dias_ingreso=30)
+    )
+    ahora = datetime.now(UTC)
+    sesion = Sesion(
+        curso_id=curso.id,
+        curso=curso,
+        inicio=ahora - timedelta(minutes=15),
+        fin=ahora + timedelta(hours=3),
+        lugar="Sala de capacitación, piso 2",
+        facilitador="Centro de entrenamiento demo",
+        estado=EstadoSesion.PROGRAMADA,
+    )
+    session.add(sesion)
+    await session.flush()
+    for c in await session.scalars(select(Colaborador)):
+        session.add(Convocatoria(sesion_id=sesion.id, colaborador_id=c.id))
+    await session.commit()
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
@@ -230,6 +296,7 @@ async def main() -> None:
         )
         await _demo(session)
         await _usuario_colaborador(session)
+        await _demo_formacion(session)
     await db.cerrar()
 
 

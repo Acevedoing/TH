@@ -4,6 +4,7 @@ import {
   Clock,
   FileSpreadsheet,
   FileText,
+  GraduationCap,
   PenLine,
   HeartPulse,
   Building2,
@@ -51,6 +52,12 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
       { a: "/incapacidades", titulo: "Incapacidades", icono: HeartPulse, permiso: ["novedades:leer", "equipo"] },
       { a: "/horas", titulo: "Horas extra y recargos", icono: Clock, permiso: ["novedades:leer", "equipo"] },
       { a: "/prenomina", titulo: "Pre-nómina", icono: FileSpreadsheet, permiso: ["prenomina:gestionar", "empresa"] },
+    ],
+  },
+  {
+    titulo: "Desarrollo",
+    items: [
+      { a: "/formacion", titulo: "Formación", icono: GraduationCap, permiso: ["formacion:gestionar", "empresa"] },
     ],
   },
   {
@@ -124,6 +131,16 @@ export function Plantilla() {
               }
             >
               <PenLine className="size-4" /> Mis firmas
+            </NavLink>
+          )}
+          {me?.colaborador_id && (
+            <NavLink
+              to="/mi-formacion"
+              className={({ isActive }) =>
+                cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100", isActive && "bg-marca-50 font-medium text-marca-800")
+              }
+            >
+              <GraduationCap className="size-4" /> Mi formación
             </NavLink>
           )}
           {me?.colaborador_id && (

@@ -451,3 +451,139 @@ export interface PorVencer {
   colaborador_nombre: string | null;
   dias_para_vencer: number;
 }
+
+// ---------- formación ----------
+
+export type CategoriaCurso = "induccion" | "reinduccion" | "tecnica" | "blanda" | "sst" | "pesv" | "certificacion_critica";
+
+export interface Pregunta {
+  texto: string;
+  opciones: string[];
+  correcta: number;
+}
+
+export interface Curso {
+  id: string;
+  empresa_id: string;
+  codigo: string;
+  nombre: string;
+  categoria: CategoriaCurso;
+  modalidad: "presencial" | "virtual" | "mixta";
+  horas: string;
+  vigencia_meses: number | null;
+  puntaje_minimo: number;
+  descripcion: string | null;
+  evaluacion: Pregunta[];
+}
+
+export interface Requisito {
+  id: string;
+  curso_id: string;
+  cargo_id: string;
+  plazo_dias_ingreso: number;
+  curso_nombre: string | null;
+}
+
+export interface SesionFormacion {
+  id: string;
+  curso_id: string;
+  curso_nombre: string | null;
+  tiene_evaluacion: boolean;
+  inicio: string;
+  fin: string;
+  lugar: string;
+  facilitador: string;
+  cupo: number | null;
+  estado: "programada" | "realizada" | "cancelada";
+  convocados: number;
+  asistentes: number;
+}
+
+export interface Participante {
+  colaborador_id: string;
+  nombre: string;
+  convocado: boolean;
+  asistio: boolean;
+  metodo: string | null;
+  pre: string | null;
+  post: string | null;
+  aprobado: boolean | null;
+  certificado: string | null;
+}
+
+export interface DetalleSesion {
+  sesion: SesionFormacion;
+  participantes: Participante[];
+  eficacia: {
+    convocados: number;
+    asistentes: number;
+    porcentaje_asistencia: string | null;
+    promedio_pre: string | null;
+    promedio_post: string | null;
+    mejora: string | null;
+    porcentaje_aprobacion: string | null;
+  };
+}
+
+export interface MiSesion {
+  sesion: SesionFormacion;
+  asistio: boolean;
+  pre: string | null;
+  post: string | null;
+  aprobado: boolean | null;
+}
+
+export interface EvaluacionPublica {
+  momento: "pre" | "post";
+  preguntas: { texto: string; opciones: string[] }[];
+  puntaje_minimo: number;
+  intentos_restantes: number;
+}
+
+export interface ResultadoEvaluacion {
+  momento: string;
+  correctas: number;
+  total: number;
+  puntaje: string;
+  aprobado: boolean;
+  certificado: string | null;
+}
+
+export interface Certificado {
+  id: string;
+  colaborador_id: string;
+  colaborador_nombre: string | null;
+  curso_id: string;
+  curso_nombre: string | null;
+  origen: "interno" | "externo";
+  codigo_verificacion: string;
+  emitido_el: string;
+  vence_el: string | null;
+  puntaje: string | null;
+  emisor_externo: string | null;
+  revocado: boolean;
+}
+
+export interface CumplimientoItem {
+  colaborador_id: string;
+  colaborador_nombre: string;
+  cargo: string;
+  curso_id: string;
+  curso_nombre: string;
+  categoria: CategoriaCurso;
+  estado: "vigente" | "por_vencer" | "vencido" | "pendiente" | "atrasado";
+  vence_el: string | null;
+  fecha_limite: string | null;
+}
+
+export interface Verificacion {
+  valido: boolean;
+  estado: string;
+  titular: string | null;
+  documento: string | null;
+  curso: string | null;
+  horas: string | null;
+  emitido_el: string | null;
+  vence_el: string | null;
+  empresa: string | null;
+}

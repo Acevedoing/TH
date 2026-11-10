@@ -26,6 +26,7 @@ import { useSesion } from "@/lib/sesion";
 import type { Afiliacion, Autorizacion, Colaborador, Contrato, Incapacidad, Politica, Sensibles, Solicitud } from "@/lib/tipos";
 import { NuevoContrato } from "../contratos/NuevoContrato";
 import { PanelDocumentos } from "../documentos/Documentos";
+import { FormacionColaborador } from "../formacion/Participante";
 import { TramosIncapacidad } from "../tiempos/Incapacidades";
 import { SaldoVacaciones, SolicitarNovedad, TablaSolicitudes } from "../tiempos/Novedades";
 import { TONO_ESTADO } from "./Colaboradores";
@@ -469,6 +470,7 @@ export function DetalleColaborador() {
           { id: "datos", titulo: "Datos personales", contenido: <DatosPersonales c={c} editable={editable} /> },
           ...(puede("contratos:leer") ? [{ id: "contratos", titulo: "Contratos", contenido: <ContratosColaborador c={c} /> }] : []),
           ...(puede("novedades:leer") ? [{ id: "tiempo", titulo: "Tiempo", contenido: <TiempoColaborador c={c} /> }] : []),
+          ...(puede("formacion:leer") ? [{ id: "formacion", titulo: "Formación", contenido: <FormacionColaborador colaboradorId={c.id} /> }] : []),
           { id: "documentos", titulo: "Documentos", contenido: <PanelDocumentos colaboradorId={c.id} /> },
           { id: "afiliaciones", titulo: "Seguridad social", contenido: <Afiliaciones c={c} editable={editable} /> },
           { id: "habeas", titulo: "Habeas data", contenido: <HabeasDataColaborador c={c} /> },
