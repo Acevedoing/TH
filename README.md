@@ -72,4 +72,6 @@ python -m venv .venv
 | GET | `/api/v1/tiempos/vacaciones/{colaborador}/saldo` | `novedades:leer` |
 | GET/POST/PATCH | `/api/v1/tiempos/incapacidades` · `/{id}/anular` | `novedades:leer` / `incapacidades:gestionar` |
 | GET/POST | `/api/v1/tiempos/horas` · `/{id}/anular` | `novedades:leer` / `horas:registrar` |
+| GET/POST/DELETE | `/api/v1/documentos` (multipart) · `/{id}/contenido?finalidad=` · `/por-vencer` · `/tipos` | titular, `colaboradores:leer/gestionar`; sensibles con `datos_sensibles:*` |
+| GET/POST | `/api/v1/documentos/{id}/firmas` · `/api/v1/firmas/mias` · `/{id}/firmar` · `/{id}/rechazar` · `/{id}/anular` · `/{id}/constancia` | `colaboradores:gestionar` (empresa) para enviar; el firmante para firmar |
 | GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

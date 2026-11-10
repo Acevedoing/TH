@@ -121,3 +121,46 @@ export async function descargar(ruta: string, query?: Query, reintentar = true):
   enlace.click();
   URL.revokeObjectURL(url);
 }
+
+/** Envía un formulario multipart (carga de archivos) con la misma sesión que `api`. */
+export async function subirArchivo<T>(ruta: string, formulario: FormData, reintentar = true): Promise<T> {
+  const r = await fetch(BASE + ruta, {
+    method: "POST",
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+    body: formulario,
+    credentials: "include",
+  });
+  if (r.status === 401 && reintentar && (await refrescarSesion())) return subirArchivo<T>(ruta, formulario, false);
+  if (!r.ok) {
+    const cuerpo = await r.json().catch(() => null);
+    if (cuerpo?.error) throw new ApiError(r.status, cuerpo.error.codigo, cuerpo.error.mensaje, cuerpo.error.detalle);
+    throw new ApiError(r.status, "validacion", r.status === 422 ? mensajeValidacion(cuerpo?.detail) : `Error ${r.status}`);
+  }
+  return (await r.json()) as T;
+}
+
+/** Abre un archivo autenticado en una pestaña nueva (sin guardarlo en disco). */
+export async function abrirArchivo(ruta: string, query?: Query, reintentar = true): Promise<void> {
+  const ventana = window.open("", "_blank");
+  try {
+    const r = await fetch(construirUrl(ruta, query), {
+      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+      credentials: "include",
+    });
+    if (r.status === 401 && reintentar && (await refrescarSesion())) {
+      ventana?.close();
+      return abrirArchivo(ruta, query, false);
+    }
+    if (!r.ok) {
+      const cuerpo = await r.json().catch(() => null);
+      throw new ApiError(r.status, cuerpo?.error?.codigo ?? "error", cuerpo?.error?.mensaje ?? `Error ${r.status}`);
+    }
+    const url = URL.createObjectURL(await r.blob());
+    if (ventana) ventana.location.href = url;
+    else window.open(url, "_blank");
+  } catch (error) {
+    ventana?.close();
+    throw error;
+  }
+}
+

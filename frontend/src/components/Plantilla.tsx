@@ -3,6 +3,8 @@ import {
   CalendarDays,
   Clock,
   FileSpreadsheet,
+  FileText,
+  PenLine,
   HeartPulse,
   Building2,
   FileSignature,
@@ -39,6 +41,7 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
       { a: "/colaboradores", titulo: "Colaboradores", icono: Users, permiso: ["colaboradores:leer", "equipo"] },
       { a: "/contratos", titulo: "Contratos", icono: FileSignature, permiso: ["contratos:leer", "equipo"] },
       { a: "/contratos/vencimientos", titulo: "Vencimientos", icono: BellRing, permiso: ["contratos:leer", "equipo"] },
+      { a: "/documentos", titulo: "Documentos y firmas", icono: FileText, permiso: ["colaboradores:gestionar", "empresa"] },
     ],
   },
   {
@@ -113,6 +116,16 @@ export function Plantilla() {
               ))}
             </div>
           ))}
+          {me?.colaborador_id && (
+            <NavLink
+              to="/firmas"
+              className={({ isActive }) =>
+                cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100", isActive && "bg-marca-50 font-medium text-marca-800")
+              }
+            >
+              <PenLine className="size-4" /> Mis firmas
+            </NavLink>
+          )}
           {me?.colaborador_id && (
             <NavLink
               to={`/colaboradores/${me.colaborador_id}`}

@@ -18,6 +18,8 @@ from app.core.config import get_settings
 from app.core.db import db
 from app.core.rbac import Alcance
 from app.core.security import hash_password
+from app.modules.documentos.models import TipoDocumento
+from app.modules.documentos.semilla import TIPOS_DOCUMENTO
 from app.modules.parametros import semilla
 from app.modules.parametros import service as parametros_service
 from app.modules.parametros.models import ParametroLegal, Smlmv
@@ -95,6 +97,23 @@ async def sembrar_tiempos(session: AsyncSession) -> None:
     await session.commit()
 
 
+async def sembrar_documentos(session: AsyncSession) -> None:
+    existentes = set(await session.scalars(select(TipoDocumento.codigo)))
+    for codigo, nombre, categoria, sensible, vence, titular in TIPOS_DOCUMENTO:
+        if codigo not in existentes:
+            session.add(
+                TipoDocumento(
+                    codigo=codigo,
+                    nombre=nombre,
+                    categoria=categoria,
+                    es_sensible=sensible,
+                    controla_vencimiento=vence,
+                    titular_puede_cargar=titular,
+                )
+            )
+    await session.commit()
+
+
 async def crear_admin_inicial(
     session: AsyncSession, email: str, password: str, nombre: str
 ) -> Usuario | None:
@@ -124,6 +143,7 @@ async def main() -> None:
         await sembrar_seguridad(session)
         await sembrar_parametros(session)
         await sembrar_tiempos(session)
+        await sembrar_documentos(session)
         email, password = os.environ.get("ADMIN_EMAIL"), os.environ.get("ADMIN_PASSWORD")
         if email and password:
             if await crear_admin_inicial(session, email, password, "Administrador TH"):

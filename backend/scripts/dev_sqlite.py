@@ -163,11 +163,53 @@ async def _demo(session) -> None:
     )
 
 
+async def _usuario_colaborador(session) -> None:
+    """Usuario de prueba con rol COLABORADOR vinculado a la primera colaboradora de la demo (autoservicio)."""
+    from sqlalchemy import select
+
+    from app.core.rbac import Alcance
+    from app.core.security import hash_password
+    from app.modules.personal.models import Colaborador
+    from app.modules.seguridad.models import Rol, Usuario, UsuarioRol
+
+    email = "laura.demo@empresa.com.co"
+    if await session.scalar(select(Usuario.id).where(Usuario.email == email)):
+        return
+    lineas = ARCHIVO_ENV.read_text(encoding="utf-8").splitlines()
+    if not any(linea.startswith("DEMO_COLABORADOR_PASSWORD=") for linea in lineas):
+        with ARCHIVO_ENV.open("a", encoding="utf-8") as f:
+            f.write(
+                f"DEMO_COLABORADOR_EMAIL={email}\nDEMO_COLABORADOR_PASSWORD=Demo{secrets.token_hex(5)}3\n"
+            )
+    laura = await session.scalar(select(Colaborador).where(Colaborador.nombres == "Laura"))
+    rol = await session.scalar(select(Rol).where(Rol.codigo == "COLABORADOR"))
+    session.add(
+        Usuario(
+            email=email,
+            nombre="Laura Gómez Ruiz",
+            password_hash=hash_password(_leer_env("DEMO_COLABORADOR_PASSWORD")),
+            colaborador_id=laura.id,
+            activo=True,
+            debe_cambiar_password=False,  # solo demostración
+            intentos_fallidos=0,
+            token_version=1,
+            asignaciones=[UsuarioRol(rol=rol, alcance=Alcance.PROPIO)],
+        )
+    )
+    await session.commit()
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
     from app.core.db import Base, db
-    from app.seed import crear_admin_inicial, sembrar_parametros, sembrar_seguridad, sembrar_tiempos
+    from app.seed import (
+        crear_admin_inicial,
+        sembrar_documentos,
+        sembrar_parametros,
+        sembrar_seguridad,
+        sembrar_tiempos,
+    )
 
     settings = get_settings()
     if not settings.database_url.startswith("sqlite"):
@@ -179,6 +221,7 @@ async def main() -> None:
         await sembrar_seguridad(session)
         await sembrar_parametros(session)
         await sembrar_tiempos(session)
+        await sembrar_documentos(session)
         await crear_admin_inicial(
             session,
             os.environ.get("ADMIN_EMAIL") or _leer_env("ADMIN_EMAIL"),
@@ -186,6 +229,7 @@ async def main() -> None:
             "Administrador Demo",
         )
         await _demo(session)
+        await _usuario_colaborador(session)
     await db.cerrar()
 
 

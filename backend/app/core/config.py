@@ -31,6 +31,10 @@ class Settings(BaseSettings):
     login_bloqueo_minutos: int = 15
 
     cors_origins: list[str] = ["http://localhost:5173"]
+
+    # Archivos cifrados en disco (en producción: volumen persistente con respaldo).
+    almacenamiento_dir: str = str(ARCHIVO_ENV.parent / "archivos")
+    archivo_max_mb: int = 10
     zona_horaria: str = "America/Bogota"
 
     @model_validator(mode="after")

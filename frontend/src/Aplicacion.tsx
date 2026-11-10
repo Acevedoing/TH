@@ -18,6 +18,8 @@ import { Login } from "@/paginas/Login";
 import { Organizacion } from "@/paginas/Organizacion";
 import { Parametros } from "@/paginas/Parametros";
 import { Usuarios } from "@/paginas/Usuarios";
+import { Documentos } from "@/paginas/documentos/Documentos";
+import { MisFirmas } from "@/paginas/documentos/MisFirmas";
 import { Horas } from "@/paginas/tiempos/Horas";
 import { Incapacidades } from "@/paginas/tiempos/Incapacidades";
 import { Novedades } from "@/paginas/tiempos/Novedades";
@@ -65,6 +67,8 @@ export function Aplicacion() {
             <Route path="contratos/vencimientos" element={<ConPermiso permiso="contratos:leer" alcance="equipo"><Vencimientos /></ConPermiso>} />
             <Route path="contratos/:id" element={<ConPermiso permiso="contratos:leer"><DetalleContrato /></ConPermiso>} />
             <Route path="novedades" element={<Novedades />} />
+            <Route path="firmas" element={<MisFirmas />} />
+            <Route path="documentos" element={<ConPermiso permiso="colaboradores:gestionar" alcance="empresa"><Documentos /></ConPermiso>} />
             <Route path="incapacidades" element={<ConPermiso permiso="novedades:leer" alcance="equipo"><Incapacidades /></ConPermiso>} />
             <Route path="horas" element={<ConPermiso permiso="novedades:leer" alcance="equipo"><Horas /></ConPermiso>} />
             <Route path="prenomina" element={<ConPermiso permiso="prenomina:gestionar" alcance="empresa"><Prenomina /></ConPermiso>} />

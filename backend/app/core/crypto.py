@@ -34,18 +34,26 @@ def _llaves() -> tuple[int, dict[int, AESGCM]]:
     return activa, llaves
 
 
-def cifrar(texto: str) -> bytes:
+def cifrar_bytes(contenido: bytes) -> bytes:
     llave_id, llaves = _llaves()
     nonce = os.urandom(12)
-    return bytes([llave_id]) + nonce + llaves[llave_id].encrypt(nonce, texto.encode("utf-8"), None)
+    return bytes([llave_id]) + nonce + llaves[llave_id].encrypt(nonce, contenido, None)
 
 
-def descifrar(dato: bytes) -> str:
+def descifrar_bytes(dato: bytes) -> bytes:
     _, llaves = _llaves()
     llave = llaves.get(dato[0])
     if llave is None:
         raise ValueError(f"No hay llave configurada con id {dato[0]}")
-    return llave.decrypt(dato[1:13], dato[13:], None).decode("utf-8")
+    return llave.decrypt(dato[1:13], dato[13:], None)
+
+
+def cifrar(texto: str) -> bytes:
+    return cifrar_bytes(texto.encode("utf-8"))
+
+
+def descifrar(dato: bytes) -> str:
+    return descifrar_bytes(dato).decode("utf-8")
 
 
 _NO_SIGNIFICATIVOS = re.compile(r"[\s.\-]")

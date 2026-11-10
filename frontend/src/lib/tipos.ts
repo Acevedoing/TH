@@ -380,3 +380,74 @@ export interface ItemPrenomina {
   unidad: string;
   detalle: string;
 }
+
+// ---------- documentos y firma ----------
+
+export interface TipoDocumento {
+  id: string;
+  codigo: string;
+  nombre: string;
+  categoria: string;
+  es_sensible: boolean;
+  controla_vencimiento: boolean;
+  titular_puede_cargar: boolean;
+}
+
+export interface Archivo {
+  id: string;
+  empresa_id: string;
+  colaborador_id: string | null;
+  tipo: TipoDocumento;
+  entidad: string | null;
+  entidad_id: string | null;
+  nombre_original: string;
+  mime: string;
+  tamano: number;
+  sha256: string;
+  es_sensible: boolean;
+  vence_el: string | null;
+  descripcion: string | null;
+  created_at: string;
+}
+
+export type EstadoFirma = "pendiente" | "firmada" | "rechazada" | "anulada";
+
+export interface SolicitudFirma {
+  id: string;
+  archivo_id: string;
+  archivo_nombre: string | null;
+  tipo_documento: string | null;
+  colaborador_id: string;
+  colaborador_nombre: string | null;
+  mensaje: string | null;
+  estado: EstadoFirma;
+  vence_el: string | null;
+  visto_at: string | null;
+  firmado_at: string | null;
+  motivo_rechazo: string | null;
+  created_at: string;
+}
+
+export interface Constancia {
+  solicitud_id: string;
+  estado: EstadoFirma;
+  documento: { id: string; nombre: string; tipo: string };
+  firmante: { nombre: string; documento: string };
+  solicitada_at: string;
+  visto_at: string | null;
+  firmado_at: string | null;
+  nombre_declarado: string | null;
+  ip: string | null;
+  user_agent: string | null;
+  hash_al_solicitar: string;
+  hash_actual: string;
+  integro: boolean;
+  firma_imagen: string | null;
+  marco_legal: string;
+}
+
+export interface PorVencer {
+  archivo: Archivo;
+  colaborador_nombre: string | null;
+  dias_para_vencer: number;
+}

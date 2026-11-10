@@ -2,6 +2,7 @@
 
 from app.core.audit import AccesoSensible, Cambio  # noqa: F401
 from app.modules.contratos.models import Contrato, Otrosi, Prorroga, Terminacion  # noqa: F401
+from app.modules.documentos.models import Archivo, SolicitudFirma, TipoDocumento  # noqa: F401
 from app.modules.organizacion.models import Area, Cargo, CentroCosto, Empresa, Sede  # noqa: F401
 from app.modules.parametros.models import Festivo, ParametroLegal, Smlmv  # noqa: F401
 from app.modules.personal.models import (  # noqa: F401

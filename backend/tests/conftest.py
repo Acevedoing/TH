@@ -1,5 +1,6 @@
 import base64
 import os
+import tempfile
 
 # Configuración de pruebas: debe definirse antes de importar la app.
 os.environ.update(
@@ -14,6 +15,7 @@ os.environ.update(
         "DATA_ENCRYPTION_KEY_ACTIVA": "2",
         "DATA_HASH_KEY": "llave-hash-de-pruebas",
         "COOKIE_SECURE": "false",
+        "ALMACENAMIENTO_DIR": tempfile.mkdtemp(prefix="th-archivos-"),
     }
 )
 
@@ -23,7 +25,13 @@ from sqlalchemy import text  # noqa: E402
 
 from app.core.db import Base, db, esquemas  # noqa: E402
 from app.main import app  # noqa: E402
-from app.seed import crear_admin_inicial, sembrar_parametros, sembrar_seguridad, sembrar_tiempos  # noqa: E402
+from app.seed import (  # noqa: E402
+    crear_admin_inicial,
+    sembrar_documentos,
+    sembrar_parametros,
+    sembrar_seguridad,
+    sembrar_tiempos,
+)
 
 ADMIN_EMAIL = "admin@empresa.com.co"
 ADMIN_PASSWORD = "AdminSeguro2026"
@@ -44,6 +52,7 @@ async def base_datos(tmp_path):
         await sembrar_seguridad(session)
         await sembrar_parametros(session)
         await sembrar_tiempos(session)
+        await sembrar_documentos(session)
         await crear_admin_inicial(session, ADMIN_EMAIL, ADMIN_PASSWORD, "Admin Pruebas")
     yield db
     await db.cerrar()
