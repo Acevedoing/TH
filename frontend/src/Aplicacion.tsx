@@ -19,6 +19,9 @@ import { Organizacion } from "@/paginas/Organizacion";
 import { Parametros } from "@/paginas/Parametros";
 import { Usuarios } from "@/paginas/Usuarios";
 import { Documentos } from "@/paginas/documentos/Documentos";
+import { Encuestas } from "@/paginas/encuestas/Encuestas";
+import { MisEncuestas } from "@/paginas/encuestas/MisEncuestas";
+import { ResultadosEncuesta } from "@/paginas/encuestas/Resultados";
 import { Formacion } from "@/paginas/formacion/Formacion";
 import { MiFormacion, RegistrarAsistencia, VerificarCertificado } from "@/paginas/formacion/Participante";
 import { DetalleSesion, ProyectarQr } from "@/paginas/formacion/Sesion";
@@ -74,6 +77,9 @@ export function Aplicacion() {
             <Route path="novedades" element={<Novedades />} />
             <Route path="firmas" element={<MisFirmas />} />
             <Route path="mi-formacion" element={<MiFormacion />} />
+            <Route path="mis-encuestas" element={<MisEncuestas />} />
+            <Route path="encuestas" element={<ConPermiso permiso="encuestas:gestionar" alcance="empresa"><Encuestas /></ConPermiso>} />
+            <Route path="encuestas/aplicaciones/:id" element={<ConPermiso permiso="encuesta_resultado:ver" alcance="empresa"><ResultadosEncuesta /></ConPermiso>} />
             <Route path="asistencia/:id" element={<RegistrarAsistencia />} />
             <Route path="formacion" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><Formacion /></ConPermiso>} />
             <Route path="formacion/sesiones/:id" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><DetalleSesion /></ConPermiso>} />

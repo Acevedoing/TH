@@ -9,6 +9,7 @@ from app.core.errors import registrar_manejadores
 from app.modules.contratos.router import router as contratos_router
 from app.modules.documentos.router import firmas_router
 from app.modules.documentos.router import router as documentos_router
+from app.modules.encuestas.router import router as encuestas_router
 from app.modules.formacion.router import publico_router
 from app.modules.formacion.router import router as formacion_router
 from app.modules.organizacion.router import router as organizacion_router
@@ -64,6 +65,7 @@ def crear_app() -> FastAPI:
         firmas_router,
         formacion_router,
         publico_router,
+        encuestas_router,
     ):
         api.include_router(router)
     app.include_router(api)

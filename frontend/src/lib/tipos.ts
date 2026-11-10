@@ -587,3 +587,86 @@ export interface Verificacion {
   vence_el: string | null;
   empresa: string | null;
 }
+
+// ---------- encuestas ----------
+
+export type TipoEncuesta = "clima" | "pulso" | "enps" | "onboarding_30" | "onboarding_90" | "retiro" | "satisfaccion_evento" | "libre";
+
+export interface PreguntaEncuesta {
+  id: string;
+  texto: string;
+  tipo: "likert5" | "enps" | "seleccion_unica" | "seleccion_multiple" | "abierta";
+  opciones?: string[];
+  dimension?: string;
+  obligatoria?: boolean;
+}
+
+export interface Plantilla {
+  nombre: string;
+  anonima: boolean;
+  descripcion: string;
+  preguntas: PreguntaEncuesta[];
+}
+
+export interface Encuesta {
+  id: string;
+  empresa_id: string;
+  nombre: string;
+  tipo: TipoEncuesta;
+  anonima: boolean;
+  descripcion: string | null;
+  preguntas: PreguntaEncuesta[];
+}
+
+export interface AplicacionEncuesta {
+  id: string;
+  encuesta_id: string;
+  encuesta_nombre: string | null;
+  tipo: TipoEncuesta | null;
+  desde: string;
+  hasta: string;
+  estado: "abierta" | "cerrada";
+  anonima: boolean;
+  umbral_minimo_reporte: number;
+  invitados: number;
+  respondieron: number;
+}
+
+export interface EncuestaPendiente {
+  aplicacion_id: string;
+  nombre: string;
+  descripcion: string | null;
+  anonima: boolean;
+  hasta: string;
+  preguntas: PreguntaEncuesta[];
+}
+
+export interface AgregadoPregunta {
+  pregunta_id: string;
+  texto: string;
+  tipo: PreguntaEncuesta["tipo"];
+  dimension: string | null;
+  n: number;
+  promedio: string | null;
+  favorable: string | null;
+  enps: string | null;
+  distribucion: Record<string, number> | null;
+  textos: string[] | null;
+}
+
+export interface ResultadosEncuesta {
+  aplicacion: AplicacionEncuesta;
+  tasa_respuesta: string | null;
+  publicadas: number;
+  en_espera: number;
+  segmentado_por: string | null;
+  grupos: { segmento: string; n: number; suprimido: boolean; preguntas: AgregadoPregunta[] }[];
+  aviso: string | null;
+}
+
+export interface RespuestaIdentificada {
+  colaborador_id: string;
+  colaborador_nombre: string;
+  fecha: string;
+  respuestas: Record<string, unknown>;
+}

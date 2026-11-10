@@ -85,6 +85,8 @@ async def _demo(session) -> None:
         ("2020202020", "Andrés", "Pérez Mora", "M", "1992-07-02"),
         ("3030303030", "Camila", "Rojas Díaz", "F", "1995-11-23"),
         ("4040404040", "Julián", "Castro Peña", "M", "1990-01-30"),
+        ("5050505050", "Valentina", "Ospina León", "F", "1993-04-18"),
+        ("6060606060", "Mateo", "Herrera Cruz", "M", "1997-09-05"),
     ]
     colaboradores = []
     for doc, nombres, apellidos, sexo, nacimiento in personas:
@@ -155,11 +157,23 @@ async def _demo(session) -> None:
                 date(2025, 2, 1),
                 jefe_id=jefe.id,
             ),
+            *[
+                contrato(
+                    c,
+                    f"CT-2025-0000{i}",
+                    TipoContrato.INDEFINIDO,
+                    tecnico,
+                    ops,
+                    date(2025, 2, 1),
+                    jefe_id=jefe.id,
+                )
+                for i, c in enumerate(colaboradores[4:], start=5)
+            ],
         ]
     )
     await session.commit()
     print(
-        "Datos de demostración cargados (empresa, 4 colaboradores ficticios, 2 contratos fijos por vencer)."
+        "Datos de demostración cargados (empresa, 6 colaboradores ficticios, 2 contratos fijos por vencer)."
     )
 
 
@@ -265,6 +279,91 @@ async def _demo_formacion(session) -> None:
     await session.commit()
 
 
+async def _demo_encuesta(session) -> None:
+    """Encuesta de clima lanzada: 5 respuestas anónimas de muestra ya publicadas; Laura queda pendiente."""
+    import random
+    from datetime import timedelta
+
+    from sqlalchemy import select
+
+    from app.modules.encuestas.analitica import rango_antiguedad
+    from app.modules.encuestas.models import (
+        Aplicacion,
+        Encuesta,
+        EstadoAplicacion,
+        ItemRespuestaAnonima,
+        Participacion,
+        RespuestaAnonima,
+        TipoEncuesta,
+    )
+    from app.modules.encuestas.plantillas import PLANTILLAS
+    from app.modules.organizacion.models import Empresa
+    from app.modules.personal.models import Colaborador
+
+    if await session.scalar(select(Encuesta.id)):
+        return
+    empresa = await session.scalar(select(Empresa))
+    p = PLANTILLAS["clima"]
+    encuesta = Encuesta(
+        empresa_id=empresa.id,
+        nombre="Clima organizacional 2026",
+        tipo=TipoEncuesta.CLIMA,
+        anonima=True,
+        descripcion=p["descripcion"],
+        preguntas=p["preguntas"],
+    )
+    session.add(encuesta)
+    await session.flush()
+    hoy = date.today()
+    aplicacion = Aplicacion(
+        encuesta_id=encuesta.id, encuesta=encuesta, desde=hoy - timedelta(days=3), hasta=hoy + timedelta(days=10),
+        estado=EstadoAplicacion.ABIERTA, anonima=True, preguntas=p["preguntas"], umbral_minimo_reporte=5, poblacion={},
+    )  # fmt: skip
+    session.add(aplicacion)
+    await session.flush()
+    azar = random.Random(7)  # noqa: S311 (datos de demostración)
+    comentarios = [
+        "Más espacios de capacitación",
+        "Mejorar la comunicación entre áreas",
+        "Buen ambiente en el equipo",
+        "Revisar la carga de trabajo en cierres",
+        "Más reconocimiento",
+    ]
+    for c in await session.scalars(select(Colaborador)):
+        es_laura = c.nombres == "Laura"
+        session.add(
+            Participacion(
+                aplicacion_id=aplicacion.id,
+                colaborador_id=c.id,
+                completada=not es_laura,
+                completada_fecha=None if es_laura else hoy,
+            )
+        )
+        if es_laura:
+            continue
+        r = RespuestaAnonima(
+            aplicacion_id=aplicacion.id,
+            fecha=hoy,
+            segmento={
+                "area": "Operaciones",
+                "sede": "Sede principal",
+                "antiguedad": rango_antiguedad(c.fecha_ingreso_empresa, hoy),
+            },
+        )
+        session.add(r)
+        await session.flush()
+        for q in p["preguntas"]:
+            item = ItemRespuestaAnonima(respuesta_id=r.id, pregunta_id=q["id"])
+            if q["tipo"] == "likert5":
+                item.valor_num = azar.choice([2, 3, 4, 4, 5, 5])
+            elif q["tipo"] == "enps":
+                item.valor_num = azar.choice([5, 7, 8, 9, 10])
+            else:
+                item.texto = comentarios.pop()
+            session.add(item)
+    await session.commit()
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
@@ -297,6 +396,7 @@ async def main() -> None:
         await _demo(session)
         await _usuario_colaborador(session)
         await _demo_formacion(session)
+        await _demo_encuesta(session)
     await db.cerrar()
 
 

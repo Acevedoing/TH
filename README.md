@@ -76,5 +76,8 @@ python -m venv .venv
 | GET/POST | `/api/v1/documentos/{id}/firmas` · `/api/v1/firmas/mias` · `/{id}/firmar` · `/{id}/rechazar` · `/{id}/anular` · `/{id}/constancia` | `colaboradores:gestionar` (empresa) para enviar; el firmante para firmar |
 | GET/POST/PATCH | `/api/v1/formacion/{cursos,requisitos,sesiones}` · `/sesiones/{id}/{convocar,detalle,qr,asistencia-manual,estado}` · `/cumplimiento` · `/certificados/externos` | `formacion:gestionar` (empresa) |
 | GET/POST | `/api/v1/formacion/sesiones/{id}/{asistencia,evaluacion}` · `/mis-sesiones` · `/certificados` · `/certificados/{id}/pdf` | participante / `formacion:leer` |
+| GET/POST | `/api/v1/encuestas` · `/plantillas` · `/{id}/aplicaciones` · `/aplicaciones` · `/aplicaciones/{id}/cerrar` | `encuestas:gestionar` (empresa) |
+| GET | `/api/v1/encuestas/aplicaciones/{id}/{resultados,respuestas}` (`?segmentar_por=area\|sede\|antiguedad`) | `encuesta_resultado:ver` (empresa) |
+| GET/POST | `/api/v1/encuestas/mias` · `/aplicaciones/{id}/responder` | `encuestas:responder` |
 | GET | `/api/v1/publico/certificados/{codigo}` | público (sin sesión) |
 | GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

@@ -5,6 +5,7 @@ import {
   FileSpreadsheet,
   FileText,
   GraduationCap,
+  MessageSquareHeart,
   PenLine,
   HeartPulse,
   Building2,
@@ -58,6 +59,7 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
     titulo: "Desarrollo",
     items: [
       { a: "/formacion", titulo: "Formación", icono: GraduationCap, permiso: ["formacion:gestionar", "empresa"] },
+      { a: "/encuestas", titulo: "Encuestas y clima", icono: MessageSquareHeart, permiso: ["encuestas:gestionar", "empresa"] },
     ],
   },
   {
@@ -141,6 +143,16 @@ export function Plantilla() {
               }
             >
               <GraduationCap className="size-4" /> Mi formación
+            </NavLink>
+          )}
+          {me?.colaborador_id && (
+            <NavLink
+              to="/mis-encuestas"
+              className={({ isActive }) =>
+                cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100", isActive && "bg-marca-50 font-medium text-marca-800")
+              }
+            >
+              <MessageSquareHeart className="size-4" /> Mis encuestas
             </NavLink>
           )}
           {me?.colaborador_id && (
