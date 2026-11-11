@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { useState, type ComponentType } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { CampanaNotificaciones } from "@/components/Notificaciones";
 import { useEmpresa } from "@/lib/empresa";
 import { cn } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
@@ -214,6 +215,7 @@ export function Plantilla() {
               <span className="block font-medium text-slate-800">{me?.nombre}</span>
               <span className="text-slate-500">{me?.roles.join(", ")}</span>
             </span>
+            <CampanaNotificaciones />
             <NavLink to="/cambiar-password" className="rounded p-2 text-slate-600 hover:bg-slate-100" title="Cambiar contraseña">
               <KeyRound className="size-4" />
             </NavLink>

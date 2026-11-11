@@ -1035,3 +1035,23 @@ export interface PeriodoPrueba {
   estado: EstadoEvaluacion | null;
   decision: Decision | null;
 }
+
+// ---------- notificaciones ----------
+
+export interface Notificacion {
+  id: string;
+  empresa_id: string | null;
+  tipo: string;
+  severidad: "info" | "aviso" | "urgente";
+  titulo: string;
+  mensaje: string;
+  enlace: string | null;
+  fecha_ref: string | null;
+  created_at: string;
+  leida_at: string | null;
+}
+
+export interface Bandeja {
+  no_leidas: number;
+  items: Notificacion[];
+}

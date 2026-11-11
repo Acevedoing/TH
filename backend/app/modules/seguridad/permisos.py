@@ -40,6 +40,7 @@ PERMISOS: dict[str, tuple[str, str]] = {
     "examenes_medicos:gestionar": ("sst", "Gestionar exámenes médicos y restricciones"),
     "desempeno:evaluar": ("desempeno", "Diligenciar evaluaciones de desempeño"),
     "desempeno:gestionar": ("desempeno", "Configurar ciclos y competencias de desempeño"),
+    "notificaciones:administrar": ("notificaciones", "Ejecutar el worker de alertas y ver su bitácora"),
 }
 
 _COLABORADOR = [

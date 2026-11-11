@@ -27,5 +27,15 @@ services:
       - "8000:8000"
     command: sh -c "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
 
+  worker:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://th:${POSTGRES_PASSWORD:-th_local}@postgres:5432/talento_humano
+    depends_on:
+      - api  # la API aplica las migraciones al arrancar
+    command: python -m app.worker
+    restart: unless-stopped
+
 volumes:
   pgdata:

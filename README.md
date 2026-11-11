@@ -31,6 +31,22 @@ npm run dev                       # http://localhost:5173 (usa la API por proxy)
 El usuario de prueba queda en `backend/.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`); al primer ingreso pide cambiar la contraseña.
 SQLite es solo para demostración: producción usa PostgreSQL con Alembic.
 
+## Worker de alertas
+
+Proceso aparte del API (servicio `worker` en Docker). Revisa todos los días, a `ALERTAS_HORA`, los contratos por
+vencer y su preaviso, los periodos de prueba, los exámenes médicos, la dotación, la reposición de EPP, las tareas
+de ingreso y retiro, los documentos por vencer y las encuestas y evaluaciones pendientes. Crea notificaciones
+(la campana del encabezado) y, si hay `SMTP_HOST`, envía a cada usuario un resumen por correo.
+
+```bash
+cd backend
+python -m app.worker              # queda corriendo y revisa a diario
+python -m app.worker --una-vez    # una sola revisión (útil desde cron o el Programador de tareas)
+```
+
+Es idempotente: varias corridas el mismo día no repiten notificaciones. Un administrador también puede
+lanzar la revisión con «Revisar ahora» en la campana.
+
 ## Desarrollo local del backend
 
 Requiere Python 3.12+ y PostgreSQL 15+.
@@ -87,5 +103,7 @@ python -m venv .venv
 | GET/POST/DELETE | `/api/v1/sst/{elementos,matriz,dotacion,entregas,psicosocial}` · `/psicosocial/{id}/{resultados,actividades}` · `/actividades/{id}` | `sst:leer` / `sst:gestionar` (empresa) |
 | GET/POST/DELETE | `/api/v1/desempeno/{competencias,competencias-cargo,ciclos,periodo-prueba}` · `/ciclos/{id}/{lanzar,cerrar,evaluaciones}` · `/evaluaciones/{id}/calibrar` · `/brechas/{id}` · `/brechas/{id}/convocar` | `desempeno:gestionar` (empresa) |
 | GET/POST/PUT/PATCH | `/api/v1/desempeno/{mis-evaluaciones,mis-resultados,a-cargo}` · `/calificar/{fila}` · `/evaluaciones/{id}` · `/evaluaciones/{id}/{objetivos,consolidar}` · `/objetivos/{id}` | `desempeno:evaluar` (jefe inmediato o el propio evaluado según el caso) |
+| GET/POST | `/api/v1/notificaciones` · `/{id}/leer` · `/leer-todas` | usuario autenticado (solo las suyas) |
+| POST/GET | `/api/v1/notificaciones/ejecutar` · `/ejecuciones` | `notificaciones:administrar` (empresa) |
 | GET | `/api/v1/publico/certificados/{codigo}` | público (sin sesión) |
 | GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

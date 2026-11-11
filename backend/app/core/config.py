@@ -38,6 +38,16 @@ class Settings(BaseSettings):
     url_publica: str = "http://localhost:5173"  # base de los enlaces de QR y verificación
     zona_horaria: str = "America/Bogota"
 
+    # Worker de alertas (python -m app.worker): hora local de la corrida diaria.
+    alertas_hora: str = "06:30"
+    # Correo del resumen de alertas. Sin SMTP_HOST solo se crean las notificaciones en la plataforma.
+    smtp_host: str | None = None
+    smtp_puerto: int = 587
+    smtp_usuario: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_remitente: str = "talento.humano@localhost"
+    smtp_tls: bool = True
+
     @model_validator(mode="after")
     def _validar_produccion(self) -> "Settings":
         if self.app_env == "produccion":
