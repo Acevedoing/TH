@@ -105,5 +105,9 @@ python -m venv .venv
 | GET/POST/PUT/PATCH | `/api/v1/desempeno/{mis-evaluaciones,mis-resultados,a-cargo}` · `/calificar/{fila}` · `/evaluaciones/{id}` · `/evaluaciones/{id}/{objetivos,consolidar}` · `/objetivos/{id}` | `desempeno:evaluar` (jefe inmediato o el propio evaluado según el caso) |
 | GET/POST | `/api/v1/notificaciones` · `/{id}/leer` · `/leer-todas` | usuario autenticado (solo las suyas) |
 | POST/GET | `/api/v1/notificaciones/ejecutar` · `/ejecuciones` | `notificaciones:administrar` (empresa) |
+| GET/POST/PATCH | `/api/v1/bienestar/{planes,actividades,beneficios,otorgados}` · `/planes/{id}/actividades` · `/actividades/{id}/{asistentes,satisfaccion}` · `/otorgados/{id}/anular` | `bienestar:gestionar` (empresa) |
+| GET/POST | `/api/v1/comites` · `/{id}/{miembros,elecciones,reuniones}` · `/elecciones/{id}/{candidatos,abrir,escrutar}` · `/miembros/{id}/retiro` · `/compromisos/{id}/cumplir` | `comites:leer` / `comites:gestionar` (actas de convivencia: solo el comité) |
+| GET/POST | `/api/v1/comites/votaciones/mias` · `/elecciones/{id}/votar` | `comites:votar` |
+| GET/POST | `/api/v1/comites/convivencia/casos` · `/casos/{id}/actuaciones` | `convivencia_caso:gestionar` (solo el Comité de Convivencia) |
 | GET | `/api/v1/publico/certificados/{codigo}` | público (sin sesión) |
 | GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

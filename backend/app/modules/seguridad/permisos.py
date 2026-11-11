@@ -29,6 +29,7 @@ PERMISOS: dict[str, tuple[str, str]] = {
     "comites:leer": ("comites", "Consultar comités, actas y compromisos"),
     "comites:gestionar": ("comites", "Gestionar comités, elecciones y actas"),
     "convivencia_caso:gestionar": ("comites", "Gestionar casos del Comité de Convivencia (Ley 1010)"),
+    "comites:votar": ("comites", "Votar en las elecciones de representantes a los comités"),
     "encuestas:responder": ("encuestas", "Responder encuestas"),
     "encuestas:gestionar": ("encuestas", "Diseñar y lanzar encuestas"),
     "encuesta_resultado:ver": ("encuestas", "Ver resultados agregados de encuestas"),
@@ -51,6 +52,7 @@ _COLABORADOR = [
     "bienestar:leer",
     "encuestas:responder",
     "desempeno:evaluar",
+    "comites:votar",
 ]
 
 # codigo -> (nombre, alcance por defecto, permisos)

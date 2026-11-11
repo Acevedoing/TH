@@ -23,3 +23,13 @@ export const SelectorColaborador = forwardRef<HTMLSelectElement, ComponentProps<
     </Seleccion>
   );
 });
+
+/** Colaboradores activos de la empresa (misma consulta que el selector) para listas de selección múltiple. */
+export function useColaboradoresActivos() {
+  const { empresa } = useEmpresa();
+  const { data } = useQuery({
+    queryKey: ["colaboradores", "selector", empresa?.id, "activo"],
+    queryFn: () => api<Pagina<Colaborador>>("/colaboradores", { query: { empresa_id: empresa?.id, estado: "activo", tamano: 200 } }),
+  });
+  return data?.items ?? [];
+}

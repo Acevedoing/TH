@@ -10,6 +10,10 @@ import {
   FileText,
   GraduationCap,
   HardHat,
+  Lock,
+  PartyPopper,
+  UsersRound,
+  Vote,
   MessageSquareHeart,
   PenLine,
   HeartPulse,
@@ -69,12 +73,17 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
       { a: "/formacion", titulo: "Formación", icono: GraduationCap, permiso: ["formacion:gestionar", "empresa"] },
       { a: "/encuestas", titulo: "Encuestas y clima", icono: MessageSquareHeart, permiso: ["encuestas:gestionar", "empresa"] },
       { a: "/desempeno", titulo: "Desempeño", icono: Target, permiso: ["desempeno:gestionar", "empresa"] },
+      { a: "/bienestar", titulo: "Bienestar", icono: PartyPopper, permiso: ["bienestar:gestionar", "empresa"] },
       { a: "/rotacion", titulo: "Rotación y retención", icono: TrendingDown, permiso: ["analitica:ver", "empresa"] },
     ],
   },
   {
     titulo: "SST",
-    items: [{ a: "/sst", titulo: "Seguridad y salud", icono: HardHat, permiso: ["sst:leer", "empresa"] }],
+    items: [
+      { a: "/sst", titulo: "Seguridad y salud", icono: HardHat, permiso: ["sst:leer", "empresa"] },
+      { a: "/comites", titulo: "Comités", icono: UsersRound, permiso: ["comites:leer", "empresa"] },
+      { a: "/convivencia", titulo: "Casos de convivencia", icono: Lock, permiso: ["convivencia_caso:gestionar", "empresa"] },
+    ],
   },
   {
     titulo: "Configuración",
@@ -157,6 +166,16 @@ export function Plantilla() {
               }
             >
               <GraduationCap className="size-4" /> Mi formación
+            </NavLink>
+          )}
+          {me?.colaborador_id && puede("comites:votar") && (
+            <NavLink
+              to="/votaciones"
+              className={({ isActive }) =>
+                cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100", isActive && "bg-marca-50 font-medium text-marca-800")
+              }
+            >
+              <Vote className="size-4" /> Votaciones
             </NavLink>
           )}
           {me?.colaborador_id && puede("desempeno:evaluar") && (

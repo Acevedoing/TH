@@ -7,6 +7,9 @@ import { ProveedorSesion, useSesion } from "@/lib/sesion";
 import type { Alcance } from "@/lib/tipos";
 import { Auditoria } from "@/paginas/Auditoria";
 import { CambiarPassword } from "@/paginas/CambiarPassword";
+import { Bienestar } from "@/paginas/bienestar/Bienestar";
+import { Comites, Votaciones } from "@/paginas/comites/Comites";
+import { Convivencia } from "@/paginas/comites/Convivencia";
 import { CicloVida } from "@/paginas/ciclo_vida/CicloVida";
 import { DetalleProceso } from "@/paginas/ciclo_vida/DetalleProceso";
 import { PazSalvoPendientes } from "@/paginas/ciclo_vida/PazSalvoPendientes";
@@ -96,6 +99,10 @@ export function Aplicacion() {
             <Route path="desempeno" element={<ConPermiso permiso="desempeno:gestionar" alcance="empresa"><Desempeno /></ConPermiso>} />
             <Route path="desempeno/evaluaciones/:id" element={<ConPermiso permiso="desempeno:evaluar"><DetalleEvaluacion /></ConPermiso>} />
             <Route path="mis-evaluaciones" element={<ConPermiso permiso="desempeno:evaluar"><MisEvaluaciones /></ConPermiso>} />
+            <Route path="bienestar" element={<ConPermiso permiso="bienestar:gestionar" alcance="empresa"><Bienestar /></ConPermiso>} />
+            <Route path="comites" element={<ConPermiso permiso="comites:leer" alcance="empresa"><Comites /></ConPermiso>} />
+            <Route path="convivencia" element={<ConPermiso permiso="convivencia_caso:gestionar" alcance="empresa"><Convivencia /></ConPermiso>} />
+            <Route path="votaciones" element={<ConPermiso permiso="comites:votar"><Votaciones /></ConPermiso>} />
             <Route path="asistencia/:id" element={<RegistrarAsistencia />} />
             <Route path="formacion" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><Formacion /></ConPermiso>} />
             <Route path="formacion/sesiones/:id" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><DetalleSesion /></ConPermiso>} />

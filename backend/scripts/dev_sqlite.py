@@ -861,6 +861,184 @@ async def _demo_desempeno(session) -> None:
     )
 
 
+async def _demo_bienestar_comites(session) -> None:
+    """Plan de bienestar del año con actividades y beneficios; vigía de SST con una reunión y Comité de
+    Convivencia con la elección de los trabajadores abierta (Laura puede votar)."""
+    from sqlalchemy import select
+
+    from app.core.rbac import Alcance, AlcanceOtorgado, Principal
+    from app.modules.bienestar import schemas as bs
+    from app.modules.bienestar import service as bienestar
+    from app.modules.bienestar.models import EstadoActividad, PlanBienestar, TipoActividad, TipoBeneficio
+    from app.modules.comites import schemas as cs
+    from app.modules.comites import service as comites
+    from app.modules.comites.models import Calidad, Representacion, TipoComite
+    from app.modules.organizacion.models import Empresa
+    from app.modules.personal.models import Colaborador, EstadoColaborador
+    from app.modules.seguridad.models import Usuario
+
+    if await session.scalar(select(PlanBienestar.id)):
+        return
+    empresa = await session.scalar(select(Empresa))
+    if empresa is None:
+        return
+    hoy = date.today()
+    activos = {
+        c.nombres: c
+        for c in await session.scalars(
+            select(Colaborador).where(
+                Colaborador.empresa_id == empresa.id, Colaborador.estado == EstadoColaborador.ACTIVO
+            )
+        )
+    }
+    ids = [c.id for c in activos.values()]
+
+    # ---- bienestar ----
+    plan = await bienestar.crear_plan(
+        session,
+        bs.PlanIn(
+            empresa_id=empresa.id,
+            anio=hoy.year,
+            presupuesto_total=Decimal("25000000"),
+            objetivo="Integración y salud",
+        ),
+    )
+    actividades = [
+        (
+            "Jornada de salud visual",
+            TipoActividad.SALUD,
+            date(hoy.year, 5, 20),
+            "1200000",
+            False,
+            "Caja de compensación",
+        ),
+        (
+            "Día de la familia",
+            TipoActividad.INTEGRACION_FAMILIAR,
+            date(hoy.year, 9, 12),
+            "6000000",
+            True,
+            "Caja de compensación",
+        ),
+        ("Torneo de bolos", TipoActividad.DEPORTIVA, hoy + timedelta(days=20), "2500000", False, None),
+    ]
+    for nombre, tipo, dia, presupuesto, familia, aliado in actividades:
+        if dia.year != hoy.year:
+            dia = date(hoy.year, 12, 15)
+        a = await bienestar.crear_actividad(
+            session,
+            bs.ActividadIn(
+                plan_id=plan.id, nombre=nombre, tipo=tipo, fecha_programada=dia, presupuesto=Decimal(presupuesto),
+                incluye_familia=familia, aliado=aliado,
+            ),
+        )  # fmt: skip
+        if dia < hoy:
+            await bienestar.registrar_asistencia(
+                session, a.id, bs.AsistenciaIn(colaborador_ids=ids, acompanantes=2 if familia else 0)
+            )
+            costo = Decimal(presupuesto) * Decimal("0.9")
+            await bienestar.actualizar_actividad(
+                session, a.id, bs.ActividadActualizar(estado=EstadoActividad.REALIZADA, costo_real=costo), hoy
+            )
+    beneficios = {}
+    for nombre, tipo, salario, valor in [
+        ("Día de cumpleaños", TipoBeneficio.DIA_LIBRE, False, None),
+        ("Bono de reconocimiento", TipoBeneficio.RECONOCIMIENTO, False, Decimal("300000")),
+        ("Auxilio de conectividad", TipoBeneficio.AUXILIO_CONECTIVIDAD, False, Decimal("100000")),
+    ]:
+        beneficios[nombre] = await bienestar.crear_beneficio(
+            session,
+            bs.BeneficioIn(
+                empresa_id=empresa.id, nombre=nombre, tipo=tipo, constituye_salario=salario, valor=valor
+            ),
+        )
+    for persona, beneficio, motivo in [
+        ("Valentina", "Bono de reconocimiento", "Cero incidentes en el semestre"),
+        ("Camila", "Día de cumpleaños", "Cumpleaños"),
+    ]:
+        if persona in activos:
+            await bienestar.otorgar(
+                session,
+                bs.OtorgarIn(
+                    beneficio_id=beneficios[beneficio].id, colaborador_id=activos[persona].id, fecha=hoy - timedelta(days=5),
+                    motivo=motivo, genera_novedad_prenomina=beneficio == "Bono de reconocimiento",
+                ),
+            )  # fmt: skip
+
+    # ---- comités ----
+    desde = date(hoy.year, 2, 1)
+    vigia = await comites.crear(
+        session, cs.ComiteIn(empresa_id=empresa.id, tipo=TipoComite.VIGIA_SST, periodo_desde=desde), hoy
+    )
+    if "Andrés" in activos:
+        vigia = await comites.agregar_miembro(
+            session,
+            vigia.id,
+            cs.MiembroIn(
+                colaborador_id=activos["Andrés"].id,
+                representacion=Representacion.EMPLEADOR,
+                calidad=Calidad.PRINCIPAL,
+                desde=desde,
+            ),
+            hoy,
+        )
+        admin = await session.scalar(select(Usuario).order_by(Usuario.created_at))
+        gestion = Principal(
+            usuario_id=admin.id, email=admin.email, nombre=admin.nombre, colaborador_id=None, roles=frozenset({"ADMIN_TH"}),
+            permisos={"comites:gestionar": frozenset({AlcanceOtorgado(Alcance.EMPRESA)})},
+        )  # fmt: skip
+        await comites.registrar_reunion(
+            session,
+            gestion,
+            vigia.id,
+            cs.ReunionIn(
+                fecha=hoy - timedelta(days=40),
+                asistentes=[vigia.miembros[0].id],
+                acta="Inspección de áreas de trabajo y revisión de los incidentes del mes.",
+                compromisos=[
+                    cs.CompromisoIn(
+                        descripcion="Señalizar la ruta de evacuación de la bodega",
+                        responsable_id=activos["Andrés"].id,
+                        fecha_compromiso=hoy - timedelta(days=10),
+                    )
+                ],
+            ),
+            hoy,
+        )
+    convivencia = await comites.crear(
+        session, cs.ComiteIn(empresa_id=empresa.id, tipo=TipoComite.CONVIVENCIA, periodo_desde=desde), hoy
+    )
+    for nombre, calidad in (("Laura", Calidad.PRINCIPAL), ("Julián", Calidad.SUPLENTE)):
+        if nombre in activos:
+            await comites.agregar_miembro(
+                session,
+                convivencia.id,
+                cs.MiembroIn(
+                    colaborador_id=activos[nombre].id,
+                    representacion=Representacion.EMPLEADOR,
+                    calidad=calidad,
+                    desde=desde,
+                ),
+                hoy,
+            )
+    eleccion = await comites.crear_eleccion(
+        session,
+        convivencia.id,
+        cs.EleccionIn(
+            fecha_convocatoria=hoy - timedelta(days=7),
+            votacion_desde=hoy - timedelta(days=1),
+            votacion_hasta=hoy + timedelta(days=5),
+        ),
+    )
+    for nombre in ("Valentina", "Camila"):
+        if nombre in activos:
+            await comites.inscribir(session, eleccion.id, cs.CandidatoIn(colaborador_id=activos[nombre].id))
+    await comites.abrir_votacion(session, eleccion.id)
+    print(
+        "Bienestar y comités: plan con actividades y beneficios, vigía de SST y elección del Comité de Convivencia abierta."
+    )
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
@@ -897,6 +1075,7 @@ async def main() -> None:
         await _demo_ciclo_vida(session)
         await _demo_sst(session)
         await _demo_desempeno(session)
+        await _demo_bienestar_comites(session)
     await db.cerrar()
 
 

@@ -1055,3 +1055,157 @@ export interface Bandeja {
   no_leidas: number;
   items: Notificacion[];
 }
+
+// ---------- bienestar ----------
+
+export type TipoActividadBienestar = "recreativa" | "cultural" | "salud" | "integracion_familiar" | "deportiva" | "reconocimiento";
+export type TipoBeneficio = "salario_emocional" | "reconocimiento" | "dia_libre" | "auxilio_extralegal" | "auxilio_conectividad";
+
+export interface PlanBienestar {
+  id: string;
+  empresa_id: string;
+  anio: number;
+  presupuesto_total: string;
+  objetivo: string | null;
+  presupuesto_programado: string;
+  costo_ejecutado: string;
+  actividades: number;
+  realizadas: number;
+  participaciones: number;
+  cobertura_pct: string | null;
+}
+
+export interface ActividadBienestar {
+  id: string;
+  plan_id: string;
+  nombre: string;
+  tipo: TipoActividadBienestar;
+  aliado: string | null;
+  fecha_programada: string;
+  presupuesto: string;
+  costo_real: string | null;
+  incluye_familia: boolean;
+  estado: "programada" | "realizada" | "cancelada";
+  descripcion: string | null;
+  aplicacion_encuesta_id: string | null;
+  asistentes: number;
+  acompanantes: number;
+}
+
+export interface BeneficioBienestar {
+  id: string;
+  empresa_id: string;
+  nombre: string;
+  tipo: TipoBeneficio;
+  constituye_salario: boolean;
+  valor: string | null;
+  descripcion: string | null;
+}
+
+export interface BeneficioOtorgado {
+  id: string;
+  beneficio_id: string;
+  beneficio_nombre: string;
+  tipo: TipoBeneficio | null;
+  constituye_salario: boolean;
+  colaborador_id: string;
+  colaborador_nombre: string;
+  fecha: string;
+  valor: string | null;
+  motivo: string;
+  genera_novedad_prenomina: boolean;
+  anulado: boolean;
+}
+
+// ---------- comités ----------
+
+export type TipoComite = "copasst" | "vigia_sst" | "convivencia" | "brigada" | "otro";
+
+export interface MiembroComite {
+  id: string;
+  colaborador_id: string;
+  colaborador_nombre: string;
+  representacion: "empleador" | "trabajadores";
+  calidad: "principal" | "suplente";
+  cargo_comite: string | null;
+  desde: string;
+  hasta: string | null;
+}
+
+export interface Comite {
+  id: string;
+  empresa_id: string;
+  tipo: TipoComite;
+  nombre: string;
+  periodo_desde: string;
+  periodo_hasta: string;
+  vigente: boolean;
+  ultima_reunion: string | null;
+  reunion_cada_dias: number | null;
+  reunion_atrasada: boolean;
+  conformacion: { trabajadores: number; por_parte: number | null; norma: string | null; actual: Record<string, Record<string, number>>; faltantes: string[]; completo: boolean } | null;
+  miembros: MiembroComite[];
+}
+
+export interface CandidatoComite {
+  id: string;
+  colaborador_id: string;
+  colaborador_nombre: string;
+  votos: number | null;
+}
+
+export interface EleccionComite {
+  id: string;
+  comite_id: string;
+  fecha_convocatoria: string;
+  votacion_desde: string;
+  votacion_hasta: string;
+  estado: "inscripcion" | "votacion" | "escrutada";
+  votantes: number;
+  candidatos: CandidatoComite[];
+  resultado: { votantes: number; en_blanco: number; empate: boolean; elegidos: { colaborador: string; votos: number; calidad: string }[] } | null;
+}
+
+export interface MiEleccion {
+  eleccion_id: string;
+  comite_nombre: string;
+  votacion_hasta: string;
+  ya_voto: boolean;
+  candidatos: CandidatoComite[];
+}
+
+export interface CompromisoComite {
+  id: string;
+  reunion_id: string;
+  descripcion: string;
+  responsable_id: string | null;
+  responsable_nombre: string | null;
+  fecha_compromiso: string;
+  cumplido_el: string | null;
+  evidencia: string | null;
+}
+
+export interface ReunionComite {
+  id: string;
+  comite_id: string;
+  fecha: string;
+  extraordinaria: boolean;
+  asistentes: string[];
+  quorum: boolean;
+  acta: string;
+  compromisos: CompromisoComite[];
+}
+
+export type EstadoCaso = "recibido" | "en_tramite" | "conciliado" | "cerrado_sin_acuerdo" | "remitido";
+
+export interface CasoConvivencia {
+  id: string;
+  comite_id: string;
+  radicado: string;
+  fecha_recepcion: string;
+  estado: EstadoCaso;
+  descripcion: string;
+  partes: string;
+  actuaciones: string | null;
+  fecha_cierre: string | null;
+}

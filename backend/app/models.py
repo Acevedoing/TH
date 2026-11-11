@@ -1,6 +1,13 @@
 """Registro de todos los modelos ORM (Alembic y BaseDatos.configurar lo importan)."""
 
 from app.core.audit import AccesoSensible, Cambio  # noqa: F401
+from app.modules.bienestar.models import (  # noqa: F401
+    ActividadBienestar,
+    AsistenciaBienestar,
+    Beneficio,
+    BeneficioOtorgado,
+    PlanBienestar,
+)
 from app.modules.ciclo_vida.models import (  # noqa: F401
     AccesoSistema,
     ActivoAsignado,
@@ -9,6 +16,16 @@ from app.modules.ciclo_vida.models import (  # noqa: F401
     PlantillaTarea,
     Proceso,
     ProcesoTarea,
+)
+from app.modules.comites.models import (  # noqa: F401
+    Candidato,
+    CasoConvivencia,
+    Comite,
+    Compromiso,
+    Eleccion,
+    Miembro,
+    Reunion,
+    Votante,
 )
 from app.modules.contratos.models import Contrato, Otrosi, Prorroga, Terminacion  # noqa: F401
 from app.modules.desempeno.models import (  # noqa: F401

@@ -24,6 +24,8 @@ from app.modules.ciclo_vida.models import (
     Proceso,
     ProcesoTarea,
 )
+from app.modules.comites import service as comites_service
+from app.modules.comites.models import Comite, Compromiso, Reunion, TipoComite
 from app.modules.contratos import service as contratos
 from app.modules.contratos.models import Contrato
 from app.modules.desempeno import service as desempeno
@@ -42,6 +44,7 @@ DIAS_DOTACION = 20
 DIAS_REPOSICION = 7
 DIAS_ENCUESTA = 3
 DIAS_EVALUACION = 15
+DIAS_COMITE = 60
 
 
 @dataclass(frozen=True)
@@ -449,6 +452,97 @@ async def encuestas_por_cerrar(session: AsyncSession, empresa_id: uuid.UUID, hoy
     ]
 
 
+# ---------- comités ----------
+
+
+async def comites(session: AsyncSession, empresa_id: uuid.UUID, hoy: date) -> list[Alerta]:
+    alertas = []
+    destino = ("comites:gestionar", Alcance.EMPRESA)
+    for c in await comites_service.listar(session, empresa_id, hoy):
+        if not c.vigente:
+            continue
+        dias = (c.periodo_hasta - hoy).days
+        if dias <= DIAS_COMITE:
+            alertas.append(
+                Alerta(
+                    tipo="comite_vence",
+                    clave=f"comite_vence:{c.id}:{c.periodo_hasta}",
+                    empresa_id=empresa_id,
+                    severidad=Severidad.URGENTE if dias <= 15 else Severidad.AVISO,
+                    titulo=f"El periodo del {c.nombre} termina {_dias(dias)}",
+                    mensaje=f"Vence el {_f(c.periodo_hasta)}: convoque la elección y la designación del nuevo periodo.",
+                    enlace="/comites",
+                    fecha_ref=c.periodo_hasta,
+                    permiso=destino,
+                )
+            )
+        if c.reunion_atrasada:
+            ultima = c.ultima_reunion or c.periodo_desde
+            alertas.append(
+                Alerta(
+                    tipo="comite_reunion",
+                    clave=f"comite_reunion:{c.id}:{ultima}",
+                    empresa_id=empresa_id,
+                    severidad=Severidad.AVISO,
+                    titulo=f"El {c.nombre} no se reúne desde el {_f(ultima)}",
+                    mensaje=f"Debe reunirse al menos cada {c.reunion_cada_dias} días.",
+                    enlace="/comites",
+                    fecha_ref=ultima,
+                    permiso=destino,
+                )
+            )
+        if c.conformacion and not c.conformacion.completo:
+            alertas.append(
+                Alerta(
+                    tipo="comite_conformacion",
+                    clave=f"comite_conformacion:{c.id}:{hoy.isocalendar()[1]}",  # a lo sumo una por semana
+                    empresa_id=empresa_id,
+                    severidad=Severidad.AVISO,
+                    titulo=f"El {c.nombre} está incompleto",
+                    mensaje="; ".join(c.conformacion.faltantes) + ".",
+                    enlace="/comites",
+                    fecha_ref=hoy,
+                    permiso=destino,
+                )
+            )
+    return alertas
+
+
+async def compromisos_vencidos(session: AsyncSession, empresa_id: uuid.UUID, hoy: date) -> list[Alerta]:
+    filas = (
+        await session.execute(
+            select(Compromiso, Comite)
+            .join(Reunion, Reunion.id == Compromiso.reunion_id)
+            .join(Comite, Comite.id == Reunion.comite_id)
+            .where(
+                Comite.empresa_id == empresa_id,
+                Compromiso.cumplido_el.is_(None),
+                Compromiso.fecha_compromiso < hoy,
+                Compromiso.responsable_id.is_not(None),
+            )
+        )
+    ).all()
+    alertas = []
+    for c, comite in filas:
+        confidencial = comite.tipo == TipoComite.CONVIVENCIA
+        alertas.append(
+            Alerta(
+                tipo="compromiso_vencido",
+                clave=f"compromiso_vencido:{c.id}",
+                empresa_id=empresa_id,
+                severidad=Severidad.AVISO,
+                titulo=f"Compromiso vencido del {comite.nombre}",
+                # Lo acordado en el Comité de Convivencia es confidencial: el aviso no lo repite.
+                mensaje=("Revise el acta con el comité." if confidencial else c.descripcion)
+                + f" Vencía el {_f(c.fecha_compromiso)}.",
+                enlace=None if confidencial else "/comites",
+                fecha_ref=c.fecha_compromiso,
+                colaboradores=frozenset({c.responsable_id}),
+            )
+        )
+    return alertas
+
+
 RECOLECTORES: dict[str, Recolector] = {
     "contratos": contratos_por_vencer,
     "periodo_prueba": periodos_prueba,
@@ -459,4 +553,6 @@ RECOLECTORES: dict[str, Recolector] = {
     "ciclo_vida": tareas_vencidas,
     "documentos": documentos_por_vencer,
     "encuestas": encuestas_por_cerrar,
+    "comites": comites,
+    "compromisos": compromisos_vencidos,
 }

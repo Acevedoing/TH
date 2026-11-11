@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import Conflicto, ReglaNegocio
 from app.core.rbac import Principal
+from app.modules.bienestar.models import Beneficio, BeneficioOtorgado, TipoBeneficio
 from app.modules.contratos.models import Contrato, EstadoContrato
 from app.modules.organizacion.models import CentroCosto, Empresa
 from app.modules.personal.models import Colaborador
@@ -183,6 +184,35 @@ async def _consolidar(session: AsyncSession, corte: PrenominaCorte) -> list[Item
                 horas[(r.colaborador_id, concepto)] += Decimal(cantidad)
     for (colaborador_id, concepto), cantidad in horas.items():
         items.append(Item(colaborador_id, concepto, cantidad, "horas", "Horas del periodo", "horas"))
+
+    # Beneficios de bienestar marcados para prenómina, con su naturaleza salarial explícita (CST art. 128).
+    otorgados = await session.execute(
+        select(BeneficioOtorgado, Beneficio)
+        .join(Beneficio, Beneficio.id == BeneficioOtorgado.beneficio_id)
+        .where(
+            BeneficioOtorgado.colaborador_id.in_(ids),
+            BeneficioOtorgado.genera_novedad_prenomina.is_(True),
+            BeneficioOtorgado.anulado.is_(False),
+            BeneficioOtorgado.fecha >= desde,
+            BeneficioOtorgado.fecha <= hasta,
+        )
+    )
+    for o, b in otorgados:
+        if b.tipo == TipoBeneficio.AUXILIO_CONECTIVIDAD:
+            concepto = "AUX_CONECTIVIDAD"
+        else:
+            concepto = "BENEF_SALARIAL" if b.constituye_salario else "BENEF_NO_SALARIAL"
+        items.append(
+            Item(
+                o.colaborador_id,
+                concepto,
+                o.valor or Decimal(0),
+                "pesos",
+                f"{b.nombre}: {o.motivo}"[:200],
+                "beneficio",
+                o.id,
+            )
+        )
 
     return sorted(items, key=lambda i: (str(i.colaborador_id), i.concepto))
 
