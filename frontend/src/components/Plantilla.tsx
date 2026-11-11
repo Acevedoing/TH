@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   BellRing,
   ClipboardCheck,
+  Target,
   TrendingDown,
   CalendarDays,
   Clock,
@@ -66,6 +67,7 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
     items: [
       { a: "/formacion", titulo: "Formación", icono: GraduationCap, permiso: ["formacion:gestionar", "empresa"] },
       { a: "/encuestas", titulo: "Encuestas y clima", icono: MessageSquareHeart, permiso: ["encuestas:gestionar", "empresa"] },
+      { a: "/desempeno", titulo: "Desempeño", icono: Target, permiso: ["desempeno:gestionar", "empresa"] },
       { a: "/rotacion", titulo: "Rotación y retención", icono: TrendingDown, permiso: ["analitica:ver", "empresa"] },
     ],
   },
@@ -154,6 +156,16 @@ export function Plantilla() {
               }
             >
               <GraduationCap className="size-4" /> Mi formación
+            </NavLink>
+          )}
+          {me?.colaborador_id && puede("desempeno:evaluar") && (
+            <NavLink
+              to="/mis-evaluaciones"
+              className={({ isActive }) =>
+                cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100", isActive && "bg-marca-50 font-medium text-marca-800")
+              }
+            >
+              <Target className="size-4" /> Mis evaluaciones
             </NavLink>
           )}
           {me?.colaborador_id && (

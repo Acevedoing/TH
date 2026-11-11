@@ -733,6 +733,134 @@ async def _demo_sst(session) -> None:
     print("SST: exámenes con una restricción, dotación y EPP del cargo técnico y una batería psicosocial.")
 
 
+async def _demo_desempeno(session) -> None:
+    """Competencias por cargo y un ciclo 180° abierto: dos evaluaciones consolidadas (una con brecha)
+    y el resto pendiente para que Laura, jefe del equipo técnico, las califique."""
+    from sqlalchemy import select
+
+    from app.core.rbac import Alcance, AlcanceOtorgado, Principal
+    from app.modules.desempeno import schemas as ds
+    from app.modules.desempeno import service as desempeno
+    from app.modules.desempeno.models import Competencia, Evaluacion, Metodologia, Relacion, TipoCiclo
+    from app.modules.organizacion.models import Cargo, Empresa
+    from app.modules.personal.models import Colaborador
+    from app.modules.seguridad.models import Usuario
+
+    if await session.scalar(select(Competencia.id)):
+        return
+    empresa = await session.scalar(select(Empresa))
+    if empresa is None:
+        return
+    hoy = date.today()
+    cargos = {c.nombre: c for c in await session.scalars(select(Cargo).where(Cargo.empresa_id == empresa.id))}
+    tecnico = next(c for n, c in cargos.items() if n.startswith("Técnico"))
+    analista = next((c for n, c in cargos.items() if n.startswith("Analista")), None)
+    competencias = {}
+    for nombre, descripcion in [
+        ("Orientación a resultados", "Cumple metas con calidad y en el tiempo acordado."),
+        ("Trabajo en equipo", "Colabora, comparte información y apoya a sus compañeros."),
+        ("Seguridad en la operación", "Aplica los procedimientos seguros y reporta condiciones inseguras."),
+        ("Comunicación", "Se expresa con claridad y escucha activamente."),
+    ]:
+        competencias[nombre] = await desempeno.crear_competencia(
+            session, ds.CompetenciaIn(empresa_id=empresa.id, nombre=nombre, descripcion=descripcion)
+        )
+    for nombre, nivel in [
+        ("Orientación a resultados", 4),
+        ("Trabajo en equipo", 4),
+        ("Seguridad en la operación", 5),
+    ]:
+        await desempeno.asignar_competencia(
+            session,
+            ds.CompetenciaCargoIn(
+                cargo_id=tecnico.id, competencia_id=competencias[nombre].id, nivel_esperado=nivel
+            ),
+        )
+    if analista:
+        for nombre in ("Orientación a resultados", "Comunicación"):
+            await desempeno.asignar_competencia(
+                session,
+                ds.CompetenciaCargoIn(
+                    cargo_id=analista.id, competencia_id=competencias[nombre].id, nivel_esperado=4
+                ),
+            )
+
+    ciclo = await desempeno.crear_ciclo(
+        session,
+        ds.CicloIn(
+            empresa_id=empresa.id, nombre=f"Evaluación de desempeño {hoy.year}", tipo=TipoCiclo.ANUAL,
+            metodologia=Metodologia.G180, desde=date(hoy.year, 1, 1), hasta=date(hoy.year, 12, 31),
+        ),
+    )  # fmt: skip
+    await desempeno.lanzar(session, ciclo.id, ds.LanzarIn())
+
+    admin = await session.scalar(select(Usuario).order_by(Usuario.created_at))
+    gestion = Principal(
+        usuario_id=admin.id, email=admin.email, nombre=admin.nombre, colaborador_id=None, roles=frozenset({"ADMIN_TH"}),
+        permisos={"desempeno:gestionar": frozenset({AlcanceOtorgado(Alcance.EMPRESA)})},
+    )  # fmt: skip
+    evaluaciones = list(await session.scalars(select(Evaluacion).where(Evaluacion.ciclo_id == ciclo.id)))
+    nombres_col = {
+        c.id: c.nombres
+        for c in await session.scalars(select(Colaborador).where(Colaborador.empresa_id == empresa.id))
+    }
+    ejemplos = {
+        "Valentina": ([5, 4, 5], [4, 4, 5], ("100", "90")),
+        "Camila": ([3, 4, 3], [4, 4, 4], ("80", "60")),
+    }
+    for e in evaluaciones:
+        datos = ejemplos.get(nombres_col.get(e.evaluado_id))
+        if datos is None:
+            continue
+        nota_jefe, nota_auto, cumplimientos = datos
+        comps = [c for c, _ in await desempeno._competencias_cargo(session, e.cargo_id)]
+        for fila in e.evaluadores:
+            notas = nota_jefe if fila.relacion == Relacion.JEFE else nota_auto
+            evaluador = Principal(
+                usuario_id=admin.id, email=admin.email, nombre=admin.nombre, colaborador_id=fila.evaluador_id,
+                roles=frozenset({"COLABORADOR"}),
+            )  # fmt: skip
+            await desempeno.calificar(
+                session,
+                evaluador,
+                fila.id,
+                ds.CalificarIn(
+                    calificaciones=[
+                        ds.NotaIn(competencia_id=c.id, puntaje=n) for c, n in zip(comps, notas, strict=True)
+                    ]
+                ),
+            )
+        detalle = await desempeno.definir_objetivos(
+            session,
+            gestion,
+            e.id,
+            ds.ObjetivosIn(
+                objetivos=[
+                    ds.ObjetivoIn(descripcion="Cerrar órdenes de trabajo a tiempo", indicador="% órdenes a tiempo", meta="95 %", peso=Decimal(60)),
+                    ds.ObjetivoIn(descripcion="Cero incidentes con días perdidos", indicador="Incidentes", meta="0", peso=Decimal(40)),
+                ]
+            ),
+        )  # fmt: skip
+        for o, pct in zip(detalle.objetivos, cumplimientos, strict=True):
+            await desempeno.resultado_objetivo(
+                session,
+                gestion,
+                o.id,
+                ds.ResultadoObjetivoIn(
+                    resultado="Medido en el sistema de órdenes", cumplimiento_pct=Decimal(pct)
+                ),
+            )
+        await desempeno.consolidar(
+            session,
+            gestion,
+            e.id,
+            ds.ConsolidarIn(retroalimentacion="Conversación de cierre realizada con el jefe inmediato."),
+        )
+    print(
+        "Desempeño: competencias por cargo y un ciclo 180° abierto (2 consolidadas, el resto pendiente para Laura)."
+    )
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
@@ -768,6 +896,7 @@ async def main() -> None:
         await _demo_encuesta(session)
         await _demo_ciclo_vida(session)
         await _demo_sst(session)
+        await _demo_desempeno(session)
     await db.cerrar()
 
 

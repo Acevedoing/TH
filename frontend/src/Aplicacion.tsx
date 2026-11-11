@@ -23,6 +23,9 @@ import { Organizacion } from "@/paginas/Organizacion";
 import { Parametros } from "@/paginas/Parametros";
 import { Usuarios } from "@/paginas/Usuarios";
 import { Sst } from "@/paginas/sst/Sst";
+import { Desempeno } from "@/paginas/desempeno/Desempeno";
+import { DetalleEvaluacion } from "@/paginas/desempeno/DetalleEvaluacion";
+import { MisEvaluaciones } from "@/paginas/desempeno/MisEvaluaciones";
 import { Documentos } from "@/paginas/documentos/Documentos";
 import { Encuestas } from "@/paginas/encuestas/Encuestas";
 import { MisEncuestas } from "@/paginas/encuestas/MisEncuestas";
@@ -90,6 +93,9 @@ export function Aplicacion() {
             <Route path="paz-salvo" element={<ConPermiso permiso="paz_salvo:aprobar" alcance="equipo"><PazSalvoPendientes /></ConPermiso>} />
             <Route path="rotacion" element={<ConPermiso permiso="analitica:ver" alcance="empresa"><Rotacion /></ConPermiso>} />
             <Route path="sst" element={<ConPermiso permiso="sst:leer" alcance="empresa"><Sst /></ConPermiso>} />
+            <Route path="desempeno" element={<ConPermiso permiso="desempeno:gestionar" alcance="empresa"><Desempeno /></ConPermiso>} />
+            <Route path="desempeno/evaluaciones/:id" element={<ConPermiso permiso="desempeno:evaluar"><DetalleEvaluacion /></ConPermiso>} />
+            <Route path="mis-evaluaciones" element={<ConPermiso permiso="desempeno:evaluar"><MisEvaluaciones /></ConPermiso>} />
             <Route path="asistencia/:id" element={<RegistrarAsistencia />} />
             <Route path="formacion" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><Formacion /></ConPermiso>} />
             <Route path="formacion/sesiones/:id" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><DetalleSesion /></ConPermiso>} />

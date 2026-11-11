@@ -914,3 +914,124 @@ export interface Psicosocial {
   resultados: { id: string; dominio: string; area_id: string | null; area_nombre: string | null; nivel_riesgo: NivelRiesgo; n: number }[];
   actividades: { id: string; descripcion: string; dominio: string | null; responsable: string; fecha: string; estado: "pendiente" | "en_curso" | "cumplida"; evidencia: string | null }[];
 }
+
+// ---------- desempeño ----------
+
+export type Metodologia = "90" | "180" | "360";
+export type TipoCiclo = "periodo_prueba" | "anual" | "semestral";
+export type EstadoEvaluacion = "en_curso" | "completada" | "calibrada";
+export type RelacionEvaluador = "auto" | "jefe" | "par" | "colaborador";
+export type Decision = "continuar" | "no_continuar";
+
+export interface Competencia {
+  id: string;
+  empresa_id: string;
+  nombre: string;
+  descripcion: string | null;
+}
+
+export interface CompetenciaCargo {
+  id: string;
+  cargo_id: string;
+  cargo_nombre: string;
+  competencia_id: string;
+  competencia_nombre: string;
+  nivel_esperado: number;
+}
+
+export interface CicloDesempeno {
+  id: string;
+  empresa_id: string;
+  nombre: string;
+  tipo: TipoCiclo;
+  metodologia: Metodologia;
+  desde: string;
+  hasta: string;
+  escala_max: number;
+  pesos: { objetivos: number; competencias: number; relaciones: Record<string, number> };
+  estado: "borrador" | "abierto" | "cerrado";
+  evaluaciones: number;
+  completadas: number;
+}
+
+export interface EvaluacionResumen {
+  id: string;
+  ciclo_id: string;
+  ciclo_nombre: string;
+  tipo: TipoCiclo;
+  evaluado_id: string;
+  evaluado_nombre: string;
+  cargo_nombre: string | null;
+  jefe_nombre: string | null;
+  estado: EstadoEvaluacion;
+  evaluadores_total: number;
+  evaluadores_completos: number;
+  puntaje_final: string | null;
+  decision: Decision | null;
+}
+
+export interface ObjetivoDesempeno {
+  id: string;
+  orden: number;
+  descripcion: string;
+  indicador: string;
+  meta: string;
+  peso: string;
+  resultado: string | null;
+  cumplimiento_pct: string | null;
+}
+
+export interface BrechaDesempeno {
+  id: string;
+  competencia_id: string;
+  competencia_nombre: string;
+  nivel_esperado: number;
+  nivel_obtenido: string;
+  curso_sugerido_id: string | null;
+  curso_nombre: string | null;
+  plan_accion: string | null;
+  convocatoria_id: string | null;
+}
+
+export interface EvaluacionDetalle extends EvaluacionResumen {
+  escala_max: number;
+  metodologia: Metodologia;
+  pesos: CicloDesempeno["pesos"];
+  puntaje_competencias: string | null;
+  puntaje_objetivos: string | null;
+  puntaje_calculado: string | null;
+  comentario_calibracion: string | null;
+  retroalimentacion: string | null;
+  evaluadores: { id: string; relacion: RelacionEvaluador; evaluador_nombre: string | null; completada: boolean }[];
+  competencias: { competencia_id: string; nombre: string; nivel_esperado: number | null; nivel: string; por_relacion: Record<string, string>; brecha: boolean }[];
+  objetivos: ObjetivoDesempeno[];
+  brechas: BrechaDesempeno[];
+  puede_gestionar: boolean;
+}
+
+export interface MiEvaluacion {
+  fila_id: string;
+  evaluacion_id: string;
+  ciclo_nombre: string;
+  hasta: string;
+  evaluado_nombre: string;
+  relacion: RelacionEvaluador;
+  completada: boolean;
+  escala_max: number;
+  competencias: { id: string; nombre: string; descripcion: string | null; nivel_esperado: number }[];
+}
+
+export interface PeriodoPrueba {
+  contrato_id: string;
+  contrato_numero: string;
+  colaborador_id: string;
+  colaborador_nombre: string;
+  cargo_nombre: string | null;
+  jefe_nombre: string | null;
+  inicio: string;
+  fin: string;
+  dias_restantes: number;
+  evaluacion_id: string | null;
+  estado: EstadoEvaluacion | null;
+  decision: Decision | null;
+}

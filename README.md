@@ -85,5 +85,7 @@ python -m venv .venv
 | GET/POST | `/api/v1/sst/{examenes,restricciones,alertas}` · `/examenes/{id}/{resultado,anular}` · `/restricciones/{id}/seguimiento` | `examenes_medicos:gestionar` (empresa) |
 | POST | `/api/v1/sst/examenes/{id}/recomendaciones` · `/restricciones/{id}/leer` (con finalidad) | `datos_sensibles:leer` (empresa) |
 | GET/POST/DELETE | `/api/v1/sst/{elementos,matriz,dotacion,entregas,psicosocial}` · `/psicosocial/{id}/{resultados,actividades}` · `/actividades/{id}` | `sst:leer` / `sst:gestionar` (empresa) |
+| GET/POST/DELETE | `/api/v1/desempeno/{competencias,competencias-cargo,ciclos,periodo-prueba}` · `/ciclos/{id}/{lanzar,cerrar,evaluaciones}` · `/evaluaciones/{id}/calibrar` · `/brechas/{id}` · `/brechas/{id}/convocar` | `desempeno:gestionar` (empresa) |
+| GET/POST/PUT/PATCH | `/api/v1/desempeno/{mis-evaluaciones,mis-resultados,a-cargo}` · `/calificar/{fila}` · `/evaluaciones/{id}` · `/evaluaciones/{id}/{objetivos,consolidar}` · `/objetivos/{id}` | `desempeno:evaluar` (jefe inmediato o el propio evaluado según el caso) |
 | GET | `/api/v1/publico/certificados/{codigo}` | público (sin sesión) |
 | GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

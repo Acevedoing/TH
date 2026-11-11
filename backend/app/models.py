@@ -11,6 +11,16 @@ from app.modules.ciclo_vida.models import (  # noqa: F401
     ProcesoTarea,
 )
 from app.modules.contratos.models import Contrato, Otrosi, Prorroga, Terminacion  # noqa: F401
+from app.modules.desempeno.models import (  # noqa: F401
+    Brecha,
+    Calificacion,
+    Ciclo,
+    Competencia,
+    CompetenciaCargo,
+    Evaluacion,
+    EvaluacionEvaluador,
+    Objetivo,
+)
 from app.modules.documentos.models import Archivo, SolicitudFirma, TipoDocumento  # noqa: F401
 from app.modules.encuestas.models import (  # noqa: F401
     Aplicacion,
