@@ -795,3 +795,122 @@ export interface Rotacion {
   entrevistas_respondidas: number;
   entrevistas_enviadas: number;
 }
+
+// ---------- SST ----------
+
+export type MomentoExamen = "ingreso" | "periodico" | "egreso" | "post_incapacidad" | "cambio_cargo";
+export type EstadoOrden = "ordenada" | "realizada" | "anulada";
+export type ConceptoAptitud = "apto" | "apto_con_restricciones" | "aplazado" | "no_apto";
+export type NivelRiesgo = "sin_riesgo" | "bajo" | "medio" | "alto" | "muy_alto";
+
+export interface OrdenExamen {
+  id: string;
+  colaborador_id: string;
+  colaborador_nombre: string;
+  cargo_nombre: string | null;
+  momento: MomentoExamen;
+  examenes: string[];
+  ips: string | null;
+  fecha_orden: string;
+  fecha_programada: string | null;
+  fecha_limite: string | null;
+  estado: EstadoOrden;
+  observacion: string | null;
+  resultado: { id: string; fecha_realizacion: string; concepto: ConceptoAptitud; tiene_recomendaciones: boolean; proximo_examen: string | null } | null;
+  vencida: boolean;
+}
+
+export interface RestriccionMedica {
+  id: string;
+  colaborador_id: string;
+  colaborador_nombre: string;
+  origen: "examen" | "incapacidad" | "calificacion_pcl" | "otro";
+  desde: string;
+  hasta: string | null;
+  reubicacion_cargo_nombre: string | null;
+  vigente: boolean;
+}
+
+export interface AlertasSst {
+  ordenes_vencidas: OrdenExamen[];
+  periodicos_proximos: { colaborador_id: string; colaborador_nombre: string; proximo_examen: string; dias: number }[];
+  restricciones_vigentes: number;
+  proxima_bateria: string | null;
+}
+
+export interface ElementoSst {
+  id: string;
+  empresa_id: string;
+  tipo: "dotacion" | "epp";
+  nombre: string;
+  requiere_talla: boolean;
+  vida_util_dias: number | null;
+  norma_tecnica: string | null;
+}
+
+export interface FilaMatrizSst {
+  id: string;
+  cargo_id: string;
+  cargo_nombre: string;
+  elemento_id: string;
+  elemento_nombre: string;
+  tipo: "dotacion" | "epp";
+  cantidad: number;
+}
+
+export interface EntregaElemento {
+  id: string;
+  colaborador_id: string;
+  colaborador_nombre: string;
+  elemento_id: string;
+  elemento_nombre: string;
+  cantidad: number;
+  talla: string | null;
+  fecha: string;
+  motivo: "dotacion_ley" | "epp_inicial" | "reposicion";
+  dotacion_anio: number | null;
+  dotacion_numero: number | null;
+  proxima_reposicion: string | null;
+  recibido_conforme: boolean;
+  observacion: string | null;
+}
+
+export interface PeriodoDotacion {
+  anio: number;
+  numero: number;
+  fecha_limite: string;
+  fechas: string[];
+  tope_salarial: string;
+  norma: string;
+  filas: {
+    colaborador_id: string;
+    colaborador_nombre: string;
+    cargo_nombre: string | null;
+    ingreso: string | null;
+    elegible: boolean;
+    motivo: string;
+    elementos: { elemento_id: string; nombre: string; cantidad: number; requiere_talla: boolean }[];
+    entregado: boolean;
+    fecha_entrega: string | null;
+  }[];
+  elegibles: number;
+  entregados: number;
+}
+
+export interface Psicosocial {
+  id: string;
+  empresa_id: string;
+  anio: number;
+  proveedor: string;
+  psicologo: string;
+  licencia_sst: string;
+  fecha_aplicacion: string;
+  poblacion_objetivo: number;
+  evaluados: number;
+  cobertura_pct: string | null;
+  nivel_riesgo_general: NivelRiesgo;
+  proxima_aplicacion: string;
+  observaciones: string | null;
+  resultados: { id: string; dominio: string; area_id: string | null; area_nombre: string | null; nivel_riesgo: NivelRiesgo; n: number }[];
+  actividades: { id: string; descripcion: string; dominio: string | null; responsable: string; fecha: string; estado: "pendiente" | "en_curso" | "cumplida"; evidencia: string | null }[];
+}

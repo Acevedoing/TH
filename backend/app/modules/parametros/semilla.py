@@ -144,6 +144,35 @@ PARAMETROS: list[tuple[C, Decimal | str, str, date, date | None, str, str | None
         "Ley 2114/2021",
         "La ley prevé una ampliación gradual: verificar el valor vigente",
     ),
+    (C.DOTACION_ANTIGUEDAD_MIN_MESES, Decimal(3), "meses", _CARGA, None, "CST art. 230", _OBS_CARGA),
+    (C.DOTACION_FECHAS_ENTREGA, "04-30,08-31,12-20", "fechas", _CARGA, None, "CST art. 230", _OBS_CARGA),
+    (
+        C.EXAMEN_EGRESO_DIAS_HABILES,
+        Decimal(5),
+        "dias_habiles",
+        _CARGA,
+        None,
+        "Res. 2346/2007 art. 6",
+        _OBS_CARGA,
+    ),
+    (
+        C.PSICOSOCIAL_MESES_RIESGO_ALTO,
+        Decimal(12),
+        "meses",
+        _CARGA,
+        None,
+        "Res. 2764/2022 art. 3",
+        _OBS_CARGA,
+    ),
+    (
+        C.PSICOSOCIAL_MESES_RIESGO_MEDIO_BAJO,
+        Decimal(24),
+        "meses",
+        _CARGA,
+        None,
+        "Res. 2764/2022 art. 3",
+        _OBS_CARGA,
+    ),
 ]
 
 # El SMLMV de cada año nuevo se registra por POST /api/v1/parametros/smlmv con su decreto.

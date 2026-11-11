@@ -43,6 +43,7 @@ from app.modules.encuestas.plantillas import PLANTILLAS
 from app.modules.organizacion.models import Area, Cargo
 from app.modules.personal.models import Colaborador
 from app.modules.seguridad.models import Usuario
+from app.modules.sst import service as sst
 from app.modules.tiempos.comun import festivos, nombres
 from app.reglas_legales.festivos import sumar_dias_habiles
 from app.shared import crud
@@ -179,6 +180,7 @@ async def iniciar_offboarding(session: AsyncSession, contrato: Contrato, fecha_r
         for p in abiertos:
             p.estado = EstadoProceso.CANCELADO
             p.observaciones = "Cancelado por la terminación del contrato"
+    await sst.ordenar_egreso(session, contrato, fecha_retiro)
     return await _instanciar(session, contrato, TipoProceso.OFFBOARDING, fecha_retiro)
 
 

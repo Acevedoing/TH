@@ -521,6 +521,218 @@ async def _demo_ciclo_vida(session) -> None:
     print("Ciclo de vida: 1 ingreso en curso, 1 retiro abierto y 3 retiros del año para la analítica.")
 
 
+async def _demo_sst(session) -> None:
+    """Exámenes (con una restricción), dotación y EPP por cargo, entregas y una batería psicosocial."""
+    from sqlalchemy import select
+
+    from app.modules.contratos.models import Contrato
+    from app.modules.organizacion.models import Area, Cargo, Empresa
+    from app.modules.parametros.models import Smlmv
+    from app.modules.personal.models import Colaborador, EstadoColaborador
+    from app.modules.sst.models import (
+        ActividadIntervencion,
+        ConceptoAptitud,
+        Elemento,
+        ElementoCargo,
+        EntregaElemento,
+        EstadoActividad,
+        EstadoOrden,
+        MomentoExamen,
+        MotivoEntrega,
+        OrdenExamen,
+        OrigenRestriccion,
+        PsicosocialAplicacion,
+        PsicosocialResultado,
+        RestriccionMedica,
+        ResultadoExamen,
+        TipoElemento,
+    )
+    from app.reglas_legales.sst import NivelRiesgo
+
+    if await session.scalar(select(Elemento.id)):
+        return
+    empresa = await session.scalar(select(Empresa))
+    if empresa is None:
+        return
+    hoy = date.today()
+    # La dotación se calcula con el SMLMV del año: en la demo se registra uno ficticio si falta.
+    if await session.scalar(select(Smlmv.id).where(Smlmv.anio == hoy.year)) is None:
+        session.add(
+            Smlmv(
+                anio=hoy.year,
+                valor=Decimal("1500000"),
+                auxilio_transporte=Decimal("200000"),
+                decreto="Valor de demostración, no oficial",
+            )
+        )
+    tecnico = await session.scalar(
+        select(Cargo).where(Cargo.empresa_id == empresa.id, Cargo.nombre.like("Técnico%"))
+    )
+    ops = await session.scalar(
+        select(Area).where(Area.empresa_id == empresa.id, Area.nombre == "Operaciones")
+    )
+    activos = list(
+        await session.scalars(
+            select(Colaborador)
+            .join(Contrato, Contrato.colaborador_id == Colaborador.id)
+            .where(
+                Colaborador.empresa_id == empresa.id,
+                Colaborador.estado == EstadoColaborador.ACTIVO,
+                Contrato.cargo_id == tecnico.id,
+                Colaborador.fecha_ingreso_empresa < hoy - timedelta(days=365),
+            )
+            .order_by(Colaborador.nombres)
+        )
+    )
+
+    # Dotación y EPP del cargo técnico.
+    elementos = {
+        nombre: Elemento(
+            empresa_id=empresa.id,
+            tipo=tipo,
+            nombre=nombre,
+            requiere_talla=talla,
+            vida_util_dias=vida,
+            norma_tecnica=norma,
+        )  # fmt: skip
+        for nombre, tipo, talla, vida, norma in [
+            ("Camisa de dotación", TipoElemento.DOTACION, True, None, None),
+            ("Pantalón de dotación", TipoElemento.DOTACION, True, None, None),
+            ("Botas de seguridad", TipoElemento.DOTACION, True, None, "NTC 2396"),
+            ("Casco dieléctrico", TipoElemento.EPP, False, 1095, "ANSI Z89.1"),
+            ("Guantes de nitrilo", TipoElemento.EPP, False, 30, None),
+        ]
+    }
+    session.add_all(elementos.values())
+    await session.flush()
+    for nombre, cantidad in [
+        ("Camisa de dotación", 2),
+        ("Pantalón de dotación", 2),
+        ("Botas de seguridad", 1),
+        ("Casco dieléctrico", 1),
+        ("Guantes de nitrilo", 2),
+    ]:
+        session.add(ElementoCargo(cargo_id=tecnico.id, elemento_id=elementos[nombre].id, cantidad=cantidad))
+    entrega_agosto = date(hoy.year, 8, 31) if hoy >= date(hoy.year, 8, 31) else None
+    for c in activos[:3]:
+        if entrega_agosto:
+            for nombre, cantidad, talla in [
+                ("Camisa de dotación", 2, "M"),
+                ("Pantalón de dotación", 2, "32"),
+                ("Botas de seguridad", 1, "40"),
+            ]:
+                session.add(
+                    EntregaElemento(
+                        colaborador_id=c.id, elemento_id=elementos[nombre].id, cantidad=cantidad, talla=talla,
+                        fecha=entrega_agosto - timedelta(days=5), motivo=MotivoEntrega.DOTACION_LEY,
+                        dotacion_anio=hoy.year, dotacion_numero=2,
+                    )
+                )  # fmt: skip
+        session.add(
+            EntregaElemento(
+                colaborador_id=c.id, elemento_id=elementos["Guantes de nitrilo"].id, cantidad=2,
+                fecha=hoy - timedelta(days=40), motivo=MotivoEntrega.REPOSICION,
+                proxima_reposicion=hoy - timedelta(days=10),
+            )
+        )  # fmt: skip
+
+    # Exámenes periódicos: uno apto, uno con restricción y uno próximo a vencer; una orden pendiente.
+    def orden(c, momento, dias_orden, estado=EstadoOrden.REALIZADA, examenes=None):
+        o = OrdenExamen(
+            empresa_id=empresa.id, colaborador_id=c.id, momento=momento,
+            examenes=examenes or ["Examen médico ocupacional", "Audiometría", "Visiometría"],
+            ips="IPS Salud Ocupacional Andina", fecha_orden=hoy - timedelta(days=dias_orden), estado=estado,
+        )  # fmt: skip
+        session.add(o)
+        return o
+
+    if len(activos) >= 4:
+        a, b, c, d = activos[:4]
+        o1, o2, o3 = (orden(a, MomentoExamen.PERIODICO, 60), orden(b, MomentoExamen.PERIODICO, 50),
+                      orden(c, MomentoExamen.PERIODICO, 340))  # fmt: skip
+        await session.flush()
+        session.add(
+            ResultadoExamen(
+                orden_id=o1.id,
+                fecha_realizacion=hoy - timedelta(days=58),
+                concepto=ConceptoAptitud.APTO,
+                proximo_examen=hoy + timedelta(days=307),
+            )
+        )
+        r2 = ResultadoExamen(
+            orden_id=o2.id, fecha_realizacion=hoy - timedelta(days=48), concepto=ConceptoAptitud.APTO_CON_RESTRICCIONES,
+            recomendaciones="Pausas activas cada dos horas; uso permanente de protección auditiva.",
+            proximo_examen=hoy + timedelta(days=135),
+        )  # fmt: skip
+        session.add(r2)
+        session.add(
+            ResultadoExamen(
+                orden_id=o3.id,
+                fecha_realizacion=hoy - timedelta(days=338),
+                concepto=ConceptoAptitud.APTO,
+                proximo_examen=hoy + timedelta(days=18),
+            )
+        )
+        await session.flush()
+        session.add(
+            RestriccionMedica(
+                colaborador_id=b.id, origen=OrigenRestriccion.EXAMEN, resultado_id=r2.id,
+                descripcion="No levantar cargas de más de 15 kg ni trabajar en alturas.",
+                desde=hoy - timedelta(days=48), hasta=hoy + timedelta(days=135),
+            )
+        )  # fmt: skip
+        orden(d, MomentoExamen.PERIODICO, 3, EstadoOrden.ORDENADA).fecha_programada = hoy + timedelta(days=4)
+
+    # Examen de egreso de Mateo, si su retiro ya existe y no tiene orden.
+    mateo = await session.scalar(select(Colaborador).where(Colaborador.nombres == "Mateo"))
+    if mateo and mateo.fecha_retiro_empresa:
+        tiene = await session.scalar(
+            select(OrdenExamen.id).where(
+                OrdenExamen.colaborador_id == mateo.id, OrdenExamen.momento == MomentoExamen.EGRESO
+            )
+        )
+        if tiene is None:
+            o = orden(mateo, MomentoExamen.EGRESO, (hoy - mateo.fecha_retiro_empresa).days, EstadoOrden.ORDENADA,
+                      ["Examen médico ocupacional de egreso"])  # fmt: skip
+            o.fecha_limite = mateo.fecha_retiro_empresa + timedelta(days=7)
+
+    # Batería psicosocial del año, riesgo medio, con plan de intervención.
+    aplicacion = PsicosocialAplicacion(
+        empresa_id=empresa.id, anio=hoy.year, proveedor="Bienestar Psicológico Laboral S.A.S.",
+        psicologo="Catalina Ríos Mesa", licencia_sst="LSST-2024-0815", fecha_aplicacion=date(hoy.year, 3, 15),
+        poblacion_objetivo=9, evaluados=8, cobertura_pct=Decimal("88.89"), nivel_riesgo_general=NivelRiesgo.MEDIO,
+        proxima_aplicacion=date(hoy.year + 2, 3, 15),
+    )  # fmt: skip
+    session.add(aplicacion)
+    await session.flush()
+    for dominio, area, nivel, n in [
+        ("Demandas del trabajo", None, NivelRiesgo.ALTO, 8),
+        ("Liderazgo y relaciones sociales en el trabajo", None, NivelRiesgo.BAJO, 8),
+        ("Control sobre el trabajo", None, NivelRiesgo.MEDIO, 8),
+        ("Demandas del trabajo", ops.id if ops else None, NivelRiesgo.ALTO, 6),
+    ]:
+        session.add(
+            PsicosocialResultado(
+                aplicacion_id=aplicacion.id, dominio=dominio, area_id=area, nivel_riesgo=nivel, n=n
+            )
+        )
+    session.add_all(
+        [
+            ActividadIntervencion(
+                aplicacion_id=aplicacion.id, descripcion="Taller de organización del trabajo y manejo del tiempo",
+                dominio="Demandas del trabajo", responsable="HSEQ", fecha=date(hoy.year, 6, 12),
+                estado=EstadoActividad.CUMPLIDA, evidencia="Acta 014 y lista de asistencia",
+            ),
+            ActividadIntervencion(
+                aplicacion_id=aplicacion.id, descripcion="Revisión de cargas y turnos del área de Operaciones",
+                dominio="Demandas del trabajo", responsable="Jefe de Operaciones", fecha=hoy + timedelta(days=20),
+            ),
+        ]
+    )  # fmt: skip
+    await session.commit()
+    print("SST: exámenes con una restricción, dotación y EPP del cargo técnico y una batería psicosocial.")
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
@@ -555,6 +767,7 @@ async def main() -> None:
         await _demo_formacion(session)
         await _demo_encuesta(session)
         await _demo_ciclo_vida(session)
+        await _demo_sst(session)
     await db.cerrar()
 
 

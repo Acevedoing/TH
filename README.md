@@ -82,5 +82,8 @@ python -m venv .venv
 | GET/POST/DELETE | `/api/v1/ciclo-vida/{plantillas,procesos,activos,accesos}` · `/procesos/{id}/cerrar` · `/tareas/{id}` · `/activos/{id}/devolucion` · `/accesos/{id}/bloqueo` | `ciclo_vida:gestionar` (empresa) |
 | GET/POST | `/api/v1/ciclo-vida/paz-salvo/pendientes` · `/paz-salvo/{id}/firmar` | `paz_salvo:aprobar` (equipo: solo jefe inmediato) |
 | GET | `/api/v1/analitica/rotacion?empresa_id=&anio=` | `analitica:ver` (empresa) |
+| GET/POST | `/api/v1/sst/{examenes,restricciones,alertas}` · `/examenes/{id}/{resultado,anular}` · `/restricciones/{id}/seguimiento` | `examenes_medicos:gestionar` (empresa) |
+| POST | `/api/v1/sst/examenes/{id}/recomendaciones` · `/restricciones/{id}/leer` (con finalidad) | `datos_sensibles:leer` (empresa) |
+| GET/POST/DELETE | `/api/v1/sst/{elementos,matriz,dotacion,entregas,psicosocial}` · `/psicosocial/{id}/{resultados,actividades}` · `/actividades/{id}` | `sst:leer` / `sst:gestionar` (empresa) |
 | GET | `/api/v1/publico/certificados/{codigo}` | público (sin sesión) |
 | GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

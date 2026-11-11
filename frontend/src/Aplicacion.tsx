@@ -22,6 +22,7 @@ import { Login } from "@/paginas/Login";
 import { Organizacion } from "@/paginas/Organizacion";
 import { Parametros } from "@/paginas/Parametros";
 import { Usuarios } from "@/paginas/Usuarios";
+import { Sst } from "@/paginas/sst/Sst";
 import { Documentos } from "@/paginas/documentos/Documentos";
 import { Encuestas } from "@/paginas/encuestas/Encuestas";
 import { MisEncuestas } from "@/paginas/encuestas/MisEncuestas";
@@ -88,6 +89,7 @@ export function Aplicacion() {
             <Route path="ciclo-vida/:id" element={<ConPermiso permiso="ciclo_vida:gestionar" alcance="empresa"><DetalleProceso /></ConPermiso>} />
             <Route path="paz-salvo" element={<ConPermiso permiso="paz_salvo:aprobar" alcance="equipo"><PazSalvoPendientes /></ConPermiso>} />
             <Route path="rotacion" element={<ConPermiso permiso="analitica:ver" alcance="empresa"><Rotacion /></ConPermiso>} />
+            <Route path="sst" element={<ConPermiso permiso="sst:leer" alcance="empresa"><Sst /></ConPermiso>} />
             <Route path="asistencia/:id" element={<RegistrarAsistencia />} />
             <Route path="formacion" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><Formacion /></ConPermiso>} />
             <Route path="formacion/sesiones/:id" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><DetalleSesion /></ConPermiso>} />

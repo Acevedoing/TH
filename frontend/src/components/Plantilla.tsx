@@ -8,6 +8,7 @@ import {
   FileSpreadsheet,
   FileText,
   GraduationCap,
+  HardHat,
   MessageSquareHeart,
   PenLine,
   HeartPulse,
@@ -67,6 +68,10 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
       { a: "/encuestas", titulo: "Encuestas y clima", icono: MessageSquareHeart, permiso: ["encuestas:gestionar", "empresa"] },
       { a: "/rotacion", titulo: "Rotación y retención", icono: TrendingDown, permiso: ["analitica:ver", "empresa"] },
     ],
+  },
+  {
+    titulo: "SST",
+    items: [{ a: "/sst", titulo: "Seguridad y salud", icono: HardHat, permiso: ["sst:leer", "empresa"] }],
   },
   {
     titulo: "Configuración",
