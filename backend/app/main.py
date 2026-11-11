@@ -6,6 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.db import db
 from app.core.errors import registrar_manejadores
+from app.modules.ciclo_vida.router import analitica_router
+from app.modules.ciclo_vida.router import router as ciclo_vida_router
 from app.modules.contratos.router import router as contratos_router
 from app.modules.documentos.router import firmas_router
 from app.modules.documentos.router import router as documentos_router
@@ -66,6 +68,8 @@ def crear_app() -> FastAPI:
         formacion_router,
         publico_router,
         encuestas_router,
+        ciclo_vida_router,
+        analitica_router,
     ):
         api.include_router(router)
     app.include_router(api)

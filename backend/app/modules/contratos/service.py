@@ -3,10 +3,12 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import Conflicto, NoEncontrado, ReglaNegocio
 from app.core.rbac import Principal
+from app.modules.ciclo_vida import service as ciclo_vida
 from app.modules.contratos import schemas
 from app.modules.contratos.models import Contrato, EstadoContrato, Otrosi, Prorroga, Terminacion
 from app.modules.organizacion.models import Area, Cargo, CentroCosto, Sede
@@ -201,7 +203,13 @@ async def crear(session: AsyncSession, datos: schemas.ContratoCrear) -> schemas.
     contrato.prorrogas = []
     contrato.terminacion = None  # colecciones iniciales: evita carga perezosa al serializar
     session.add(contrato)
-    await crud.guardar(session, contrato, "Número de contrato duplicado, intente de nuevo")
+    try:
+        await session.flush()
+    except IntegrityError as exc:
+        await session.rollback()
+        raise Conflicto("Número de contrato duplicado, intente de nuevo") from exc
+    await ciclo_vida.iniciar_onboarding(session, contrato)  # misma transacción que el contrato
+    await session.commit()
     salida = schemas.ContratoOut.model_validate(contrato)
     salida.advertencias = resultado.advertencias
     return salida
@@ -451,6 +459,7 @@ async def terminar(
     if otro_vigente is None:
         colaborador.estado = EstadoColaborador.RETIRADO
         colaborador.fecha_retiro_empresa = datos.fecha
+    await ciclo_vida.iniciar_offboarding(session, contrato, datos.fecha)
     await session.commit()
     return contrato
 

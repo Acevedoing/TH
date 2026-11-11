@@ -98,7 +98,8 @@ async def test_anonimato_por_lotes_y_supresion(cliente, admin, base_datos):
 
     for i, (_, token) in enumerate(personas[:4]):
         pendientes = (await cliente.get(f"{E}/mias", headers=token)).json()
-        assert pendientes[0]["aplicacion_id"] == apl["id"] and pendientes[0]["anonima"]
+        mia = next(x for x in pendientes if x["aplicacion_id"] == apl["id"])
+        assert mia["anonima"]
         r = await cliente.post(
             f"{E}/aplicaciones/{apl['id']}/responder", json={"respuestas": _respuesta_clima(i)}, headers=token
         )
@@ -189,7 +190,8 @@ async def test_entrevista_de_retiro_identificada(cliente, admin):
         admin,
     )
     assert apl["invitados"] == 1
-    assert (await cliente.get(f"{E}/mias", headers=personas[1][1])).json() == []
+    otras = (await cliente.get(f"{E}/mias", headers=personas[1][1])).json()
+    assert apl["id"] not in {x["aplicacion_id"] for x in otras}
     r = await cliente.post(
         f"{E}/aplicaciones/{apl['id']}/responder",
         json={"respuestas": {"motivo": "Inventado", "r1": 4, "r2": 4}},

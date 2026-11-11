@@ -670,3 +670,128 @@ export interface RespuestaIdentificada {
   fecha: string;
   respuestas: Record<string, unknown>;
 }
+
+// ---------- ciclo de vida ----------
+
+export type TipoProceso = "onboarding" | "offboarding";
+export type AreaResponsable = "TH" | "JEFE" | "TI" | "HSEQ" | "ALMACEN" | "CONTABILIDAD";
+export type EstadoProceso = "abierto" | "cerrado" | "cancelado";
+export type EstadoTarea = "pendiente" | "completada" | "no_aplica";
+export type EstadoPazSalvo = "pendiente" | "aprobado" | "con_pendientes";
+export type TipoActivo = "TI" | "herramienta" | "vehiculo" | "llave" | "tarjeta" | "dotacion" | "otro";
+
+export interface PlantillaTarea {
+  id?: string;
+  orden?: number;
+  nombre: string;
+  area_responsable: AreaResponsable;
+  dias_desde_evento: number;
+  obligatoria: boolean;
+}
+
+export interface PlantillaChecklist {
+  id: string;
+  empresa_id: string;
+  tipo: TipoProceso;
+  cargo_id: string | null;
+  cargo_nombre: string | null;
+  nombre: string;
+  tareas: PlantillaTarea[];
+}
+
+export interface TareaProceso {
+  id: string;
+  orden: number;
+  nombre: string;
+  area_responsable: AreaResponsable;
+  obligatoria: boolean;
+  vence_el: string;
+  estado: EstadoTarea;
+  completada_por_nombre: string | null;
+  completada_at: string | null;
+  observacion: string | null;
+}
+
+export interface PazSalvo {
+  id: string;
+  proceso_id: string;
+  area: AreaResponsable;
+  estado: EstadoPazSalvo;
+  pendientes: string[];
+  valor_descuento: string | null;
+  aprobador_nombre: string | null;
+  firmado_at: string | null;
+  colaborador_nombre: string | null;
+}
+
+export interface ActivoAsignado {
+  id: string;
+  colaborador_id: string;
+  tipo: TipoActivo;
+  descripcion: string;
+  serial: string | null;
+  entregado_el: string;
+  devuelto_el: string | null;
+  estado_devolucion: string | null;
+}
+
+export interface AccesoSistema {
+  id: string;
+  colaborador_id: string;
+  sistema: string;
+  usuario: string | null;
+  otorgado_el: string;
+  bloqueado_el: string | null;
+}
+
+export interface ProcesoResumen {
+  id: string;
+  colaborador_id: string;
+  colaborador_nombre: string;
+  cargo_nombre: string | null;
+  area_nombre: string | null;
+  contrato_id: string;
+  contrato_numero: string;
+  tipo: TipoProceso;
+  fecha_evento: string;
+  estado: EstadoProceso;
+  cerrado_el: string | null;
+  tareas_total: number;
+  tareas_hechas: number;
+  tareas_vencidas: number;
+  avance: number;
+}
+
+export interface ProcesoDetalle extends ProcesoResumen {
+  causal_retiro: string | null;
+  tareas: TareaProceso[];
+  paz_salvos: PazSalvo[];
+  activos: ActivoAsignado[];
+  accesos: AccesoSistema[];
+  encuestas: { aplicacion_id: string; nombre: string; desde: string; hasta: string; respondida: boolean }[];
+  bloqueos: string[];
+}
+
+export interface PeriodoRotacion {
+  etiqueta: string;
+  planta_inicio: number;
+  planta_fin: number;
+  retiros: number;
+  voluntarios: number;
+  involuntarios: number;
+  ir: string | null;
+  ir_voluntaria: string | null;
+}
+
+export interface Rotacion {
+  anio: number;
+  meses: PeriodoRotacion[];
+  anual: PeriodoRotacion;
+  por_area: PeriodoRotacion[];
+  por_causal: Record<string, number>;
+  por_antiguedad: Record<string, number>;
+  retiro_temprano_pct: string | null;
+  motivos_entrevista: Record<string, number>;
+  entrevistas_respondidas: number;
+  entrevistas_enviadas: number;
+}

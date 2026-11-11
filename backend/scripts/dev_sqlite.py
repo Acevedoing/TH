@@ -364,6 +364,163 @@ async def _demo_encuesta(session) -> None:
     await session.commit()
 
 
+async def _demo_ciclo_vida(session) -> None:
+    """Un ingreso reciente en curso, un retiro abierto (Mateo) y tres retiros del año para la analítica."""
+    from sqlalchemy import select
+
+    from app.core.crypto import hash_busqueda
+    from app.core.rbac import Alcance, AlcanceOtorgado, Principal
+    from app.modules.ciclo_vida import service as ciclo_vida
+    from app.modules.ciclo_vida.models import (
+        AccesoSistema,
+        ActivoAsignado,
+        AreaResponsable,
+        EstadoPazSalvo,
+        EstadoProceso,
+        EstadoTarea,
+        Proceso,
+        TipoActivo,
+        TipoProceso,
+    )
+    from app.modules.contratos import service as contratos
+    from app.modules.contratos.models import Contrato, EstadoContrato, Modalidad
+    from app.modules.contratos.schemas import TerminacionIn
+    from app.modules.encuestas.models import Aplicacion, Participacion, RespuestaIdentificada
+    from app.modules.organizacion.models import Area, Cargo, Empresa, Sede
+    from app.modules.personal.models import Colaborador, EstadoColaborador, TipoDocumento
+    from app.modules.seguridad.models import Usuario
+    from app.reglas_legales.contratos import CausalTerminacion, TipoContrato, TipoSalario
+    from app.shared.types import ahora_utc
+
+    if await session.scalar(select(Proceso.id)):
+        return
+    empresa = await session.scalar(select(Empresa))
+    if empresa is None:
+        return
+    sede = await session.scalar(select(Sede).where(Sede.empresa_id == empresa.id))
+    ops = await session.scalar(
+        select(Area).where(Area.empresa_id == empresa.id, Area.nombre == "Operaciones")
+    )
+    tecnico = await session.scalar(
+        select(Cargo).where(Cargo.empresa_id == empresa.id, Cargo.nombre.like("Técnico%"))
+    )
+    jefe = await session.scalar(select(Colaborador).where(Colaborador.nombres == "Laura"))
+    admin = await session.scalar(select(Usuario).order_by(Usuario.created_at))
+    principal = Principal(
+        usuario_id=admin.id, email=admin.email, nombre=admin.nombre, colaborador_id=None,
+        roles=frozenset({"ADMIN_TH"}), permisos={"contratos:leer": frozenset({AlcanceOtorgado(Alcance.EMPRESA)})},
+    )  # fmt: skip
+    hoy = date.today()
+
+    def hecha(obj) -> None:
+        obj.estado, obj.completada_por, obj.completada_at = EstadoTarea.COMPLETADA, admin.id, ahora_utc()
+
+    def firmado(paz) -> None:
+        paz.estado, paz.aprobador_id, paz.firmado_at = EstadoPazSalvo.APROBADO, admin.id, ahora_utc()
+
+    async def persona(nombres, apellidos, documento, ingreso, estado=EstadoColaborador.ACTIVO):
+        c = Colaborador(
+            empresa_id=empresa.id, tipo_documento=TipoDocumento.CC, numero_documento=documento,
+            numero_documento_hash=hash_busqueda(documento), nombres=nombres, apellidos=apellidos, sexo="M",
+            fecha_nacimiento=date(1994, 3, 15), estado=estado, fecha_ingreso_empresa=ingreso,
+        )  # fmt: skip
+        session.add(c)
+        await session.flush()
+        return c
+
+    async def vincular(c, numero, inicio, prueba=0):
+        contrato = Contrato(
+            empresa_id=empresa.id, colaborador_id=c.id, numero=numero, tipo=TipoContrato.INDEFINIDO,
+            cargo_id=tecnico.id, area_id=ops.id, sede_id=sede.id, jefe_inmediato_id=jefe.id, fecha_inicio=inicio,
+            salario=Decimal("2800000"), tipo_salario=TipoSalario.ORDINARIO, horas_semanales=Decimal(42),
+            modalidad=Modalidad.PRESENCIAL, periodo_prueba_dias=prueba, estado=EstadoContrato.VIGENTE,
+        )  # fmt: skip
+        session.add(contrato)
+        await session.flush()
+        return contrato
+
+    # 1) Ingreso reciente: el onboarding y las encuestas de 30 y 90 días, como al crear un contrato.
+    # (La demo no usa contratos.crear porque el SMLMV del año lo registra el usuario.)
+    nuevo = await persona("Andrés Felipe", "Rojas Duarte", "1000000101", hoy - timedelta(days=6))
+    await ciclo_vida.iniciar_onboarding(
+        session, await vincular(nuevo, "CT-2026-00001", hoy - timedelta(days=6), 60)
+    )
+    onboarding = await session.scalar(select(Proceso).where(Proceso.colaborador_id == nuevo.id))
+    for t in onboarding.tareas[:5]:
+        hecha(t)
+    session.add(
+        ActivoAsignado(
+            colaborador_id=nuevo.id, tipo=TipoActivo.HERRAMIENTA, descripcion="Kit de herramientas de campo",
+            serial="KIT-0412", entregado_el=hoy - timedelta(days=6),
+        )
+    )  # fmt: skip
+    await session.commit()
+
+    async def retirar(colaborador, fecha, causal, motivo=None):
+        contrato = await session.scalar(
+            select(Contrato).where(
+                Contrato.colaborador_id == colaborador.id, Contrato.estado == EstadoContrato.VIGENTE
+            )
+        )
+        await contratos.terminar(session, principal, contrato.id, TerminacionIn(fecha=fecha, causal=causal))
+        proceso = await session.scalar(
+            select(Proceso).where(Proceso.contrato_id == contrato.id, Proceso.tipo == TipoProceso.OFFBOARDING)
+        )
+        if motivo:
+            participacion = await session.scalar(
+                select(Participacion)
+                .join(Aplicacion, Aplicacion.id == Participacion.aplicacion_id)
+                .where(Participacion.colaborador_id == colaborador.id, Aplicacion.desde == fecha)
+            )
+            participacion.completada, participacion.completada_fecha = True, fecha + timedelta(days=2)
+            session.add(
+                RespuestaIdentificada(
+                    aplicacion_id=participacion.aplicacion_id, colaborador_id=colaborador.id,
+                    fecha=fecha + timedelta(days=2), respuestas={"motivo": motivo, "r1": 3, "r2": 3},
+                )
+            )  # fmt: skip
+        return proceso
+
+    # 2) Tres retiros ya cerrados en el año, para la analítica de rotación.
+    pasados = [
+        ("Camilo", "Suárez Peña", "1000000102", 200, CausalTerminacion.RENUNCIA, "Mejor oferta salarial"),
+        ("Diana", "Mejía Toro", "1000000103", 120, CausalTerminacion.SIN_JUSTA_CAUSA, None),
+        ("Julián", "Castaño Ruiz", "1000000104", 45, CausalTerminacion.RENUNCIA, "Desarrollo profesional"),
+    ]
+    for nombres, apellidos, doc, dias, causal, motivo in pasados:
+        c = await persona(nombres, apellidos, doc, date(2025, 6, 1))
+        await vincular(c, f"CT-2025-1{doc[-3:]}", date(2025, 6, 1))
+        await session.commit()
+        proceso = await retirar(c, hoy - timedelta(days=dias), causal, motivo)
+        for t in proceso.tareas:
+            hecha(t)
+        for z in proceso.paz_salvos:
+            firmado(z)
+        proceso.estado, proceso.cerrado_el = EstadoProceso.CERRADO, hoy - timedelta(days=dias - 10)
+        await session.commit()
+
+    # 3) Retiro en curso: Mateo renunció hace tres días; tiene activos y accesos por cerrar.
+    mateo = await session.scalar(select(Colaborador).where(Colaborador.nombres == "Mateo"))
+    entrega = date(2025, 2, 3)
+    session.add_all(
+        [
+            ActivoAsignado(colaborador_id=mateo.id, tipo=TipoActivo.TI, descripcion="Portátil Lenovo ThinkPad", serial="LNV-88213", entregado_el=entrega),
+            ActivoAsignado(colaborador_id=mateo.id, tipo=TipoActivo.TARJETA, descripcion="Carné de acceso", entregado_el=entrega),
+            AccesoSistema(colaborador_id=mateo.id, sistema="Correo corporativo", usuario="mateo.herrera", otorgado_el=entrega),
+            AccesoSistema(colaborador_id=mateo.id, sistema="ERP de operaciones", usuario="mherrera", otorgado_el=entrega),
+        ]
+    )  # fmt: skip
+    await session.commit()
+    proceso = await retirar(mateo, hoy - timedelta(days=3), CausalTerminacion.RENUNCIA)
+    for t in proceso.tareas[:3]:
+        hecha(t)
+    for z in proceso.paz_salvos:
+        if z.area == AreaResponsable.JEFE:
+            firmado(z)
+    await session.commit()
+    print("Ciclo de vida: 1 ingreso en curso, 1 retiro abierto y 3 retiros del año para la analítica.")
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
@@ -397,6 +554,7 @@ async def main() -> None:
         await _usuario_colaborador(session)
         await _demo_formacion(session)
         await _demo_encuesta(session)
+        await _demo_ciclo_vida(session)
     await db.cerrar()
 
 

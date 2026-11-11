@@ -79,5 +79,8 @@ python -m venv .venv
 | GET/POST | `/api/v1/encuestas` · `/plantillas` · `/{id}/aplicaciones` · `/aplicaciones` · `/aplicaciones/{id}/cerrar` | `encuestas:gestionar` (empresa) |
 | GET | `/api/v1/encuestas/aplicaciones/{id}/{resultados,respuestas}` (`?segmentar_por=area\|sede\|antiguedad`) | `encuesta_resultado:ver` (empresa) |
 | GET/POST | `/api/v1/encuestas/mias` · `/aplicaciones/{id}/responder` | `encuestas:responder` |
+| GET/POST/DELETE | `/api/v1/ciclo-vida/{plantillas,procesos,activos,accesos}` · `/procesos/{id}/cerrar` · `/tareas/{id}` · `/activos/{id}/devolucion` · `/accesos/{id}/bloqueo` | `ciclo_vida:gestionar` (empresa) |
+| GET/POST | `/api/v1/ciclo-vida/paz-salvo/pendientes` · `/paz-salvo/{id}/firmar` | `paz_salvo:aprobar` (equipo: solo jefe inmediato) |
+| GET | `/api/v1/analitica/rotacion?empresa_id=&anio=` | `analitica:ver` (empresa) |
 | GET | `/api/v1/publico/certificados/{codigo}` | público (sin sesión) |
 | GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

@@ -1,5 +1,8 @@
 import {
+  ArrowLeftRight,
   BellRing,
+  ClipboardCheck,
+  TrendingDown,
   CalendarDays,
   Clock,
   FileSpreadsheet,
@@ -44,6 +47,8 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
       { a: "/contratos", titulo: "Contratos", icono: FileSignature, permiso: ["contratos:leer", "equipo"] },
       { a: "/contratos/vencimientos", titulo: "Vencimientos", icono: BellRing, permiso: ["contratos:leer", "equipo"] },
       { a: "/documentos", titulo: "Documentos y firmas", icono: FileText, permiso: ["colaboradores:gestionar", "empresa"] },
+      { a: "/ciclo-vida", titulo: "Ingresos y retiros", icono: ArrowLeftRight, permiso: ["ciclo_vida:gestionar", "empresa"] },
+      { a: "/paz-salvo", titulo: "Paz y salvo", icono: ClipboardCheck, permiso: ["paz_salvo:aprobar", "equipo"] },
     ],
   },
   {
@@ -60,6 +65,7 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
     items: [
       { a: "/formacion", titulo: "Formación", icono: GraduationCap, permiso: ["formacion:gestionar", "empresa"] },
       { a: "/encuestas", titulo: "Encuestas y clima", icono: MessageSquareHeart, permiso: ["encuestas:gestionar", "empresa"] },
+      { a: "/rotacion", titulo: "Rotación y retención", icono: TrendingDown, permiso: ["analitica:ver", "empresa"] },
     ],
   },
   {

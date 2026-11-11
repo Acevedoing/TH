@@ -89,3 +89,11 @@ def siguiente_dia_habil(fecha: date, festivos: set[date], sabado_habil: bool = F
     while not es_dia_habil(dia, festivos, sabado_habil):
         dia += timedelta(days=1)
     return dia
+
+
+def sumar_dias_habiles(fecha: date, dias: int, festivos: set[date], sabado_habil: bool = False) -> date:
+    """`dias` días hábiles después de `fecha` (0 = la misma fecha). P. ej. el plazo de 5 días
+    hábiles para el examen médico de egreso (Res. 2346/2007, art. 6)."""
+    for _ in range(dias):
+        fecha = siguiente_dia_habil(fecha, festivos, sabado_habil)
+    return fecha

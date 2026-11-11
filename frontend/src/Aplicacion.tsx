@@ -7,6 +7,10 @@ import { ProveedorSesion, useSesion } from "@/lib/sesion";
 import type { Alcance } from "@/lib/tipos";
 import { Auditoria } from "@/paginas/Auditoria";
 import { CambiarPassword } from "@/paginas/CambiarPassword";
+import { CicloVida } from "@/paginas/ciclo_vida/CicloVida";
+import { DetalleProceso } from "@/paginas/ciclo_vida/DetalleProceso";
+import { PazSalvoPendientes } from "@/paginas/ciclo_vida/PazSalvoPendientes";
+import { Rotacion } from "@/paginas/ciclo_vida/Rotacion";
 import { DetalleColaborador } from "@/paginas/colaboradores/DetalleColaborador";
 import { Colaboradores } from "@/paginas/colaboradores/Colaboradores";
 import { Contratos } from "@/paginas/contratos/Contratos";
@@ -80,6 +84,10 @@ export function Aplicacion() {
             <Route path="mis-encuestas" element={<MisEncuestas />} />
             <Route path="encuestas" element={<ConPermiso permiso="encuestas:gestionar" alcance="empresa"><Encuestas /></ConPermiso>} />
             <Route path="encuestas/aplicaciones/:id" element={<ConPermiso permiso="encuesta_resultado:ver" alcance="empresa"><ResultadosEncuesta /></ConPermiso>} />
+            <Route path="ciclo-vida" element={<ConPermiso permiso="ciclo_vida:gestionar" alcance="empresa"><CicloVida /></ConPermiso>} />
+            <Route path="ciclo-vida/:id" element={<ConPermiso permiso="ciclo_vida:gestionar" alcance="empresa"><DetalleProceso /></ConPermiso>} />
+            <Route path="paz-salvo" element={<ConPermiso permiso="paz_salvo:aprobar" alcance="equipo"><PazSalvoPendientes /></ConPermiso>} />
+            <Route path="rotacion" element={<ConPermiso permiso="analitica:ver" alcance="empresa"><Rotacion /></ConPermiso>} />
             <Route path="asistencia/:id" element={<RegistrarAsistencia />} />
             <Route path="formacion" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><Formacion /></ConPermiso>} />
             <Route path="formacion/sesiones/:id" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><DetalleSesion /></ConPermiso>} />
