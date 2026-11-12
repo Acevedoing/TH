@@ -109,5 +109,6 @@ python -m venv .venv
 | GET/POST | `/api/v1/comites` · `/{id}/{miembros,elecciones,reuniones}` · `/elecciones/{id}/{candidatos,abrir,escrutar}` · `/miembros/{id}/retiro` · `/compromisos/{id}/cumplir` | `comites:leer` / `comites:gestionar` (actas de convivencia: solo el comité) |
 | GET/POST | `/api/v1/comites/votaciones/mias` · `/elecciones/{id}/votar` | `comites:votar` |
 | GET/POST | `/api/v1/comites/convivencia/casos` · `/casos/{id}/actuaciones` | `convivencia_caso:gestionar` (solo el Comité de Convivencia) |
+| GET/POST/PUT/DELETE | `/api/v1/colaboradores/{id}/{contactos,familiares,formacion-academica,experiencia,antecedentes}[/{registro}]` | `colaboradores:leer` / `colaboradores:gestionar` en su alcance; el titular edita lo suyo salvo antecedentes (solo gestión) |
 | GET | `/api/v1/publico/certificados/{codigo}` | público (sin sesión) |
 | GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

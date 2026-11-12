@@ -60,6 +60,13 @@ from app.modules.formacion.models import (  # noqa: F401
 from app.modules.notificaciones.models import EjecucionAlertas, Notificacion  # noqa: F401
 from app.modules.organizacion.models import Area, Cargo, CentroCosto, Empresa, Sede  # noqa: F401
 from app.modules.parametros.models import Festivo, ParametroLegal, Smlmv  # noqa: F401
+from app.modules.personal.expediente_models import (  # noqa: F401
+    Antecedente,
+    ContactoEmergencia,
+    ExperienciaLaboral,
+    Familiar,
+    FormacionAcademica,
+)
 from app.modules.personal.models import (  # noqa: F401
     Afiliacion,
     AutorizacionDatos,

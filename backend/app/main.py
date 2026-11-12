@@ -20,6 +20,7 @@ from app.modules.formacion.router import router as formacion_router
 from app.modules.notificaciones.router import router as notificaciones_router
 from app.modules.organizacion.router import router as organizacion_router
 from app.modules.parametros.router import router as parametros_router
+from app.modules.personal.expediente_router import router as expediente_router
 from app.modules.personal.router import entidades_router, habeas_router
 from app.modules.personal.router import router as personal_router
 from app.modules.seguridad.router import auditoria_router, auth_router, roles_router, usuarios_router
@@ -80,6 +81,7 @@ def crear_app() -> FastAPI:
         notificaciones_router,
         bienestar_router,
         comites_router,
+        expediente_router,
     ):
         api.include_router(router)
     app.include_router(api)

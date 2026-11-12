@@ -27,6 +27,7 @@ import type { Afiliacion, Autorizacion, Colaborador, Contrato, Incapacidad, Poli
 import { NuevoContrato } from "../contratos/NuevoContrato";
 import { PanelDocumentos } from "../documentos/Documentos";
 import { FormacionColaborador } from "../formacion/Participante";
+import { Antecedentes, FamiliaYContactos, HojaDeVida } from "./Expediente";
 import { TramosIncapacidad } from "../tiempos/Incapacidades";
 import { SaldoVacaciones, SolicitarNovedad, TablaSolicitudes } from "../tiempos/Novedades";
 import { TONO_ESTADO } from "./Colaboradores";
@@ -471,7 +472,10 @@ export function DetalleColaborador() {
           ...(puede("contratos:leer") ? [{ id: "contratos", titulo: "Contratos", contenido: <ContratosColaborador c={c} /> }] : []),
           ...(puede("novedades:leer") ? [{ id: "tiempo", titulo: "Tiempo", contenido: <TiempoColaborador c={c} /> }] : []),
           ...(puede("formacion:leer") ? [{ id: "formacion", titulo: "Formación", contenido: <FormacionColaborador colaboradorId={c.id} /> }] : []),
+          { id: "familia", titulo: "Familia y contactos", contenido: <FamiliaYContactos c={c} /> },
+          { id: "hoja", titulo: "Hoja de vida", contenido: <HojaDeVida c={c} /> },
           { id: "documentos", titulo: "Documentos", contenido: <PanelDocumentos colaboradorId={c.id} /> },
+          ...(puede("colaboradores:gestionar") ? [{ id: "antecedentes", titulo: "Antecedentes", contenido: <Antecedentes c={c} /> }] : []),
           { id: "afiliaciones", titulo: "Seguridad social", contenido: <Afiliaciones c={c} editable={editable} /> },
           { id: "habeas", titulo: "Habeas data", contenido: <HabeasDataColaborador c={c} /> },
           ...(puede("datos_sensibles:leer") ? [{ id: "sensibles", titulo: "Datos sensibles", contenido: <DatosSensibles c={c} /> }] : []),

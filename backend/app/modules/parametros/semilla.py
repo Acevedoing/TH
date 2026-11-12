@@ -227,6 +227,24 @@ PARAMETROS: list[tuple[C, Decimal | str, str, date, date | None, str, str | None
         "Res. 652/2012 art. 9 (trimestral)",
         "Verificar la reglamentación vigente del Comité de Convivencia Laboral",
     ),
+    (
+        C.BENEFICIARIO_EPS_EDAD_MAX_HIJO,
+        Decimal(25),
+        "anios",
+        _CARGA,
+        None,
+        "Decreto 780/2016 art. 2.1.3.6",
+        "Hijos hasta 25 años que dependan económicamente; sin límite si tienen discapacidad permanente",
+    ),
+    (
+        C.BENEFICIARIO_CCF_EDAD_MAX_HIJO,
+        Decimal(18),
+        "anios",
+        _CARGA,
+        None,
+        "Ley 21/1982 y Ley 789/2002 (cuota monetaria)",
+        "Verificar con la caja de compensación; sin límite si tienen discapacidad",
+    ),
 ]
 
 # El SMLMV de cada año nuevo se registra por POST /api/v1/parametros/smlmv con su decreto.

@@ -1039,6 +1039,49 @@ async def _demo_bienestar_comites(session) -> None:
     )
 
 
+async def _demo_expediente(session) -> None:
+    """Contactos y familia de Laura (con una advertencia de beneficiario) y hoja de vida de un técnico."""
+    from sqlalchemy import select
+
+    from app.modules.personal.expediente_models import (
+        Antecedente,
+        ContactoEmergencia,
+        ExperienciaLaboral,
+        Familiar,
+        FormacionAcademica,
+        NivelAcademico,
+        Parentesco,
+        ResultadoAntecedente,
+        TipoAntecedente,
+    )
+    from app.modules.personal.models import Colaborador
+
+    if await session.scalar(select(ContactoEmergencia.id)):
+        return
+    laura = await session.scalar(select(Colaborador).where(Colaborador.nombres == "Laura"))
+    tecnico = await session.scalar(select(Colaborador).where(Colaborador.nombres == "Valentina"))
+    if laura is None or tecnico is None:
+        return
+    hoy = date.today()
+    session.add_all(
+        [
+            ContactoEmergencia(colaborador_id=laura.id, nombre="Jorge Gómez", parentesco=Parentesco.CONYUGE, telefono="3104567890", principal=True),
+            ContactoEmergencia(colaborador_id=laura.id, nombre="Marta Ruiz", parentesco=Parentesco.MADRE, telefono="6015551234"),
+            Familiar(colaborador_id=laura.id, nombres="Jorge Gómez", parentesco=Parentesco.CONYUGE, fecha_nacimiento=date(1986, 4, 2), beneficiario_eps=True),
+            Familiar(colaborador_id=laura.id, nombres="Sofía Gómez Ruiz", parentesco=Parentesco.HIJO, fecha_nacimiento=date(2014, 9, 10), beneficiario_eps=True, beneficiario_ccf=True),
+            # Hija mayor de 18 aún marcada en la caja: el expediente lo advierte.
+            Familiar(colaborador_id=laura.id, nombres="Daniela Gómez Ruiz", parentesco=Parentesco.HIJO, fecha_nacimiento=date(hoy.year - 19, 3, 1), beneficiario_eps=True, beneficiario_ccf=True),
+            FormacionAcademica(colaborador_id=tecnico.id, nivel=NivelAcademico.TECNOLOGO, titulo="Tecnología en electricidad industrial", institucion="SENA", fecha_grado=date(2019, 12, 6)),
+            FormacionAcademica(colaborador_id=tecnico.id, nivel=NivelAcademico.CURSO, titulo="Trabajo seguro en alturas — avanzado", institucion="Centro de entrenamiento", en_curso=True),
+            ExperienciaLaboral(colaborador_id=tecnico.id, empresa="Montajes del Valle S.A.S.", cargo="Auxiliar eléctrico", desde=date(2020, 2, 1), hasta=date(2024, 12, 20), funciones="Mantenimiento de tableros y redes de baja tensión."),
+            Antecedente(colaborador_id=tecnico.id, tipo=TipoAntecedente.PROCURADURIA, fecha_consulta=date(2025, 1, 20), resultado=ResultadoAntecedente.SIN_ANOTACIONES, observacion="Certificado en línea sin anotaciones."),
+            Antecedente(colaborador_id=tecnico.id, tipo=TipoAntecedente.REFERENCIA_LABORAL, fecha_consulta=date(2025, 1, 22), resultado=ResultadoAntecedente.FAVORABLE, observacion="Jefe anterior confirma cargo, fechas y buen desempeño."),
+        ]
+    )  # fmt: skip
+    await session.commit()
+    print("Expediente: contactos y familia de Laura, hoja de vida y antecedentes de Valentina.")
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
@@ -1076,6 +1119,7 @@ async def main() -> None:
         await _demo_sst(session)
         await _demo_desempeno(session)
         await _demo_bienestar_comites(session)
+        await _demo_expediente(session)
     await db.cerrar()
 
 
