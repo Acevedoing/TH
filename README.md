@@ -47,6 +47,13 @@ python -m app.worker --una-vez    # una sola revisión (útil desde cron o el Pr
 Es idempotente: varias corridas el mismo día no repiten notificaciones. Un administrador también puede
 lanzar la revisión con «Revisar ahora» en la campana.
 
+## Integración continua
+
+`.github/workflows/ci.yml` corre en cada push a `master` y en cada pull request: aplica todas las migraciones
+sobre PostgreSQL 17, verifica que coincidan con los modelos (`alembic check`), ejecuta la semilla dos veces
+(debe ser idempotente), prueba la reversión completa, corre las pruebas contra PostgreSQL y compila el frontend.
+Las llaves que usa se generan en cada ejecución.
+
 ## Desarrollo local del backend
 
 Requiere Python 3.12+ y PostgreSQL 15+.
