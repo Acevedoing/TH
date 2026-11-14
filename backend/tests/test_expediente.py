@@ -1,9 +1,7 @@
 import uuid
 from datetime import date
 
-from sqlalchemy import text
-
-from tests.conftest import crear_usuario, iniciar_sesion
+from tests.conftest import consulta_cruda, crear_usuario, iniciar_sesion
 from tests.sprint1 import colaborador, contrato, estructura, post
 
 C = "/api/v1/colaboradores"
@@ -156,5 +154,5 @@ async def test_formacion_experiencia_y_antecedentes(cliente, admin, base_datos):
     assert antecedentes[0]["observacion"] == "Consulta en línea sin novedad"
     assert (await cliente.get(f"{C}/{yo['id']}/antecedentes", headers=token)).status_code == 403
     async with base_datos.engine.connect() as conn:
-        crudo = (await conn.execute(text("SELECT observacion FROM antecedente"))).scalar_one()
+        crudo = (await conn.execute(consulta_cruda(conn, "personal.antecedente", "observacion"))).scalar_one()
     assert b"novedad" not in (crudo if isinstance(crudo, bytes) else crudo.encode())

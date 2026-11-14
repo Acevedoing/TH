@@ -1,10 +1,10 @@
 from datetime import date, timedelta
 
 from sqlalchemy import inspect as sa_inspect
-from sqlalchemy import select, text
+from sqlalchemy import select
 
 from app.core.audit import Cambio
-from tests.conftest import crear_usuario, iniciar_sesion
+from tests.conftest import consulta_cruda, crear_usuario, iniciar_sesion
 from tests.sprint1 import colaborador, contrato, estructura, post
 
 K = "/api/v1/comites"
@@ -115,7 +115,14 @@ async def test_copasst_conformacion_eleccion_secreta_y_reunion(cliente, admin, b
 
     # Secreto del voto: ninguna tabla une a la persona con su voto, y el conteo no se audita.
     async with base_datos.engine.connect() as conn:
-        columnas = await conn.run_sync(lambda c: {x["name"] for x in sa_inspect(c).get_columns("votante")})
+        columnas = await conn.run_sync(
+            lambda c: {
+                x["name"]
+                for x in sa_inspect(c).get_columns(
+                    "votante", schema="comites" if c.dialect.name == "postgresql" else None
+                )
+            }
+        )
         assert columnas == {"id", "eleccion_id", "colaborador_id", "fecha"}
     async with base_datos.sessionmaker() as sesion:
         cambios = (await sesion.execute(select(Cambio.tabla, Cambio.operacion))).all()
@@ -242,9 +249,11 @@ async def test_convivencia_confidencial(cliente, admin, base_datos):
 
     async with base_datos.engine.connect() as conn:
         fila = (
-            await conn.execute(text("SELECT descripcion, partes, actuaciones FROM caso_convivencia"))
+            await conn.execute(
+                consulta_cruda(conn, "comites.caso_convivencia", "descripcion", "partes", "actuaciones")
+            )
         ).one()
-        acta = (await conn.execute(text("SELECT acta FROM reunion_comite"))).scalar_one()
+        acta = (await conn.execute(consulta_cruda(conn, "comites.reunion_comite", "acta"))).scalar_one()
     for valor in (*fila, acta):
         crudo = valor if isinstance(valor, bytes) else valor.encode()
         assert b"irrespetuoso" not in crudo and b"Acuerdo" not in crudo and b"Sesi" not in crudo

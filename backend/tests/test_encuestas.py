@@ -2,12 +2,12 @@ from datetime import date, timedelta
 
 import pytest
 from sqlalchemy import inspect as sa_inspect
-from sqlalchemy import select, text
+from sqlalchemy import select
 
 from app.core.audit import Cambio
 from app.modules.encuestas import analitica
 from app.modules.encuestas.models import ItemRespuestaAnonima, RespuestaAnonima, RespuestaPendiente
-from tests.conftest import crear_usuario, iniciar_sesion
+from tests.conftest import consulta_cruda, crear_usuario, iniciar_sesion
 from tests.sprint1 import colaborador, contrato, estructura, post
 
 E = "/api/v1/encuestas"
@@ -110,7 +110,11 @@ async def test_anonimato_por_lotes_y_supresion(cliente, admin, base_datos):
     assert (res["publicadas"], res["en_espera"], res["tasa_respuesta"]) == (0, 4, "66.67")
     assert res["aviso"] and res["grupos"] == []
     async with base_datos.engine.connect() as conn:
-        crudo = (await conn.execute(text("SELECT contenido FROM respuesta_pendiente"))).scalars().all()
+        crudo = (
+            (await conn.execute(consulta_cruda(conn, "encuesta_anon.respuesta_pendiente", "contenido")))
+            .scalars()
+            .all()
+        )
     assert len(crudo) == 4 and all(b"comentario" not in fila for fila in crudo)
 
     # La quinta respuesta completa el lote: se publican las 5 en orden aleatorio.

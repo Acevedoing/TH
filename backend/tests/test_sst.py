@@ -1,7 +1,7 @@
-from sqlalchemy import select, text
+from sqlalchemy import select
 
 from app.core.audit import AccesoSensible
-from tests.conftest import crear_usuario, iniciar_sesion
+from tests.conftest import consulta_cruda, crear_usuario, iniciar_sesion
 from tests.sprint1 import colaborador, contrato, estructura, post
 
 S = "/api/v1/sst"
@@ -42,7 +42,9 @@ async def test_examenes_resultado_restriccion_y_datos_de_salud(cliente, admin, b
 
     # Los datos de salud quedan cifrados en la base de datos.
     async with base_datos.engine.connect() as conn:
-        crudo = (await conn.execute(text("SELECT recomendaciones FROM resultado_examen"))).scalar_one()
+        crudo = (
+            await conn.execute(consulta_cruda(conn, "sst.resultado_examen", "recomendaciones"))
+        ).scalar_one()
     assert b"Pausas" not in (crudo if isinstance(crudo, bytes) else crudo.encode())
 
     [restr] = (

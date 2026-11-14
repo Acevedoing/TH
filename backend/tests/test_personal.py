@@ -1,7 +1,7 @@
-from sqlalchemy import select, text
+from sqlalchemy import select
 
 from app.core.audit import AccesoSensible
-from tests.conftest import crear_usuario, iniciar_sesion
+from tests.conftest import consulta_cruda, crear_usuario, iniciar_sesion
 from tests.sprint1 import POLITICA, colaborador, contrato, estructura, post
 
 
@@ -47,7 +47,9 @@ async def test_documento_cifrado_buscable_y_unico(cliente, admin, base_datos):
     assert [x["id"] for x in encontrados["items"]] == [c["id"]]
 
     async with base_datos.engine.connect() as conn:
-        crudo = (await conn.execute(text("SELECT numero_documento FROM colaborador"))).scalar_one()
+        crudo = (
+            await conn.execute(consulta_cruda(conn, "personal.colaborador", "numero_documento"))
+        ).scalar_one()
     assert b"52123456" not in crudo
 
 

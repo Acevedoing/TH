@@ -21,7 +21,7 @@ os.environ.update(
 
 import pytest  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402
-from sqlalchemy import text  # noqa: E402
+from sqlalchemy import column, select, table, text  # noqa: E402
 
 from app.core.db import Base, db, esquemas  # noqa: E402
 from app.main import app  # noqa: E402
@@ -32,6 +32,15 @@ from app.seed import (  # noqa: E402
     sembrar_seguridad,
     sembrar_tiempos,
 )
+
+
+def consulta_cruda(conn, esquema_tabla: str, *columnas: str):
+    """Consulta los valores tal como quedaron guardados (sin descifrar), para comprobar el cifrado en reposo.
+    `table()`/`column()` livianos no aplican tipos: devuelven el texto cifrado. En SQLite los esquemas se aplanan."""
+    esquema, nombre = esquema_tabla.split(".")
+    esquema = esquema if conn.dialect.name == "postgresql" else None
+    return select(*(column(c) for c in columnas)).select_from(table(nombre, schema=esquema))
+
 
 ADMIN_EMAIL = "admin@empresa.com.co"
 ADMIN_PASSWORD = "AdminSeguro2026"
