@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 import app.models  # noqa: F401  registra las tablas
 from app.core.config import get_settings
-from app.core.db import Base
+from app.core.db import Base, esquemas
 
 config = context.config
 if config.config_file_name is not None:
@@ -14,12 +14,24 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 URL = get_settings().database_url
+ESQUEMAS = esquemas()
+
+
+def _incluir(nombre: str | None, tipo: str, _padres: dict) -> bool:
+    """Al comparar modelos y base solo se miran los esquemas de la aplicación; la tabla de control de
+    Alembic (`public.alembic_version`) no es un modelo y no debe proponerse como tabla «eliminada»."""
+    if tipo == "schema":
+        return nombre in ESQUEMAS
+    if tipo == "table":
+        return nombre != "alembic_version"
+    return True
 
 
 def _configurar(**kwargs) -> None:
     context.configure(
         target_metadata=target_metadata,
         include_schemas=True,
+        include_name=_incluir,
         compare_type=True,
         version_table_schema="public",
         **kwargs,
