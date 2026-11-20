@@ -8,6 +8,7 @@ import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
 import { fecha } from "@/lib/formato";
 import type { CicloDesempeno, Competencia, CompetenciaCargo, EstadoEvaluacion, EvaluacionResumen, Metodologia, PeriodoPrueba } from "@/lib/tipos";
+import { confirmar } from "@/components/Dialogos";
 
 export const ESTADO_EVALUACION: Record<EstadoEvaluacion, { texto: string; tono: "info" | "exito" | "neutro" }> = {
   en_curso: { texto: "En curso", tono: "info" },
@@ -106,7 +107,7 @@ function Ciclos() {
               <span className="ml-auto text-sm tabular-nums text-slate-600">{c.completadas}/{c.evaluaciones} consolidadas</span>
               <Insignia tono={c.estado === "abierto" ? "info" : c.estado === "cerrado" ? "exito" : "neutro"}>{c.estado === "borrador" ? "Borrador" : c.estado === "abierto" ? "Abierto" : "Cerrado"}</Insignia>
               {c.estado === "borrador" && <Boton tamano="sm" onClick={() => { setAreaIds([]); setLanzando(c); }}><Rocket className="size-4" /> Lanzar</Boton>}
-              {c.estado === "abierto" && <Boton tamano="sm" variante="secundario" onClick={() => confirm("¿Cerrar el ciclo? Ya no se podrá calibrar.") && cerrar.mutate(c.id)}>Cerrar</Boton>}
+              {c.estado === "abierto" && <Boton tamano="sm" variante="secundario" onClick={() => void confirmar({ titulo: "¿Cerrar el ciclo? Ya no se podrá calibrar." }).then((ok) => ok && cerrar.mutate(c.id))}>Cerrar</Boton>}
             </div>
             {abierto === c.id && <div className="border-t border-slate-100"><DetalleCiclo ciclo={c} /></div>}
           </Tarjeta>

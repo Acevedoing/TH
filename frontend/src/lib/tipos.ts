@@ -1209,3 +1209,53 @@ export interface CasoConvivencia {
   actuaciones: string | null;
   fecha_cierre: string | null;
 }
+
+// ---------- inicio, pendientes y autoservicio ----------
+
+export interface Pendiente {
+  tipo: "aprobar_novedad" | "paz_salvo" | "firma" | "encuesta" | "evaluacion" | "consolidar" | "votacion" | "proceso" | "periodo_prueba";
+  grupo: "Para mí" | "Aprobaciones" | "Gestión";
+  id: string;
+  titulo: string;
+  detalle: string | null;
+  fecha: string | null;
+  urgente: boolean;
+  enlace: string;
+  acciones: ("aprobar" | "rechazar")[];
+}
+
+export interface Ausencia {
+  colaborador_id: string;
+  colaborador_nombre: string;
+  clase: "vacaciones" | "licencia" | "permiso" | "no_disponible";
+  nombre: string;
+  desde: string;
+  hasta: string;
+  pendiente: boolean;
+}
+
+export interface EstadoConfiguracion {
+  pasos: { clave: string; titulo: string; descripcion: string; hecho: boolean; enlace: string }[];
+  completos: number;
+  total: number;
+}
+
+export interface CertificadoLaboral {
+  id: string;
+  codigo: string;
+  emitido_el: string;
+  dirigido_a: string;
+  incluye_salario: boolean;
+}
+
+export interface VerificacionLaboral {
+  valido: boolean;
+  titular: string | null;
+  documento: string | null;
+  empresa: string | null;
+  cargo: string | null;
+  vinculado_desde: string | null;
+  vinculado_hasta: string | null;
+  salario: string | null;
+  emitido_el: string | null;
+}

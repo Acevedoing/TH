@@ -10,6 +10,7 @@ import { useAccion } from "@/lib/consultas";
 import { fecha, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { EstadoSolicitud, SaldoVacaciones as Saldo, Solicitud, TipoNovedad } from "@/lib/tipos";
+import { confirmar } from "@/components/Dialogos";
 
 const TONO: Record<EstadoSolicitud, "aviso" | "exito" | "peligro" | "neutro"> = { pendiente: "aviso", aprobada: "exito", rechazada: "peligro", anulada: "neutro" };
 const UNIDAD: Record<string, string> = { dias_habiles: "días hábiles", dias_calendario: "días calendario", horas: "horas" };
@@ -147,7 +148,7 @@ export function TablaSolicitudes({ filas, cargando, decidir, mostrarColaborador 
                   </>
                 )}
                 {(s.estado === "pendiente" || (decidir && s.estado === "aprobada" && s.colaborador_id !== me?.colaborador_id)) && (
-                  <Boton tamano="sm" variante="fantasma" onClick={() => confirm("¿Anular esta solicitud?") && anular.mutate(s)}>Anular</Boton>
+                  <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Anular esta solicitud?", peligro: true }).then((ok) => ok && anular.mutate(s))}>Anular</Boton>
                 )}
               </div>
             ),

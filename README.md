@@ -118,4 +118,9 @@ python -m venv .venv
 | GET/POST | `/api/v1/comites/convivencia/casos` · `/casos/{id}/actuaciones` | `convivencia_caso:gestionar` (solo el Comité de Convivencia) |
 | GET/POST/PUT/DELETE | `/api/v1/colaboradores/{id}/{contactos,familiares,formacion-academica,experiencia,antecedentes}[/{registro}]` | `colaboradores:leer` / `colaboradores:gestionar` en su alcance; el titular edita lo suyo salvo antecedentes (solo gestión) |
 | GET | `/api/v1/publico/certificados/{codigo}` | público (sin sesión) |
+| GET | `/api/v1/inicio/pendientes` | cualquier usuario (cada fuente según sus permisos) |
+| GET | `/api/v1/inicio/configuracion` | `colaboradores:gestionar` (empresa) |
+| GET | `/api/v1/tiempos/ausencias?desde&hasta` | `novedades:leer` en su alcance (máx. 62 días) |
+| GET/POST | `/api/v1/colaboradores/{id}/certificados-laborales` · `/certificados-laborales/{id}/pdf` | el titular o `colaboradores:gestionar` |
+| GET | `/api/v1/publico/certificados-laborales/{codigo}` | público (sin sesión) |
 | GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

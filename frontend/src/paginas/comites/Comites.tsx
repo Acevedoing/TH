@@ -9,6 +9,7 @@ import { useEmpresa } from "@/lib/empresa";
 import { cn, fecha, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Comite, EleccionComite, MiEleccion, ReunionComite, TipoComite } from "@/lib/tipos";
+import { confirmar, pedir } from "@/components/Dialogos";
 
 export const TIPOS_COMITE: Record<TipoComite, string> = {
   copasst: "COPASST",
@@ -84,7 +85,7 @@ function Elecciones({ comite, gestiona }: { comite: Comite; gestiona: boolean })
               <Boton tamano="sm" disabled={!e.candidatos.length} onClick={() => accion.mutate({ id: e.id, que: "abrir" })}>Abrir votación</Boton>
             </div>
           )}
-          {gestiona && e.estado === "votacion" && <Boton className="mt-2" tamano="sm" onClick={() => confirm("El escrutinio cierra la votación y posesiona a los elegidos. ¿Continuar?") && accion.mutate({ id: e.id, que: "escrutar" })}>Escrutar</Boton>}
+          {gestiona && e.estado === "votacion" && <Boton className="mt-2" tamano="sm" onClick={() => void confirmar({ titulo: "El escrutinio cierra la votación y posesiona a los elegidos. ¿Continuar?" }).then((ok) => ok && accion.mutate({ id: e.id, que: "escrutar" }))}>Escrutar</Boton>}
         </div>
       ))}
       <AlertaError error={inscribir.error ?? accion.error} />
@@ -140,9 +141,9 @@ function NuevaReunion({ comite, alCerrar }: { comite: Comite; alCerrar: () => vo
 function Reuniones({ comite }: { comite: Comite }) {
   const [nueva, setNueva] = useState(false);
   const lista = useQuery({ queryKey: ["reuniones-comite", comite.id], queryFn: () => api<ReunionComite[]>(`/comites/${comite.id}/reuniones`) });
-  const cumplir = useAccion((id: string) => {
-    const evidencia = prompt("Evidencia del cumplimiento:");
-    return evidencia ? api(`/comites/compromisos/${id}/cumplir`, { method: "POST", body: { cumplido_el: hoyISO(), evidencia } }) : Promise.resolve(null);
+  const cumplir = useAccion(async (id: string) => {
+    const datos = await pedir({ titulo: "Compromiso cumplido", campos: [{ nombre: "evidencia", etiqueta: "Evidencia del cumplimiento", tipo: "area", ayuda: "Acta, informe, fotografía o soporte que lo demuestre." }] });
+    return datos ? api(`/comites/compromisos/${id}/cumplir`, { method: "POST", body: { cumplido_el: hoyISO(), evidencia: datos.evidencia } }) : null;
   }, { invalidar: INVALIDAR });
   return (
     <div className="space-y-3">
@@ -212,7 +213,7 @@ function TarjetaComite({ comite }: { comite: Comite }) {
                 { titulo: "Representa", celda: (m) => (m.representacion === "empleador" ? "Empleador" : "Trabajadores") },
                 { titulo: "Calidad", celda: (m) => (m.calidad === "principal" ? "Principal" : "Suplente") },
                 { titulo: "Desde", celda: (m) => fecha(m.desde) },
-                { titulo: "", celda: (m) => gestiona && <Boton tamano="sm" variante="fantasma" onClick={() => confirm(`¿Retirar a ${m.colaborador_nombre} del comité?`) && retirar.mutate(m.id)}>Retirar</Boton> },
+                { titulo: "", celda: (m) => gestiona && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar a ${m.colaborador_nombre} del comité?`, peligro: true }).then((ok) => ok && retirar.mutate(m.id))}>Retirar</Boton> },
               ]}
             />
             {gestiona && <Boton className="mt-2" tamano="sm" variante="secundario" onClick={() => setNuevo(true)}><Plus className="size-4" /> Miembro</Boton>}

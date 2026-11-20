@@ -27,10 +27,12 @@ import type { Afiliacion, Autorizacion, Colaborador, Contrato, Incapacidad, Poli
 import { NuevoContrato } from "../contratos/NuevoContrato";
 import { PanelDocumentos } from "../documentos/Documentos";
 import { FormacionColaborador } from "../formacion/Participante";
+import { CertificadosLaborales } from "./CertificadoLaboral";
 import { Antecedentes, FamiliaYContactos, HojaDeVida } from "./Expediente";
 import { TramosIncapacidad } from "../tiempos/Incapacidades";
 import { SaldoVacaciones, SolicitarNovedad, TablaSolicitudes } from "../tiempos/Novedades";
 import { TONO_ESTADO } from "./Colaboradores";
+import { confirmar } from "@/components/Dialogos";
 
 // ---------- datos personales ----------
 
@@ -274,7 +276,7 @@ function HabeasDataColaborador({ c }: { c: Colaborador }) {
             titulo: "",
             className: "text-right",
             celda: (a) => !a.revocada_at && (esTitular || gestiona) && (
-              <Boton tamano="sm" variante="fantasma" onClick={() => confirm("¿Revocar esta autorización?") && revocar.mutate(a.id)}>Revocar</Boton>
+              <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Revocar esta autorización?", peligro: true }).then((ok) => ok && revocar.mutate(a.id))}>Revocar</Boton>
             ),
           },
         ]}
@@ -438,7 +440,7 @@ function TiempoColaborador({ c }: { c: Colaborador }) {
 
 export function DetalleColaborador() {
   const { id = "" } = useParams();
-  const { puede } = useSesion();
+  const { me, puede } = useSesion();
   const colaborador = useQuery({ queryKey: ["colaborador", id], queryFn: () => api<Colaborador>(`/colaboradores/${id}`) });
 
   if (colaborador.isLoading) return <Cargando />;
@@ -474,7 +476,16 @@ export function DetalleColaborador() {
           ...(puede("formacion:leer") ? [{ id: "formacion", titulo: "Formación", contenido: <FormacionColaborador colaboradorId={c.id} /> }] : []),
           { id: "familia", titulo: "Familia y contactos", contenido: <FamiliaYContactos c={c} /> },
           { id: "hoja", titulo: "Hoja de vida", contenido: <HojaDeVida c={c} /> },
-          { id: "documentos", titulo: "Documentos", contenido: <PanelDocumentos colaboradorId={c.id} /> },
+          {
+            id: "documentos",
+            titulo: "Documentos",
+            contenido: (
+              <div className="space-y-4">
+                {(me?.colaborador_id === c.id || puede("colaboradores:gestionar")) && <CertificadosLaborales colaboradorId={c.id} />}
+                <PanelDocumentos colaboradorId={c.id} />
+              </div>
+            ),
+          },
           ...(puede("colaboradores:gestionar") ? [{ id: "antecedentes", titulo: "Antecedentes", contenido: <Antecedentes c={c} /> }] : []),
           { id: "afiliaciones", titulo: "Seguridad social", contenido: <Afiliaciones c={c} editable={editable} /> },
           { id: "habeas", titulo: "Habeas data", contenido: <HabeasDataColaborador c={c} /> },

@@ -9,6 +9,7 @@ import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
 import { cop, fecha, hoyISO } from "@/lib/formato";
 import type { ActividadBienestar, BeneficioBienestar, BeneficioOtorgado, PlanBienestar, TipoActividadBienestar, TipoBeneficio } from "@/lib/tipos";
+import { confirmar, pedir } from "@/components/Dialogos";
 
 const TIPOS_ACTIVIDAD: Record<TipoActividadBienestar, string> = {
   recreativa: "Recreativa",
@@ -89,13 +90,14 @@ function PlanAnual() {
   const plan = planes.data?.find((p) => p.anio === anio);
   const actividades = useQuery({ queryKey: ["actividades-bienestar", plan?.id], queryFn: () => api<ActividadBienestar[]>(`/bienestar/planes/${plan?.id}/actividades`), enabled: !!plan });
   const crearPlan = useAccion(() => api("/bienestar/planes", { method: "POST", body: { empresa_id: empresa?.id, anio, presupuesto_total: presupuesto } }), { exito: "Plan creado", invalidar: INVALIDAR });
-  const cambiar = useAccion(({ id, estado }: { id: string; estado: "realizada" | "cancelada" }) => {
+  const cambiar = useAccion(async ({ id, estado }: { id: string; estado: "realizada" | "cancelada" }) => {
     if (estado === "realizada") {
-      const costo = prompt("Costo real de la actividad (COP):");
-      if (!costo) return Promise.resolve(null);
-      return api(`/bienestar/actividades/${id}`, { method: "PATCH", body: { estado, costo_real: costo } });
+      const datos = await pedir({ titulo: "Actividad realizada", mensaje: "Registre lo que costó realmente para medir la ejecución del presupuesto.", campos: [{ nombre: "costo", etiqueta: "Costo real (COP)", tipo: "numero", min: 0 }] });
+      if (!datos) return null;
+      return api(`/bienestar/actividades/${id}`, { method: "PATCH", body: { estado, costo_real: datos.costo } });
     }
-    return confirm("¿Cancelar la actividad?") ? api(`/bienestar/actividades/${id}`, { method: "PATCH", body: { estado } }) : Promise.resolve(null);
+    if (!(await confirmar({ titulo: "¿Cancelar la actividad?", peligro: true, accion: "Cancelar actividad" }))) return null;
+    return api(`/bienestar/actividades/${id}`, { method: "PATCH", body: { estado } });
   }, { invalidar: INVALIDAR });
   const satisfaccion = useAccion((id: string) => api(`/bienestar/actividades/${id}/satisfaccion`, { method: "POST", body: { dias: 7 } }), { exito: "Encuesta de satisfacción enviada a los asistentes", invalidar: INVALIDAR });
   const ejecutado = plan ? Math.round((Number(plan.costo_ejecutado) * 100) / Math.max(1, Number(plan.presupuesto_total))) : 0;
@@ -206,7 +208,7 @@ function Beneficios() {
             { titulo: "Colaborador", celda: (o) => o.colaborador_nombre },
             { titulo: "Beneficio", celda: (o) => <><p>{o.beneficio_nombre}</p><p className="text-xs text-slate-500">{o.motivo}</p></> },
             { titulo: "Valor", celda: (o) => <span className="text-xs">{o.valor ? cop(o.valor) : "—"}{o.genera_novedad_prenomina && <Insignia className="ml-1" tono="info">Prenómina</Insignia>}</span> },
-            { titulo: "", celda: (o) => o.anulado ? <Insignia>Anulado</Insignia> : <Boton tamano="sm" variante="fantasma" onClick={() => confirm("¿Anular el beneficio otorgado?") && anular.mutate(o.id)}>Anular</Boton> },
+            { titulo: "", celda: (o) => o.anulado ? <Insignia>Anulado</Insignia> : <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Anular el beneficio otorgado?", peligro: true }).then((ok) => ok && anular.mutate(o.id))}>Anular</Boton> },
           ]}
         />
       </Tarjeta>

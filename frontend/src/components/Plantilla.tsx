@@ -5,6 +5,8 @@ import {
   Target,
   TrendingDown,
   CalendarDays,
+  CalendarRange,
+  Inbox,
   Clock,
   FileSpreadsheet,
   FileText,
@@ -46,7 +48,7 @@ interface Item {
 }
 
 const SECCIONES: { titulo: string; items: Item[] }[] = [
-  { titulo: "", items: [{ a: "/", titulo: "Inicio", icono: Home }] },
+  { titulo: "", items: [{ a: "/", titulo: "Inicio", icono: Home }, { a: "/pendientes", titulo: "Mis pendientes", icono: Inbox }] },
   {
     titulo: "Personal",
     items: [
@@ -62,6 +64,7 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
     titulo: "Tiempos",
     items: [
       { a: "/novedades", titulo: "Vacaciones y permisos", icono: CalendarDays, permiso: ["novedades:solicitar"] },
+      { a: "/calendario", titulo: "Calendario del equipo", icono: CalendarRange, permiso: ["novedades:leer", "equipo"] },
       { a: "/incapacidades", titulo: "Incapacidades", icono: HeartPulse, permiso: ["novedades:leer", "equipo"] },
       { a: "/horas", titulo: "Horas extra y recargos", icono: Clock, permiso: ["novedades:leer", "equipo"] },
       { a: "/prenomina", titulo: "Pre-nómina", icono: FileSpreadsheet, permiso: ["prenomina:gestionar", "empresa"] },

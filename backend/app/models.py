@@ -62,6 +62,7 @@ from app.modules.organizacion.models import Area, Cargo, CentroCosto, Empresa, S
 from app.modules.parametros.models import Festivo, ParametroLegal, Smlmv  # noqa: F401
 from app.modules.personal.expediente_models import (  # noqa: F401
     Antecedente,
+    CertificadoLaboral,
     ContactoEmergencia,
     ExperienciaLaboral,
     Familiar,

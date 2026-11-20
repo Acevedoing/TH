@@ -17,9 +17,11 @@ from app.modules.documentos.router import router as documentos_router
 from app.modules.encuestas.router import router as encuestas_router
 from app.modules.formacion.router import publico_router
 from app.modules.formacion.router import router as formacion_router
+from app.modules.inicio.router import router as inicio_router
 from app.modules.notificaciones.router import router as notificaciones_router
 from app.modules.organizacion.router import router as organizacion_router
 from app.modules.parametros.router import router as parametros_router
+from app.modules.personal.expediente_router import publico_laboral_router
 from app.modules.personal.expediente_router import router as expediente_router
 from app.modules.personal.router import entidades_router, habeas_router
 from app.modules.personal.router import router as personal_router
@@ -82,6 +84,8 @@ def crear_app() -> FastAPI:
         bienestar_router,
         comites_router,
         expediente_router,
+        inicio_router,
+        publico_laboral_router,
     ):
         api.include_router(router)
     app.include_router(api)

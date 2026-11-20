@@ -9,6 +9,7 @@ import { useEmpresa } from "@/lib/empresa";
 import { fecha, fechaHora } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Archivo, Colaborador, EstadoFirma, Pagina, PorVencer, SolicitudFirma, TipoDocumento } from "@/lib/tipos";
+import { confirmar, pedir } from "@/components/Dialogos";
 
 export const TONO_FIRMA: Record<EstadoFirma, "aviso" | "exito" | "peligro" | "neutro"> = { pendiente: "aviso", firmada: "exito", rechazada: "peligro", anulada: "neutro" };
 
@@ -20,7 +21,13 @@ function tamano(bytes: number) {
 export async function verDocumento(a: Archivo, esTitular: boolean) {
   let finalidad: string | undefined;
   if (a.es_sensible && !esTitular) {
-    finalidad = prompt("Documento con datos sensibles. Indique la finalidad de la consulta:")?.trim();
+    const datos = await pedir({
+      titulo: "Documento con datos sensibles",
+      mensaje: "La consulta queda registrada con su finalidad (Ley 1581 de 2012).",
+      campos: [{ nombre: "finalidad", etiqueta: "¿Para qué lo consulta?" }],
+      accion: "Abrir documento",
+    });
+    finalidad = datos?.finalidad.trim();
     if (!finalidad) return;
   }
   await abrirArchivo(`/documentos/${a.id}/contenido`, { finalidad }).catch((e) => toast.error(mensajeError(e)));
@@ -206,7 +213,7 @@ export function PanelDocumentos({ colaboradorId }: { colaboradorId: string }) {
                     <Boton tamano="sm" variante="fantasma" onClick={() => setVerFirmas(a)}>Estado</Boton>
                   </>
                 )}
-                {gestiona && <Boton tamano="icono" variante="fantasma" aria-label="Eliminar" onClick={() => confirm("¿Eliminar este documento?") && eliminar.mutate(a)}><Trash2 /></Boton>}
+                {gestiona && <Boton tamano="icono" variante="fantasma" aria-label="Eliminar" onClick={() => void confirmar({ titulo: "¿Eliminar este documento?", peligro: true }).then((ok) => ok && eliminar.mutate(a))}><Trash2 /></Boton>}
               </div>
             ),
           },

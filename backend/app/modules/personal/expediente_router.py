@@ -11,6 +11,7 @@ from fastapi import APIRouter, Response, status
 from pydantic import BaseModel
 
 from app.core.db import SessionDep
+from app.modules.personal import certificado_laboral
 from app.modules.personal import expediente_service as service
 from app.modules.seguridad.dependencias import PrincipalDep
 
@@ -61,3 +62,46 @@ def _registrar(seccion: str, entrada: type[BaseModel], salida: type[BaseModel]) 
 
 for _seccion, _s in service.SECCIONES.items():
     _registrar(_seccion, _s.entrada, _s.salida)
+
+
+# ---------- certificado laboral en autoservicio ----------
+
+publico_laboral_router = APIRouter(prefix="/publico", tags=["Verificación pública"])
+
+
+@router.get(
+    "/{colaborador_id}/certificados-laborales", response_model=list[certificado_laboral.CertificadoOut]
+)
+async def certificados_laborales(colaborador_id: uuid.UUID, principal: PrincipalDep, session: SessionDep):
+    return await certificado_laboral.listar(session, principal, colaborador_id)
+
+
+@router.post(
+    "/{colaborador_id}/certificados-laborales",
+    response_model=certificado_laboral.CertificadoOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def expedir_certificado(
+    colaborador_id: uuid.UUID,
+    datos: certificado_laboral.CertificadoIn,
+    principal: PrincipalDep,
+    session: SessionDep,
+):
+    return await certificado_laboral.expedir(session, principal, colaborador_id, datos, date.today())
+
+
+@router.get("/certificados-laborales/{certificado_id}/pdf")
+async def certificado_pdf(certificado_id: uuid.UUID, principal: PrincipalDep, session: SessionDep):
+    nombre, contenido = await certificado_laboral.pdf(session, principal, certificado_id)
+    return Response(
+        contenido,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{nombre}"', "Cache-Control": "no-store"},
+    )
+
+
+@publico_laboral_router.get(
+    "/certificados-laborales/{codigo}", response_model=certificado_laboral.VerificacionLaboral
+)
+async def verificar_certificado(codigo: str, session: SessionDep):
+    return await certificado_laboral.verificar(session, codigo)

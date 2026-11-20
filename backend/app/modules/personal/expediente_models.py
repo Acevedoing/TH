@@ -6,12 +6,12 @@ import uuid
 from datetime import date
 from enum import StrEnum
 
-from sqlalchemy import Boolean, Date, Enum, ForeignKey, String, Text
+from sqlalchemy import Boolean, Date, Enum, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
 from app.shared.models import AuditMixin, SoftDeleteMixin
-from app.shared.types import TextoCifrado
+from app.shared.types import JSONVariante, TextoCifrado
 
 _ESQUEMA = {"schema": "personal"}
 
@@ -125,3 +125,18 @@ class Antecedente(AuditMixin, SoftDeleteMixin, Base):
     resultado: Mapped[ResultadoAntecedente] = mapped_column(_enum(ResultadoAntecedente))
     observacion: Mapped[str | None] = mapped_column(TextoCifrado)
     archivo_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("documento.archivo.id"))
+
+
+class CertificadoLaboral(AuditMixin, Base):
+    """Certificado laboral expedido (CST art. 57 num. 7). Guarda una copia de lo certificado para que la
+    verificación pública por código confirme el contenido exacto aunque el contrato cambie después."""
+
+    __tablename__ = "certificado_laboral"
+    __table_args__ = (UniqueConstraint("codigo"), _ESQUEMA)
+
+    colaborador_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"), index=True)
+    codigo: Mapped[str] = mapped_column(String(16))
+    emitido_el: Mapped[date] = mapped_column(Date)
+    dirigido_a: Mapped[str] = mapped_column(String(150))
+    incluye_salario: Mapped[bool] = mapped_column(Boolean, default=False)
+    contenido: Mapped[dict] = mapped_column(JSONVariante)

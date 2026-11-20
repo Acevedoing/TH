@@ -10,6 +10,7 @@ import { useEmpresa } from "@/lib/empresa";
 import { fecha, fechaHora } from "@/lib/formato";
 import type { Corte, ItemPrenomina } from "@/lib/tipos";
 import { CONCEPTOS } from "./Horas";
+import { confirmar } from "@/components/Dialogos";
 
 const CONCEPTOS_FIJOS: Record<string, string> = {
   ...CONCEPTOS,
@@ -100,7 +101,7 @@ export function Prenomina() {
               <Boton tamano="sm" variante="secundario" onClick={() => exportar("csv")}><Download /> CSV</Boton>
               <Boton tamano="sm" variante="secundario" onClick={() => exportar("json")}><Download /> JSON</Boton>
               {corte.estado === "abierto" && (
-                <Boton tamano="sm" cargando={cerrar.isPending} onClick={() => confirm("Al cerrar, el consolidado queda congelado y no se recalcula. ¿Cerrar el corte?") && cerrar.mutate(corte)}>
+                <Boton tamano="sm" cargando={cerrar.isPending} onClick={() => void confirmar({ titulo: "Al cerrar, el consolidado queda congelado y no se recalcula. ¿Cerrar el corte?" }).then((ok) => ok && cerrar.mutate(corte))}>
                   <Lock /> Cerrar corte
                 </Boton>
               )}

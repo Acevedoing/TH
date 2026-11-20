@@ -9,6 +9,7 @@ import { useEmpresa } from "@/lib/empresa";
 import { fecha, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { AlertasSst, ConceptoAptitud, EstadoOrden, MomentoExamen, OrdenExamen, RestriccionMedica } from "@/lib/tipos";
+import { pedir } from "@/components/Dialogos";
 
 export const MOMENTOS: Record<MomentoExamen, string> = {
   ingreso: "Ingreso",
@@ -164,10 +165,10 @@ export function Examenes() {
     queryFn: () => api<OrdenExamen[]>("/sst/examenes", { query: { empresa_id: empresa?.id, estado } }),
     enabled: !!empresa,
   });
-  const anular = useAccion((o: OrdenExamen) => {
-    const motivo = prompt("Motivo de la anulación (p. ej. no asistió dentro del plazo):");
-    if (!motivo) return Promise.resolve(null);
-    return api(`/sst/examenes/${o.id}/anular`, { method: "POST", body: { observacion: motivo } });
+  const anular = useAccion(async (o: OrdenExamen) => {
+    const datos = await pedir({ titulo: `Anular la orden de ${o.colaborador_nombre}`, campos: [{ nombre: "motivo", etiqueta: "Motivo", ayuda: "Por ejemplo: no asistió dentro del plazo." }], accion: "Anular orden" });
+    if (!datos) return null;
+    return api(`/sst/examenes/${o.id}/anular`, { method: "POST", body: { observacion: datos.motivo } });
   }, { invalidar: INVALIDAR });
   return (
     <>

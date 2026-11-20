@@ -10,6 +10,7 @@ import { fecha } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { BrechaDesempeno, Curso, Decision, EvaluacionDetalle, SesionFormacion } from "@/lib/tipos";
 import { ESTADO_EVALUACION, Puntaje } from "./Desempeno";
+import { pedir } from "@/components/Dialogos";
 
 const RELACIONES: Record<string, string> = { jefe: "Jefe", auto: "Auto", par: "Pares", colaborador: "Colaboradores", otros: "Pares y colaboradores" };
 const INVALIDAR = [["evaluacion"], ["evaluaciones-ciclo"], ["ciclos"], ["periodos-prueba"], ["a-cargo"]];
@@ -58,11 +59,16 @@ function Objetivos({ e }: { e: EvaluacionDetalle }) {
               titulo: "Cumplimiento",
               celda: (o) => o.cumplimiento_pct !== null
                 ? <span className="text-sm">{Number(o.cumplimiento_pct)} %<span className="block text-xs text-slate-500">{o.resultado}</span></span>
-                : editable && <Boton tamano="sm" variante="secundario" onClick={() => {
-                    const resultado = prompt("Resultado obtenido:");
-                    if (!resultado) return;
-                    const pct = prompt("Cumplimiento (%):");
-                    if (pct) medir.mutate({ id: o.id, resultado, pct });
+                : editable && <Boton tamano="sm" variante="secundario" onClick={async () => {
+                    const datos = await pedir({
+                      titulo: o.descripcion,
+                      mensaje: `Meta: ${o.meta}`,
+                      campos: [
+                        { nombre: "resultado", etiqueta: "Resultado obtenido" },
+                        { nombre: "pct", etiqueta: "Cumplimiento (%)", tipo: "numero", min: 0, max: 200, ayuda: "Por encima de 100 % se cuenta como 100 % en el puntaje." },
+                      ],
+                    });
+                    if (datos) medir.mutate({ id: o.id, resultado: datos.resultado, pct: datos.pct });
                   }}>Registrar</Boton>,
             },
           ]}
@@ -152,11 +158,17 @@ export function DetalleEvaluacion() {
   const gestiona = puede("desempeno:gestionar", "empresa");
   const [consolidando, setConsolidando] = useState(false);
   const evaluacion = useQuery({ queryKey: ["evaluacion", id], queryFn: () => api<EvaluacionDetalle>(`/desempeno/evaluaciones/${id}`) });
-  const calibrar = useAccion(() => {
-    const valor = prompt("Puntaje final calibrado (0 a 100):");
-    const comentario = valor && prompt("Justificación de la calibración:");
-    if (!valor || !comentario) return Promise.resolve(null);
-    return api(`/desempeno/evaluaciones/${id}/calibrar`, { method: "POST", body: { puntaje_final: valor, comentario } });
+  const calibrar = useAccion(async () => {
+    const datos = await pedir({
+      titulo: "Calibrar puntaje",
+      mensaje: "El puntaje calculado se conserva; la calibración queda con su justificación.",
+      campos: [
+        { nombre: "valor", etiqueta: "Puntaje final (0 a 100)", tipo: "numero", min: 0, max: 100 },
+        { nombre: "comentario", etiqueta: "Justificación", tipo: "area" },
+      ],
+    });
+    if (!datos) return null;
+    return api(`/desempeno/evaluaciones/${id}/calibrar`, { method: "POST", body: { puntaje_final: datos.valor, comentario: datos.comentario } });
   }, { invalidar: INVALIDAR });
   if (evaluacion.isLoading) return <Cargando />;
   if (!evaluacion.data) return <AlertaError error={evaluacion.error} />;

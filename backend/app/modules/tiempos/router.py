@@ -154,3 +154,13 @@ async def exportar(
     return Response(
         contenido, media_type=tipo, headers={"Content-Disposition": f'attachment; filename="{nombre}"'}
     )
+
+
+# ---------- calendario de ausencias ----------
+
+
+@router.get("/ausencias", response_model=list[s.Ausencia])
+async def ausencias(
+    principal: Leer, session: SessionDep, desde: date, hasta: date, empresa_id: uuid.UUID | None = None
+):
+    return await service.ausencias(session, principal, empresa_id, desde, hasta)

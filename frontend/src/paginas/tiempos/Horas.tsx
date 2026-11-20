@@ -9,6 +9,7 @@ import { useAccion } from "@/lib/consultas";
 import { fecha, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { RegistroHoras } from "@/lib/tipos";
+import { confirmar } from "@/components/Dialogos";
 
 export const CONCEPTOS: Record<string, string> = {
   HOD: "Ordinaria diurna",
@@ -99,7 +100,7 @@ export function Horas() {
                 </ul>
               ),
             },
-            { titulo: "", className: "text-right", celda: (r) => registra && !r.anulado && <Boton tamano="sm" variante="fantasma" onClick={() => confirm("¿Anular este registro?") && anular.mutate(r)}>Anular</Boton> },
+            { titulo: "", className: "text-right", celda: (r) => registra && !r.anulado && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Anular este registro?", peligro: true }).then((ok) => ok && anular.mutate(r))}>Anular</Boton> },
           ]}
         />
       </Tarjeta>

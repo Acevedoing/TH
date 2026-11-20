@@ -546,3 +546,82 @@ async def anular_horas(session: AsyncSession, principal: Principal, registro_id:
     registro.anulado = True
     await session.commit()
     return registro
+
+
+# ======================= calendario de ausencias =======================
+
+_CLASE = {
+    CategoriaNovedad.VACACIONES: ("vacaciones", None),
+    CategoriaNovedad.LICENCIA_REMUNERADA: ("licencia", None),
+    CategoriaNovedad.LICENCIA_NO_REMUNERADA: ("licencia", None),
+    CategoriaNovedad.PERMISO: ("permiso", None),
+    CategoriaNovedad.SUSPENSION: ("no_disponible", "No disponible"),
+    CategoriaNovedad.AUSENCIA: ("no_disponible", "No disponible"),
+}
+
+
+async def ausencias(
+    session: AsyncSession, principal: Principal, empresa_id: uuid.UUID | None, desde: date, hasta: date
+) -> list[s.Ausencia]:
+    """Quién no está entre dos fechas, dentro del alcance de `novedades:leer` (equipo, área, empresa…)."""
+    if hasta < desde or (hasta - desde).days > 62:
+        raise ReglaNegocio("Consulte un rango de hasta dos meses")
+    base = con_filtro(select(Colaborador.id), principal, "novedades:leer")
+    if empresa_id:
+        base = base.where(Colaborador.empresa_id == empresa_id)
+    visibles = set(await session.scalars(base))
+    if not visibles:
+        return []
+    salida: list[s.Ausencia] = []
+    solicitudes = await session.scalars(
+        select(SolicitudNovedad).where(
+            SolicitudNovedad.colaborador_id.in_(visibles),
+            SolicitudNovedad.estado.in_([EstadoSolicitud.APROBADA, EstadoSolicitud.PENDIENTE]),
+            SolicitudNovedad.fecha_inicio <= hasta,
+            SolicitudNovedad.fecha_fin >= desde,
+        )
+    )
+    filas = list(solicitudes)
+    tipos = {t.id: t for t in await session.scalars(select(TipoNovedad))}
+    for f in filas:
+        tipo = tipos.get(f.tipo_novedad_id)
+        clase, nombre = (
+            _CLASE.get(tipo.categoria, ("no_disponible", "No disponible"))
+            if tipo
+            else ("no_disponible", "No disponible")
+        )
+        salida.append(
+            s.Ausencia(
+                colaborador_id=f.colaborador_id,
+                colaborador_nombre="",
+                clase=clase,
+                nombre=nombre or tipo.nombre,
+                desde=f.fecha_inicio,
+                hasta=f.fecha_fin,
+                pendiente=f.estado == EstadoSolicitud.PENDIENTE,
+            )
+        )
+    incapacidades = await session.scalars(
+        select(Incapacidad).where(
+            Incapacidad.colaborador_id.in_(visibles),
+            Incapacidad.anulada.is_(False),
+            Incapacidad.fecha_inicio <= hasta,
+            Incapacidad.fecha_fin >= desde,
+        )
+    )
+    for i in incapacidades:
+        salida.append(
+            s.Ausencia(
+                colaborador_id=i.colaborador_id,
+                colaborador_nombre="",
+                clase="no_disponible",
+                nombre="No disponible",
+                desde=i.fecha_inicio,
+                hasta=i.fecha_fin,
+                pendiente=False,
+            )
+        )
+    mapa = await comun.nombres(session, {a.colaborador_id for a in salida})
+    for a in salida:
+        a.colaborador_nombre = mapa.get(a.colaborador_id, "")
+    return sorted(salida, key=lambda a: (a.desde, a.colaborador_nombre))

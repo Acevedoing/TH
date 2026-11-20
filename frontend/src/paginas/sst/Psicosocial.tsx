@@ -7,6 +7,7 @@ import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
 import { fecha, hoyISO } from "@/lib/formato";
 import type { NivelRiesgo, Psicosocial as Aplicacion } from "@/lib/tipos";
+import { pedir } from "@/components/Dialogos";
 
 const NIVELES: Record<NivelRiesgo, { texto: string; tono: "exito" | "neutro" | "aviso" | "peligro" }> = {
   sin_riesgo: { texto: "Sin riesgo", tono: "exito" },
@@ -61,10 +62,10 @@ function TarjetaAplicacion({ a }: { a: Aplicacion }) {
   const [act, setAct] = useState({ descripcion: "", responsable: "", fecha: hoyISO() });
   const agregarRes = useAccion(() => api(`/sst/psicosocial/${a.id}/resultados`, { method: "POST", body: { ...res, area_id: res.area_id || null } }), { invalidar: INVALIDAR });
   const agregarAct = useAccion(() => api(`/sst/psicosocial/${a.id}/actividades`, { method: "POST", body: act }), { invalidar: INVALIDAR });
-  const cumplir = useAccion((id: string) => {
-    const evidencia = prompt("Evidencia del cumplimiento (acta, lista de asistencia…):");
-    if (!evidencia) return Promise.resolve(null);
-    return api(`/sst/actividades/${id}`, { method: "PATCH", body: { estado: "cumplida", evidencia } });
+  const cumplir = useAccion(async (id: string) => {
+    const datos = await pedir({ titulo: "Actividad cumplida", campos: [{ nombre: "evidencia", etiqueta: "Evidencia", tipo: "area", ayuda: "Acta, lista de asistencia o informe." }] });
+    if (!datos) return null;
+    return api(`/sst/actividades/${id}`, { method: "PATCH", body: { estado: "cumplida", evidencia: datos.evidencia } });
   }, { invalidar: INVALIDAR });
   return (
     <Tarjeta className="p-4">

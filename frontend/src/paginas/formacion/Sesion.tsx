@@ -9,6 +9,7 @@ import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
 import type { Colaborador, DetalleSesion as Detalle, Pagina } from "@/lib/tipos";
 import { horaBogota } from "./comun";
+import { confirmar } from "@/components/Dialogos";
 
 function Indicador({ titulo, valor, sufijo = "" }: { titulo: string; valor: string | number | null; sufijo?: string }) {
   return (
@@ -59,7 +60,7 @@ export function DetalleSesion() {
             <Boton variante="secundario" onClick={() => abrir("convocar")}><UserPlus /> Convocar</Boton>
             <Boton variante="secundario" onClick={() => abrir("manual")}><UserCheck /> Asistencia manual</Boton>
             {sesion.estado === "programada" && <Boton variante="fantasma" onClick={() => estado.mutate("realizada")}>Marcar realizada</Boton>}
-            {sesion.estado === "programada" && <Boton variante="fantasma" onClick={() => confirm("¿Cancelar la sesión?") && estado.mutate("cancelada")}>Cancelar</Boton>}
+            {sesion.estado === "programada" && <Boton variante="fantasma" onClick={() => void confirmar({ titulo: "¿Cancelar la sesión?", peligro: true }).then((ok) => ok && estado.mutate("cancelada"))}>Cancelar</Boton>}
           </>
         )}
       />

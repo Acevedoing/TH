@@ -1082,6 +1082,51 @@ async def _demo_expediente(session) -> None:
     print("Expediente: contactos y familia de Laura, hoja de vida y antecedentes de Valentina.")
 
 
+async def _demo_ausencias(session) -> None:
+    """Vacaciones aprobadas y un permiso por aprobar del equipo técnico, para el calendario y la bandeja."""
+    from sqlalchemy import select
+
+    from app.core.rbac import Alcance, AlcanceOtorgado, Principal
+    from app.modules.personal.models import Colaborador
+    from app.modules.seguridad.models import Usuario
+    from app.modules.tiempos import schemas as ts
+    from app.modules.tiempos import service as tiempos
+    from app.modules.tiempos.models import SolicitudNovedad, TipoNovedad
+
+    if await session.scalar(select(SolicitudNovedad.id)):
+        return
+    personas = {c.nombres: c for c in await session.scalars(select(Colaborador))}
+    tipos = {t.codigo: t for t in await session.scalars(select(TipoNovedad))}
+    if not {"Valentina", "Camila"} <= set(personas) or "VAC" not in tipos:
+        return
+    admin = await session.scalar(select(Usuario).order_by(Usuario.created_at))
+    todo = frozenset({AlcanceOtorgado(Alcance.EMPRESA)})
+    gestion = Principal(
+        usuario_id=admin.id, email=admin.email, nombre=admin.nombre, colaborador_id=None, roles=frozenset({"ADMIN_TH"}),
+        permisos={p: todo for p in ("novedades:solicitar", "novedades:aprobar", "novedades:leer", "colaboradores:leer")},
+    )  # fmt: skip
+    hoy = date.today()
+    lunes = hoy - timedelta(days=hoy.weekday())
+    vacaciones = await tiempos.solicitar(
+        session,
+        gestion,
+        ts.SolicitudIn(colaborador_id=personas["Valentina"].id, tipo_novedad_id=tipos["VAC"].id, fecha_inicio=lunes,
+                       fecha_fin=lunes + timedelta(days=11), motivo="Vacaciones de fin de año"),
+    )  # fmt: skip
+    await tiempos.decidir(
+        session, gestion, vacaciones.id, ts.DecisionIn(aprobar=True, comentario="Aprobadas")
+    )
+    if "LCM" in tipos:
+        dia = hoy + timedelta(days=3 if hoy.weekday() < 2 else 7 - hoy.weekday() + 1)
+        await tiempos.solicitar(
+            session,
+            gestion,
+            ts.SolicitudIn(colaborador_id=personas["Camila"].id, tipo_novedad_id=tipos["LCM"].id, fecha_inicio=dia,
+                           fecha_fin=dia, horas=Decimal(3), motivo="Cita con especialista"),
+        )  # fmt: skip
+    print("Ausencias: vacaciones aprobadas de Valentina y un permiso de Camila por aprobar.")
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
@@ -1120,6 +1165,7 @@ async def main() -> None:
         await _demo_desempeno(session)
         await _demo_bienestar_comites(session)
         await _demo_expediente(session)
+        await _demo_ausencias(session)
     await db.cerrar()
 
 

@@ -8,6 +8,7 @@ import { useAccion } from "@/lib/consultas";
 import { fecha } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { AgregadoPregunta, RespuestaIdentificada, ResultadosEncuesta } from "@/lib/tipos";
+import { confirmar } from "@/components/Dialogos";
 
 function Barra({ etiqueta, valor, total, color = "bg-marca-600" }: { etiqueta: string; valor: number; total: number; color?: string }) {
   const pct = total ? Math.round((valor * 100) / total) : 0;
@@ -80,7 +81,7 @@ export function ResultadosEncuesta() {
       <EncabezadoPagina
         titulo={a.encuesta_nombre ?? "Resultados"}
         descripcion={`${fecha(a.desde)} – ${fecha(a.hasta)} · ${a.respondieron} de ${a.invitados} respondieron (${r.tasa_respuesta ? Number(r.tasa_respuesta) : 0} %)`}
-        acciones={a.estado === "abierta" && puede("encuestas:gestionar", "empresa") && <Boton variante="secundario" cargando={cerrar.isPending} onClick={() => confirm("Al cerrar se publican las respuestas en espera y nadie más podrá responder. ¿Cerrar?") && cerrar.mutate(undefined)}>Cerrar encuesta</Boton>}
+        acciones={a.estado === "abierta" && puede("encuestas:gestionar", "empresa") && <Boton variante="secundario" cargando={cerrar.isPending} onClick={() => void confirmar({ titulo: "Al cerrar se publican las respuestas en espera y nadie más podrá responder. ¿Cerrar?" }).then((ok) => ok && cerrar.mutate(undefined))}>Cerrar encuesta</Boton>}
       />
       <AlertaError error={cerrar.error} />
       {a.anonima && (

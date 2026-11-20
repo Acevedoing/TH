@@ -9,6 +9,7 @@ import { useAccion, useEntidades } from "@/lib/consultas";
 import { cop, fecha, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Incapacidad } from "@/lib/tipos";
+import { confirmar } from "@/components/Dialogos";
 
 const PAGADOR: Record<string, string> = { empleador: "Empleador", eps: "EPS", afp: "AFP", arl: "ARL" };
 const COBRO: Record<Incapacidad["estado_cobro"], string> = { pendiente: "Pendiente", radicada: "Radicada", pagada: "Pagada", rechazada: "Rechazada", no_aplica: "No aplica" };
@@ -135,7 +136,7 @@ export function Incapacidades() {
                   COBRO[i.estado_cobro]
                 ),
             },
-            { titulo: "", className: "text-right", celda: (i) => gestiona && !i.anulada && <Boton tamano="sm" variante="fantasma" onClick={() => confirm("¿Anular esta incapacidad?") && anular.mutate(i)}>Anular</Boton> },
+            { titulo: "", className: "text-right", celda: (i) => gestiona && !i.anulada && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Anular esta incapacidad?", peligro: true }).then((ok) => ok && anular.mutate(i))}>Anular</Boton> },
           ]}
         />
       </Tarjeta>

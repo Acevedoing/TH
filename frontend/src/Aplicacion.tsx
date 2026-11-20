@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { ProveedorDialogos } from "@/components/Dialogos";
 import { Cargando } from "@/components/ui";
 import { Plantilla } from "@/components/Plantilla";
 import { ProveedorEmpresa } from "@/lib/empresa";
@@ -20,7 +21,9 @@ import { Contratos } from "@/paginas/contratos/Contratos";
 import { DetalleContrato } from "@/paginas/contratos/DetalleContrato";
 import { Vencimientos } from "@/paginas/contratos/Vencimientos";
 import { HabeasData } from "@/paginas/HabeasData";
-import { Inicio } from "@/paginas/Inicio";
+import { Inicio, MisPendientes } from "@/paginas/Inicio";
+import { VerificarLaboral } from "@/paginas/colaboradores/CertificadoLaboral";
+import { Calendario } from "@/paginas/tiempos/Calendario";
 import { Login } from "@/paginas/Login";
 import { Organizacion } from "@/paginas/Organizacion";
 import { Parametros } from "@/paginas/Parametros";
@@ -65,10 +68,13 @@ export function Aplicacion() {
   return (
     <BrowserRouter>
       <ProveedorSesion>
+        <ProveedorDialogos />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/verificar" element={<VerificarCertificado />} />
           <Route path="/verificar/:codigo" element={<VerificarCertificado />} />
+          <Route path="/verificar-laboral" element={<VerificarLaboral />} />
+          <Route path="/verificar-laboral/:codigo" element={<VerificarLaboral />} />
           <Route
             element={
               <Protegida>
@@ -80,6 +86,8 @@ export function Aplicacion() {
           >
             <Route index element={<Inicio />} />
             <Route path="cambiar-password" element={<CambiarPassword />} />
+            <Route path="pendientes" element={<MisPendientes />} />
+            <Route path="calendario" element={<ConPermiso permiso="novedades:leer" alcance="equipo"><Calendario /></ConPermiso>} />
             <Route path="colaboradores" element={<ConPermiso permiso="colaboradores:leer" alcance="equipo"><Colaboradores /></ConPermiso>} />
             <Route path="colaboradores/:id" element={<ConPermiso permiso="colaboradores:leer"><DetalleColaborador /></ConPermiso>} />
             <Route path="contratos" element={<ConPermiso permiso="contratos:leer" alcance="equipo"><Contratos /></ConPermiso>} />

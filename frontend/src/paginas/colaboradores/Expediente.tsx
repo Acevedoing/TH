@@ -7,6 +7,7 @@ import { useAccion } from "@/lib/consultas";
 import { fecha } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Archivo, Colaborador } from "@/lib/tipos";
+import { confirmar } from "@/components/Dialogos";
 
 type Registro = { id: string } & Record<string, unknown>;
 
@@ -154,7 +155,7 @@ function Seccion({ titulo, descripcion, c, ruta, campos, columnas, editable, vac
             celda: (r) => editable && (
               <div className="flex gap-1">
                 <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" onClick={() => setEditando(r)} aria-label="Editar"><Pencil className="size-4" /></button>
-                <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600" onClick={() => confirm("¿Retirar el registro? Queda en el historial de auditoría.") && retirar.mutate(r.id)} aria-label="Retirar"><Trash2 className="size-4" /></button>
+                <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600" onClick={() => void confirmar({ titulo: "¿Retirar el registro?", mensaje: "Deja de mostrarse en el expediente; queda en el historial de auditoría.", peligro: true, accion: "Retirar" }).then((ok) => ok && retirar.mutate(r.id))} aria-label="Retirar"><Trash2 className="size-4" /></button>
               </div>
             ),
           },

@@ -199,3 +199,16 @@ class ItemPrenomina(BaseModel):
     cantidad: Decimal
     unidad: str
     detalle: str
+
+
+class Ausencia(BaseModel):
+    """Una ausencia en el calendario del equipo. Las incapacidades y suspensiones no muestran el motivo:
+    son datos de salud o disciplinarios, y para planear el trabajo basta saber que la persona no está."""
+
+    colaborador_id: uuid.UUID
+    colaborador_nombre: str
+    clase: str  # vacaciones | licencia | permiso | no_disponible
+    nombre: str
+    desde: date
+    hasta: date
+    pendiente: bool  # solicitud aún sin aprobar

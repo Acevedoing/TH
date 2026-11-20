@@ -8,6 +8,7 @@ import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
 import { fecha } from "@/lib/formato";
 import type { AreaResponsable, EstadoProceso, PlantillaChecklist, PlantillaTarea, ProcesoResumen, TipoProceso } from "@/lib/tipos";
+import { confirmar } from "@/components/Dialogos";
 
 export const AREAS: Record<AreaResponsable, string> = {
   TH: "Talento Humano",
@@ -159,7 +160,7 @@ function Plantillas() {
                 <p className="font-medium">{p.nombre}</p>
                 <p className="text-xs text-slate-500">{p.tipo === "onboarding" ? "Ingreso" : "Retiro"} · {p.cargo_nombre ?? "Todos los cargos"}</p>
               </div>
-              <Boton variante="secundario" tamano="sm" onClick={() => confirm("¿Retirar la plantilla? Los procesos ya creados no cambian.") && retirar.mutate(p.id)}>Retirar</Boton>
+              <Boton variante="secundario" tamano="sm" onClick={() => void confirmar({ titulo: "¿Retirar la plantilla? Los procesos ya creados no cambian.", peligro: true }).then((ok) => ok && retirar.mutate(p.id))}>Retirar</Boton>
             </div>
             <ol className="list-decimal space-y-0.5 pl-5 text-sm">
               {p.tareas.map((t) => <li key={t.id}>{t.nombre} <span className="text-xs text-slate-500">· {AREAS[t.area_responsable]} · día {t.dias_desde_evento}{t.obligatoria ? "" : " · opcional"}</span></li>)}
