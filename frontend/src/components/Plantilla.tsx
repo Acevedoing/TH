@@ -1,6 +1,9 @@
 import {
   ArrowLeftRight,
   BellRing,
+  ChevronDown,
+  Contact,
+  Network,
   ClipboardCheck,
   Target,
   TrendingDown,
@@ -33,7 +36,8 @@ import {
   Users,
 } from "lucide-react";
 import { useState, type ComponentType } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { BusquedaGlobal } from "@/components/Busqueda";
 import { CampanaNotificaciones } from "@/components/Notificaciones";
 import { useEmpresa } from "@/lib/empresa";
 import { cn } from "@/lib/formato";
@@ -45,10 +49,31 @@ interface Item {
   titulo: string;
   icono: ComponentType<{ className?: string }>;
   permiso?: [string, Alcance?];
+  /** Solo para usuarios vinculados a un colaborador (autoservicio). */
+  propio?: boolean;
 }
 
 const SECCIONES: { titulo: string; items: Item[] }[] = [
   { titulo: "", items: [{ a: "/", titulo: "Inicio", icono: Home }, { a: "/pendientes", titulo: "Mis pendientes", icono: Inbox }] },
+  {
+    titulo: "Mi espacio",
+    items: [
+      { a: "/mi-ficha", titulo: "Mi ficha", icono: UserRound, propio: true },
+      { a: "/novedades", titulo: "Vacaciones y permisos", icono: CalendarDays, permiso: ["novedades:solicitar"] },
+      { a: "/firmas", titulo: "Mis firmas", icono: PenLine, propio: true },
+      { a: "/mi-formacion", titulo: "Mi formación", icono: GraduationCap, propio: true },
+      { a: "/mis-evaluaciones", titulo: "Mis evaluaciones", icono: Target, permiso: ["desempeno:evaluar"], propio: true },
+      { a: "/mis-encuestas", titulo: "Mis encuestas", icono: MessageSquareHeart, propio: true },
+      { a: "/votaciones", titulo: "Votaciones", icono: Vote, permiso: ["comites:votar"], propio: true },
+    ],
+  },
+  {
+    titulo: "Nuestra gente",
+    items: [
+      { a: "/directorio", titulo: "Directorio", icono: Contact },
+      { a: "/organigrama", titulo: "Organigrama", icono: Network },
+    ],
+  },
   {
     titulo: "Personal",
     items: [
@@ -63,7 +88,6 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
   {
     titulo: "Tiempos",
     items: [
-      { a: "/novedades", titulo: "Vacaciones y permisos", icono: CalendarDays, permiso: ["novedades:solicitar"] },
       { a: "/calendario", titulo: "Calendario del equipo", icono: CalendarRange, permiso: ["novedades:leer", "equipo"] },
       { a: "/incapacidades", titulo: "Incapacidades", icono: HeartPulse, permiso: ["novedades:leer", "equipo"] },
       { a: "/horas", titulo: "Horas extra y recargos", icono: Clock, permiso: ["novedades:leer", "equipo"] },
@@ -100,27 +124,75 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
   },
 ];
 
+const CERRADAS = "th.menu.cerradas";
+
+function leerCerradas(): Set<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(CERRADAS) ?? "[]") as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
+const claseEnlace = ({ isActive }: { isActive: boolean }) =>
+  cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100", isActive && "bg-marca-50 font-medium text-marca-800");
+
 export function Plantilla() {
   const { me, puede, cerrar } = useSesion();
   const { empresas, empresa, seleccionar } = useEmpresa();
   const navegar = useNavigate();
+  const { pathname } = useLocation();
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [cerradas, setCerradas] = useState(leerCerradas);
 
+  const ficha = me?.colaborador_id ? `/colaboradores/${me.colaborador_id}` : null;
+  const destino = (a: string) => (a === "/mi-ficha" && ficha ? ficha : a);
+  const directorio = !!me?.colaborador_id || puede("colaboradores:leer", "empresa");
   const secciones = SECCIONES.map((s) => ({
     ...s,
-    items: s.items.filter((i) => !i.permiso || puede(i.permiso[0], i.permiso[1])),
+    items: s.items.filter(
+      (i) =>
+        (!i.propio || !!me?.colaborador_id) &&
+        (!i.permiso || puede(i.permiso[0], i.permiso[1])) &&
+        (s.titulo !== "Nuestra gente" || directorio),
+    ),
   })).filter((s) => s.items.length);
+  const activa = (s: (typeof secciones)[number]) => s.items.some((i) => destino(i.a) !== "/" && pathname.startsWith(destino(i.a)));
+
+  const alternar = (titulo: string) => {
+    const nuevas = new Set(cerradas);
+    if (nuevas.has(titulo)) nuevas.delete(titulo);
+    else nuevas.add(titulo);
+    setCerradas(nuevas);
+    try {
+      localStorage.setItem(CERRADAS, JSON.stringify([...nuevas]));
+    } catch {
+      /* preferencia opcional */
+    }
+  };
 
   const salir = async () => {
     await cerrar();
     navegar("/login");
   };
 
+  const paginas = [
+    ...secciones.flatMap((s) => s.items.map((i) => ({ a: destino(i.a), titulo: i.titulo, seccion: s.titulo || "General", icono: i.icono }))),
+    { a: "/cambiar-password", titulo: "Cambiar contraseña", seccion: "Mi cuenta", icono: KeyRound },
+  ];
+  const barraMovil = [
+    { a: "/", titulo: "Inicio", icono: Home },
+    { a: "/pendientes", titulo: "Pendientes", icono: Inbox },
+    ...(puede("novedades:solicitar") ? [{ a: "/novedades", titulo: "Solicitar", icono: CalendarDays }] : []),
+    ...(directorio ? [{ a: "/directorio", titulo: "Personas", icono: Contact }] : []),
+    ...(ficha ? [{ a: ficha, titulo: "Mi ficha", icono: UserRound }] : []),
+  ];
+
   return (
     <div className="flex min-h-screen">
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-slate-200 bg-white transition-transform md:static md:translate-x-0",
+          "fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-slate-200 bg-white transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0",
           menuAbierto ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -128,93 +200,37 @@ export function Plantilla() {
           <div className="grid size-8 place-items-center rounded-md bg-marca-700 text-sm font-bold text-white">TH</div>
           <span className="font-semibold">Talento Humano</span>
         </div>
-        <nav className="flex-1 overflow-y-auto p-3">
-          {secciones.map((s) => (
-            <div key={s.titulo} className="mb-4">
-              {s.titulo && <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{s.titulo}</p>}
-              {s.items.map((i) => (
-                <NavLink
-                  key={i.a}
-                  to={i.a}
-                  end={i.a === "/" || i.a === "/contratos"}
-                  onClick={() => setMenuAbierto(false)}
-                  className={({ isActive }) =>
-                    cn(
-                      "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100",
-                      isActive && "bg-marca-50 font-medium text-marca-800",
-                    )
-                  }
-                >
-                  <i.icono className="size-4" />
-                  {i.titulo}
-                </NavLink>
-              ))}
-            </div>
-          ))}
-          {me?.colaborador_id && (
-            <NavLink
-              to="/firmas"
-              className={({ isActive }) =>
-                cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100", isActive && "bg-marca-50 font-medium text-marca-800")
-              }
-            >
-              <PenLine className="size-4" /> Mis firmas
-            </NavLink>
-          )}
-          {me?.colaborador_id && (
-            <NavLink
-              to="/mi-formacion"
-              className={({ isActive }) =>
-                cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100", isActive && "bg-marca-50 font-medium text-marca-800")
-              }
-            >
-              <GraduationCap className="size-4" /> Mi formación
-            </NavLink>
-          )}
-          {me?.colaborador_id && puede("comites:votar") && (
-            <NavLink
-              to="/votaciones"
-              className={({ isActive }) =>
-                cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100", isActive && "bg-marca-50 font-medium text-marca-800")
-              }
-            >
-              <Vote className="size-4" /> Votaciones
-            </NavLink>
-          )}
-          {me?.colaborador_id && puede("desempeno:evaluar") && (
-            <NavLink
-              to="/mis-evaluaciones"
-              className={({ isActive }) =>
-                cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100", isActive && "bg-marca-50 font-medium text-marca-800")
-              }
-            >
-              <Target className="size-4" /> Mis evaluaciones
-            </NavLink>
-          )}
-          {me?.colaborador_id && (
-            <NavLink
-              to="/mis-encuestas"
-              className={({ isActive }) =>
-                cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100", isActive && "bg-marca-50 font-medium text-marca-800")
-              }
-            >
-              <MessageSquareHeart className="size-4" /> Mis encuestas
-            </NavLink>
-          )}
-          {me?.colaborador_id && (
-            <NavLink
-              to={`/colaboradores/${me.colaborador_id}`}
-              className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
-            >
-              <UserRound className="size-4" /> Mi expediente
-            </NavLink>
-          )}
+        <nav className="flex-1 overflow-y-auto p-3" aria-label="Menú principal">
+          {secciones.map((s) => {
+            const abierta = !s.titulo || !cerradas.has(s.titulo) || activa(s);
+            return (
+              <div key={s.titulo} className="mb-3">
+                {s.titulo && (
+                  <button
+                    onClick={() => alternar(s.titulo)}
+                    aria-expanded={abierta}
+                    className="mb-1 flex w-full items-center justify-between rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-slate-400 hover:text-slate-600"
+                  >
+                    {s.titulo}
+                    <ChevronDown className={cn("size-3.5 transition-transform", !abierta && "-rotate-90")} />
+                  </button>
+                )}
+                {abierta &&
+                  s.items.map((i) => (
+                    <NavLink key={i.a} to={destino(i.a)} end={i.a === "/" || i.a === "/contratos" || i.a === "/colaboradores"} onClick={() => setMenuAbierto(false)} className={claseEnlace}>
+                      <i.icono className="size-4" />
+                      {i.titulo}
+                    </NavLink>
+                  ))}
+              </div>
+            );
+          })}
         </nav>
       </aside>
       {menuAbierto && <div className="fixed inset-0 z-20 bg-slate-900/30 md:hidden" onClick={() => setMenuAbierto(false)} />}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4">
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-slate-200 bg-white px-4">
           <button className="rounded p-1.5 hover:bg-slate-100 md:hidden" onClick={() => setMenuAbierto(true)} aria-label="Abrir menú">
             <Menu className="size-5" />
           </button>
@@ -222,7 +238,7 @@ export function Plantilla() {
             <select
               value={empresa?.id ?? ""}
               onChange={(e) => seleccionar(e.target.value)}
-              className="h-8 max-w-[16rem] truncate rounded-md border border-slate-300 bg-white px-2 text-sm"
+              className="h-8 min-w-0 max-w-[9rem] truncate rounded-md border border-slate-300 bg-white px-2 text-sm sm:max-w-[16rem]"
               aria-label="Empresa activa"
             >
               {empresas.map((e) => (
@@ -232,24 +248,39 @@ export function Plantilla() {
               ))}
             </select>
           )}
-          <div className="ml-auto flex items-center gap-1">
-            <span className="mr-2 hidden text-right text-xs leading-tight sm:block">
+          <BusquedaGlobal paginas={paginas} />
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            <span className="mr-2 hidden text-right text-xs leading-tight lg:block">
               <span className="block font-medium text-slate-800">{me?.nombre}</span>
               <span className="text-slate-500">{me?.roles.join(", ")}</span>
             </span>
             <CampanaNotificaciones />
-            <NavLink to="/cambiar-password" className="rounded p-2 text-slate-600 hover:bg-slate-100" title="Cambiar contraseña">
+            <NavLink to="/cambiar-password" className="hidden rounded p-2 text-slate-600 hover:bg-slate-100 sm:block" title="Cambiar contraseña" aria-label="Cambiar contraseña">
               <KeyRound className="size-4" />
             </NavLink>
-            <button onClick={salir} className="rounded p-2 text-slate-600 hover:bg-slate-100" title="Cerrar sesión">
+            <button onClick={salir} className="rounded p-2 text-slate-600 hover:bg-slate-100" title="Cerrar sesión" aria-label="Cerrar sesión">
               <LogOut className="size-4" />
             </button>
           </div>
         </header>
-        <main className="flex-1 p-4 md:p-6">
+        <main className="flex-1 p-4 pb-24 md:p-6">
           <Outlet />
         </main>
       </div>
+
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Accesos rápidos">
+        {barraMovil.map((i) => (
+          <NavLink
+            key={i.a}
+            to={i.a}
+            end={i.a === "/"}
+            className={({ isActive }) => cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] text-slate-500", isActive && "font-medium text-marca-700")}
+          >
+            <i.icono className="size-5" />
+            {i.titulo}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

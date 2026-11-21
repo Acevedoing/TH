@@ -123,4 +123,7 @@ python -m venv .venv
 | GET | `/api/v1/tiempos/ausencias?desde&hasta` | `novedades:leer` en su alcance (máx. 62 días) |
 | GET/POST | `/api/v1/colaboradores/{id}/certificados-laborales` · `/certificados-laborales/{id}/pdf` | el titular o `colaboradores:gestionar` |
 | GET | `/api/v1/publico/certificados-laborales/{codigo}` | público (sin sesión) |
+| GET | `/api/v1/personas/directorio` · `/personas/buscar?q=` | usuario autenticado (directorio de su empresa; la búsqueda por documento solo dentro de `colaboradores:leer`) |
+| GET | `/api/v1/personas/{id}/resumen` · `/personas/{id}/linea-tiempo` | el titular o `colaboradores:leer` en su alcance (cada fuente con su propio permiso) |
+| GET/POST | `/api/v1/importacion/colaboradores/plantilla` · `/vista-previa` · `` (importar) | `colaboradores:gestionar` (empresa); con contratos, también `contratos:gestionar` |
 | GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

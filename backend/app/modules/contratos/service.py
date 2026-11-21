@@ -177,6 +177,17 @@ async def _siguiente_numero(session: AsyncSession, empresa_id: uuid.UUID, anio: 
 
 
 async def crear(session: AsyncSession, datos: schemas.ContratoCrear) -> schemas.ContratoOut:
+    contrato, resultado = await crear_sin_confirmar(session, datos)
+    await session.commit()
+    salida = schemas.ContratoOut.model_validate(contrato)
+    salida.advertencias = resultado.advertencias
+    return salida
+
+
+async def crear_sin_confirmar(
+    session: AsyncSession, datos: schemas.ContratoCrear
+) -> tuple[Contrato, reglas.ResultadoValidacion]:
+    """Crea el contrato y el onboarding sin confirmar la transacción (la importación masiva confirma al final)."""
     colaborador = await crud.obtener(session, Colaborador, datos.colaborador_id, "Colaborador")
     if await session.scalar(
         select(Contrato.id).where(
@@ -209,10 +220,7 @@ async def crear(session: AsyncSession, datos: schemas.ContratoCrear) -> schemas.
         await session.rollback()
         raise Conflicto("Número de contrato duplicado, intente de nuevo") from exc
     await ciclo_vida.iniciar_onboarding(session, contrato)  # misma transacción que el contrato
-    await session.commit()
-    salida = schemas.ContratoOut.model_validate(contrato)
-    salida.advertencias = resultado.advertencias
-    return salida
+    return contrato, resultado
 
 
 # ---------- término fijo ----------
@@ -492,3 +500,9 @@ async def cuota_sena(session: AsyncSession, empresa_id: uuid.UUID, fecha: date) 
         faltantes=max(requeridos - aprendices, 0),
         criterio="Base: contratos laborales vigentes a la fecha, sin contar aprendices ni practicantes",
     )
+
+
+async def validar_normativa(session: AsyncSession, datos: schemas.ContratoCrear) -> list[str]:
+    """Valida un contrato sin guardarlo (vista previa de la importación). Devuelve las advertencias."""
+    contrato = Contrato(**datos.model_dump(), fecha_fin_vigente=datos.fecha_fin_pactada)
+    return _validar(contrato, await _params(session, datos.fecha_inicio)).advertencias

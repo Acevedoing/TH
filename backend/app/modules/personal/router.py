@@ -1,12 +1,12 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
 
 from app.core.db import SessionDep
 from app.core.errors import NoEncontrado
 from app.core.rbac import Alcance, Principal
-from app.modules.personal import schemas, service
+from app.modules.personal import importacion, schemas, service
 from app.modules.personal.models import EstadoColaborador, TipoEntidadSS
 from app.modules.seguridad.dependencias import PrincipalDep, requiere
 from app.shared.paginacion import Pagina, ParamsPagina, params_pagina
@@ -136,3 +136,46 @@ async def listar_entidades(_: Leer, session: SessionDep, tipo: TipoEntidadSS | N
 @entidades_router.post("", response_model=schemas.EntidadSSOut, status_code=status.HTTP_201_CREATED)
 async def crear_entidad(datos: schemas.EntidadSSIn, _: GestionarEmpresa, session: SessionDep):
     return await service.crear_entidad(session, datos)
+
+
+# ---------- carga masiva ----------
+
+importacion_router = APIRouter(prefix="/importacion/colaboradores", tags=["Personal"])
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+@importacion_router.get("/plantilla")
+async def plantilla_importacion(_: GestionarEmpresa, session: SessionDep, empresa_id: uuid.UUID):
+    """Plantilla de Excel con instrucciones y las listas de cargos, áreas, sedes y entidades de la empresa."""
+    contenido = await importacion.plantilla(session, empresa_id)
+    return Response(
+        contenido,
+        media_type=XLSX,
+        headers={"Content-Disposition": 'attachment; filename="plantilla-colaboradores.xlsx"'},
+    )
+
+
+@importacion_router.post("/vista-previa", response_model=importacion.ResultadoImportacion)
+async def vista_previa_importacion(
+    principal: GestionarEmpresa,
+    session: SessionDep,
+    empresa_id: Annotated[uuid.UUID, Form()],
+    archivo: Annotated[UploadFile, File()],
+):
+    """Valida todo el archivo sin guardar nada y devuelve los errores por fila."""
+    contenido = await archivo.read(importacion.MAX_BYTES + 1)
+    return await importacion.vista_previa(session, principal, empresa_id, contenido)
+
+
+@importacion_router.post(
+    "", response_model=importacion.ResultadoImportacion, status_code=status.HTTP_201_CREATED
+)
+async def importar(
+    principal: GestionarEmpresa,
+    session: SessionDep,
+    empresa_id: Annotated[uuid.UUID, Form()],
+    archivo: Annotated[UploadFile, File()],
+):
+    """Importación atómica: si alguna fila tiene errores no se guarda ninguna."""
+    contenido = await archivo.read(importacion.MAX_BYTES + 1)
+    return await importacion.importar(session, principal, empresa_id, contenido)

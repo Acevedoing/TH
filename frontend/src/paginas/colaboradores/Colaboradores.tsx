@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
@@ -101,7 +101,12 @@ export function Colaboradores() {
       <EncabezadoPagina
         titulo="Colaboradores"
         descripcion="Expedientes según su alcance de acceso."
-        acciones={puede("colaboradores:gestionar", "empresa") && empresa && <Boton onClick={() => setNuevo(true)}><Plus /> Nuevo colaborador</Boton>}
+        acciones={puede("colaboradores:gestionar", "empresa") && empresa && (
+          <div className="flex gap-2">
+            <Link to="/colaboradores/importar" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium hover:bg-slate-50"><Upload className="size-4" /> Carga masiva</Link>
+            <Boton onClick={() => setNuevo(true)}><Plus /> Nuevo colaborador</Boton>
+          </div>
+        )}
       />
       <Tarjeta>
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-3">

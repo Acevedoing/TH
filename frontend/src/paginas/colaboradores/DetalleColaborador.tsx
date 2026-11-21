@@ -32,6 +32,7 @@ import { Antecedentes, FamiliaYContactos, HojaDeVida } from "./Expediente";
 import { TramosIncapacidad } from "../tiempos/Incapacidades";
 import { SaldoVacaciones, SolicitarNovedad, TablaSolicitudes } from "../tiempos/Novedades";
 import { TONO_ESTADO } from "./Colaboradores";
+import { LineaTiempo, ResumenFicha } from "../personas/Personas";
 import { confirmar } from "@/components/Dialogos";
 
 // ---------- datos personales ----------
@@ -450,9 +451,11 @@ export function DetalleColaborador() {
 
   return (
     <>
-      <Link to="/colaboradores" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
-        <ArrowLeft className="size-4" /> Colaboradores
-      </Link>
+      {puede("colaboradores:leer", "equipo") && (
+        <Link to="/colaboradores" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
+          <ArrowLeft className="size-4" /> Colaboradores
+        </Link>
+      )}
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="grid size-12 place-items-center rounded-full bg-marca-100 text-lg font-semibold text-marca-800">
           {c.nombres[0]}
@@ -468,8 +471,10 @@ export function DetalleColaborador() {
         </div>
         <Insignia tono={TONO_ESTADO[c.estado]} className="ml-1">{etiqueta(c.estado)}</Insignia>
       </div>
+      <ResumenFicha colaboradorId={c.id} />
       <Pestanas
         pestanas={[
+          { id: "linea", titulo: "Línea de tiempo", contenido: <LineaTiempo colaboradorId={c.id} /> },
           { id: "datos", titulo: "Datos personales", contenido: <DatosPersonales c={c} editable={editable} /> },
           ...(puede("contratos:leer") ? [{ id: "contratos", titulo: "Contratos", contenido: <ContratosColaborador c={c} /> }] : []),
           ...(puede("novedades:leer") ? [{ id: "tiempo", titulo: "Tiempo", contenido: <TiempoColaborador c={c} /> }] : []),

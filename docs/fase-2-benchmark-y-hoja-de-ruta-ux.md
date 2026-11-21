@@ -101,7 +101,7 @@ Impacto: valor para usuarios y adopción. Esfuerzo: estimado relativo para este 
 | Etapa | Contenido | Por qué primero |
 |---|---|---|
 | **2A — Victorias rápidas** ✅ implementada | Bandeja "Mis pendientes" · inicio por rol · certificado laboral en autoservicio · calendario de ausencias · configuración guiada · reemplazo de `prompt()`/`confirm()` | Mayor impacto percibido con poco esfuerzo; sacan provecho de lo ya construido |
-| **2B — Adopción y experiencia** | Navegación agrupada y búsqueda global · ficha con resumen y línea de tiempo · carga masiva desde Excel · organigrama y directorio · PWA móvil | Facilitan la puesta en marcha y el uso diario |
+| **2B — Adopción y experiencia** ✅ implementada | Navegación agrupada y búsqueda global · ficha con resumen y línea de tiempo · carga masiva desde Excel · organigrama y directorio · PWA móvil | Facilitan la puesta en marcha y el uso diario |
 | **2C — Cultura y desempeño continuo** | Reconocimientos · comunicados con lectura · planes de acción de encuestas · 1:1 y feedback continuo | Diferencian la experiencia del colaborador |
 | **2D — Escala** | Marcación de asistencia · analítica unificada · notificaciones por WhatsApp/Teams · SSO y API · asistente de IA · selección (ATS) · constructor de flujos | Mayor esfuerzo; dependen de las etapas anteriores |
 

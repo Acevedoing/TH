@@ -1259,3 +1259,70 @@ export interface VerificacionLaboral {
   salario: string | null;
   emitido_el: string | null;
 }
+
+// ---------- personas: directorio, búsqueda, ficha ----------
+
+export interface Persona {
+  id: string;
+  nombre: string;
+  cargo: string | null;
+  area: string | null;
+  area_id: string | null;
+  sede: string | null;
+  email_corporativo: string | null;
+  jefe_id: string | null;
+  ingreso: string | null;
+}
+
+export interface ResultadoBusqueda {
+  tipo: "colaborador" | "persona";
+  id: string;
+  titulo: string;
+  detalle: string | null;
+  enlace: string;
+}
+
+export interface ResumenColaborador {
+  id: string;
+  nombre: string;
+  estado: string;
+  ingreso: string | null;
+  retiro: string | null;
+  antiguedad_meses: number | null;
+  cargo: string | null;
+  area: string | null;
+  sede: string | null;
+  jefe_id: string | null;
+  jefe: string | null;
+  tipo_contrato: string | null;
+  modalidad: string | null;
+  fin_contrato: string | null;
+  salario: string | null;
+  firmas_pendientes: number;
+  certificados_formacion: number;
+}
+
+export interface EventoLinea {
+  fecha: string;
+  categoria: "contrato" | "tiempo" | "formacion" | "desempeno" | "documento";
+  titulo: string;
+  detalle: string | null;
+  enlace: string | null;
+}
+
+export interface FilaImportacion {
+  fila: number;
+  nombre: string | null;
+  con_contrato: boolean;
+  afiliaciones: number;
+  errores: string[];
+  advertencias: string[];
+}
+
+export interface ResultadoImportacion {
+  total: number;
+  validas: number;
+  con_errores: number;
+  importadas: number;
+  filas: FilaImportacion[];
+}

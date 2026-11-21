@@ -17,6 +17,8 @@ import { PazSalvoPendientes } from "@/paginas/ciclo_vida/PazSalvoPendientes";
 import { Rotacion } from "@/paginas/ciclo_vida/Rotacion";
 import { DetalleColaborador } from "@/paginas/colaboradores/DetalleColaborador";
 import { Colaboradores } from "@/paginas/colaboradores/Colaboradores";
+import { ImportarColaboradores } from "@/paginas/colaboradores/Importar";
+import { Directorio, Organigrama } from "@/paginas/personas/Personas";
 import { Contratos } from "@/paginas/contratos/Contratos";
 import { DetalleContrato } from "@/paginas/contratos/DetalleContrato";
 import { Vencimientos } from "@/paginas/contratos/Vencimientos";
@@ -89,6 +91,9 @@ export function Aplicacion() {
             <Route path="pendientes" element={<MisPendientes />} />
             <Route path="calendario" element={<ConPermiso permiso="novedades:leer" alcance="equipo"><Calendario /></ConPermiso>} />
             <Route path="colaboradores" element={<ConPermiso permiso="colaboradores:leer" alcance="equipo"><Colaboradores /></ConPermiso>} />
+            <Route path="colaboradores/importar" element={<ConPermiso permiso="colaboradores:gestionar" alcance="empresa"><ImportarColaboradores /></ConPermiso>} />
+            <Route path="directorio" element={<Directorio />} />
+            <Route path="organigrama" element={<Organigrama />} />
             <Route path="colaboradores/:id" element={<ConPermiso permiso="colaboradores:leer"><DetalleColaborador /></ConPermiso>} />
             <Route path="contratos" element={<ConPermiso permiso="contratos:leer" alcance="equipo"><Contratos /></ConPermiso>} />
             <Route path="contratos/vencimientos" element={<ConPermiso permiso="contratos:leer" alcance="equipo"><Vencimientos /></ConPermiso>} />
