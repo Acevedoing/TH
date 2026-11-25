@@ -11,7 +11,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
 from app.shared.models import AuditMixin, SoftDeleteMixin
-from app.shared.types import FechaHoraUTC, JSONVariante
+from app.shared.types import FechaHoraUTC, JSONVariante, TextoCifrado
 
 _ESQUEMA = {"schema": "desempeno"}
 
@@ -166,3 +166,62 @@ class Brecha(AuditMixin, Base):
     curso_sugerido_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("formacion.curso.id"))
     plan_accion: Mapped[str | None] = mapped_column(Text)
     convocatoria_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("formacion.convocatoria.id"))
+
+
+# ---------- desempeño continuo: 1:1 y retroalimentación ----------
+
+
+class ReunionUnoAUno(AuditMixin, Base):
+    """Conversación periódica jefe–colaborador. Las notas privadas son solo del jefe (cifradas)."""
+
+    __tablename__ = "reunion_uno_a_uno"
+    __table_args__ = _ESQUEMA
+
+    jefe_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"), index=True)
+    colaborador_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"), index=True)
+    fecha: Mapped[date] = mapped_column(Date)
+    temas: Mapped[str | None] = mapped_column(Text)  # agenda compartida: ambos la editan
+    notas_compartidas: Mapped[str | None] = mapped_column(Text)
+    notas_privadas: Mapped[str | None] = mapped_column(TextoCifrado)
+
+    acuerdos: Mapped[list["AcuerdoUnoAUno"]] = relationship(
+        lazy="selectin", order_by="AcuerdoUnoAUno.created_at"
+    )
+
+
+class AcuerdoUnoAUno(AuditMixin, Base):
+    __tablename__ = "acuerdo_uno_a_uno"
+    __table_args__ = _ESQUEMA
+
+    reunion_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("desempeno.reunion_uno_a_uno.id"), index=True)
+    descripcion: Mapped[str] = mapped_column(Text)
+    responsable_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"), index=True)
+    fecha_limite: Mapped[date | None] = mapped_column(Date)
+    cumplido_el: Mapped[date | None] = mapped_column(Date)
+
+
+class SolicitudFeedback(AuditMixin, Base):
+    __tablename__ = "solicitud_feedback"
+    __table_args__ = _ESQUEMA
+
+    solicitante_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"), index=True)
+    evaluador_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"), index=True)
+    pregunta: Mapped[str] = mapped_column(Text)
+    fecha: Mapped[date] = mapped_column(Date)
+    estado: Mapped[str] = mapped_column(String(12), default="pendiente")  # pendiente | respondida | declinada
+
+
+class Feedback(AuditMixin, Base):
+    """Retroalimentación entre personas. La ven quien la da, quien la recibe y, si se autoriza,
+    el jefe inmediato de quien la recibe (alimenta la evaluación del ciclo)."""
+
+    __tablename__ = "feedback"
+    __table_args__ = _ESQUEMA
+
+    de_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"), index=True)
+    para_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"), index=True)
+    solicitud_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("desempeno.solicitud_feedback.id"))
+    tipo: Mapped[str] = mapped_column(String(10))  # reconocer | mejorar
+    mensaje: Mapped[str] = mapped_column(Text)
+    compartir_con_jefe: Mapped[bool] = mapped_column(Boolean, default=False)
+    fecha: Mapped[date] = mapped_column(Date, index=True)

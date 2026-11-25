@@ -6,9 +6,9 @@ from fastapi import APIRouter, Depends, status
 
 from app.core.db import SessionDep
 from app.core.rbac import Alcance, Principal
+from app.modules.encuestas import planes, service
 from app.modules.encuestas import schemas as s
-from app.modules.encuestas import service
-from app.modules.seguridad.dependencias import requiere
+from app.modules.seguridad.dependencias import PrincipalDep, requiere
 
 router = APIRouter(prefix="/encuestas", tags=["Encuestas"])
 
@@ -74,3 +74,57 @@ async def responder(
     aplicacion_id: uuid.UUID, datos: s.ResponderIn, principal: Responder, session: SessionDep
 ):
     await service.responder(session, principal, aplicacion_id, datos, date.today())
+
+
+# ---------- planes de acción ----------
+
+
+@router.get("/aplicaciones/{aplicacion_id}/dimensiones", response_model=list[planes.Dimension])
+async def dimensiones(
+    aplicacion_id: uuid.UUID,
+    _: VerResultados,
+    session: SessionDep,
+    segmentar_por: Literal["area", "sede", "antiguedad"] | None = None,
+):
+    """% favorable por dimensión (solo grupos publicables), de menor a mayor."""
+    return await planes.dimensiones(session, aplicacion_id, segmentar_por)
+
+
+@router.post(
+    "/aplicaciones/{aplicacion_id}/planes", response_model=planes.PlanOut, status_code=status.HTTP_201_CREATED
+)
+async def crear_plan(aplicacion_id: uuid.UUID, datos: planes.PlanIn, _: Gestionar, session: SessionDep):
+    return await planes.crear_plan(session, aplicacion_id, datos)
+
+
+@router.get("/planes", response_model=list[planes.PlanOut])
+async def listar_planes(
+    _: VerResultados, session: SessionDep, empresa_id: uuid.UUID, aplicacion_id: uuid.UUID | None = None
+):
+    return await planes.listar(session, empresa_id, aplicacion_id)
+
+
+@router.get("/planes/mios", response_model=list[planes.PlanOut])
+async def mis_planes(principal: PrincipalDep, session: SessionDep):
+    return await planes.mios(session, principal)
+
+
+@router.post("/planes/{plan_id}/acciones", response_model=planes.PlanOut, status_code=status.HTTP_201_CREATED)
+async def agregar_accion(
+    plan_id: uuid.UUID, datos: planes.AccionIn, principal: PrincipalDep, session: SessionDep
+):
+    return await planes.agregar_accion(session, principal, plan_id, datos)
+
+
+@router.post("/acciones/{accion_id}/completar", response_model=planes.PlanOut)
+async def completar_accion(
+    accion_id: uuid.UUID, datos: planes.CompletarIn, principal: PrincipalDep, session: SessionDep
+):
+    return await planes.completar_accion(session, principal, accion_id, datos, date.today())
+
+
+@router.post("/planes/{plan_id}/cerrar", response_model=planes.PlanOut)
+async def cerrar_plan(
+    plan_id: uuid.UUID, datos: planes.CerrarIn, principal: PrincipalDep, session: SessionDep
+):
+    return await planes.cerrar(session, principal, plan_id, datos)

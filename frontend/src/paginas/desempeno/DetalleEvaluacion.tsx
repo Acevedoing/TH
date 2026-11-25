@@ -11,6 +11,8 @@ import { useSesion } from "@/lib/sesion";
 import type { BrechaDesempeno, Curso, Decision, EvaluacionDetalle, SesionFormacion } from "@/lib/tipos";
 import { ESTADO_EVALUACION, Puntaje } from "./Desempeno";
 import { pedir } from "@/components/Dialogos";
+import { hoyISO } from "@/lib/formato";
+import { FeedbackDelPeriodo } from "./Continuo";
 
 const RELACIONES: Record<string, string> = { jefe: "Jefe", auto: "Auto", par: "Pares", colaborador: "Colaboradores", otros: "Pares y colaboradores" };
 const INVALIDAR = [["evaluacion"], ["evaluaciones-ciclo"], ["ciclos"], ["periodos-prueba"], ["a-cargo"]];
@@ -152,6 +154,12 @@ function Brecha({ b }: { b: BrechaDesempeno }) {
   );
 }
 
+function haceUnAnio() {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export function DetalleEvaluacion() {
   const { id = "" } = useParams();
   const { puede } = useSesion();
@@ -196,6 +204,11 @@ export function DetalleEvaluacion() {
         <Tarjeta className="p-4"><Dato titulo="Evaluadores">{e.evaluadores.filter((x) => x.completada).length} de {e.evaluadores.length} calificaron</Dato></Tarjeta>
       </div>
       {e.decision && <p className="mb-4 rounded-md bg-slate-50 p-3 text-sm">Periodo de prueba: <b>{e.decision === "continuar" ? "continúa" : "no continúa"}</b>.</p>}
+      {e.puede_gestionar && (
+        <div className="mb-4">
+          <FeedbackDelPeriodo colaboradorId={e.evaluado_id} desde={haceUnAnio()} hasta={hoyISO()} />
+        </div>
+      )}
       {e.comentario_calibracion && <p className="mb-4 rounded-md border border-marca-100 bg-marca-50 p-3 text-sm">Calibrada de {Number(e.puntaje_calculado)} a {Number(e.puntaje_final)}: {e.comentario_calibracion}</p>}
 
       <div className="grid gap-4 xl:grid-cols-[1fr_20rem]">

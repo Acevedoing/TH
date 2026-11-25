@@ -15,9 +15,12 @@ from app.modules.ciclo_vida import service as ciclo_vida
 from app.modules.ciclo_vida.models import EstadoProceso
 from app.modules.comites import service as comites
 from app.modules.comites.models import Comite, TipoComite
+from app.modules.cultura import service as cultura
+from app.modules.desempeno import continuo
 from app.modules.desempeno import service as desempeno
 from app.modules.documentos import service as documentos
 from app.modules.documentos.models import EstadoFirma
+from app.modules.encuestas import planes
 from app.modules.encuestas import service as encuestas
 from app.modules.inicio import schemas as s
 from app.modules.organizacion.models import Area, Cargo, Sede
@@ -160,6 +163,62 @@ async def pendientes(
                         enlace="/votaciones",
                     )
                 )
+
+    if principal.tiene("cultura:participar"):
+        for c in await cultura.mis_comunicados(session, principal, hoy):
+            if c.requiere_confirmacion and c.confirmado_at is None:
+                items.append(
+                    s.Pendiente(
+                        tipo="comunicado",
+                        grupo="Para mí",
+                        id=c.id,
+                        titulo=f"Confirmar lectura: {c.titulo}",
+                        detalle=f"Publicado el {_f(c.publicado_el)}",
+                        fecha=c.vence_el,
+                        urgente=c.categoria == "urgente",
+                        enlace="/comunicados",
+                    )
+                )
+
+    if principal.colaborador_id and principal.tiene("desempeno:evaluar"):
+        for x in await continuo.solicitudes(session, principal, para_mi=True):
+            items.append(
+                s.Pendiente(
+                    tipo="solicitud_feedback",
+                    grupo="Para mí",
+                    id=x.id,
+                    titulo=f"{x.solicitante_nombre} le pide retroalimentación",
+                    detalle=x.pregunta[:120],
+                    fecha=x.fecha,
+                    enlace="/retroalimentacion",
+                )
+            )
+        for a in await continuo.acuerdos_vencidos(session, principal.colaborador_id, hoy):
+            items.append(
+                s.Pendiente(
+                    tipo="acuerdo_1a1",
+                    grupo="Para mí",
+                    id=a.id,
+                    titulo=f"Acuerdo de 1:1 vencido: {a.descripcion[:80]}",
+                    fecha=a.fecha_limite,
+                    urgente=True,
+                    enlace="/uno-a-uno",
+                )
+            )
+
+    if principal.colaborador_id:
+        for a in await planes.acciones_vencidas(session, principal.colaborador_id, hoy):
+            items.append(
+                s.Pendiente(
+                    tipo="accion_plan",
+                    grupo="Para mí",
+                    id=a.id,
+                    titulo=f"Acción de plan vencida: {a.descripcion[:80]}",
+                    fecha=a.fecha_limite,
+                    urgente=True,
+                    enlace="/planes-accion",
+                )
+            )
 
     if empresa_id and principal.tiene("ciclo_vida:gestionar", Alcance.EMPRESA):
         for p in await ciclo_vida.listar_procesos(session, empresa_id, hoy, estado=EstadoProceso.ABIERTO):

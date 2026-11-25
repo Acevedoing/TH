@@ -1127,6 +1127,79 @@ async def _demo_ausencias(session) -> None:
     print("Ausencias: vacaciones aprobadas de Valentina y un permiso de Camila por aprobar.")
 
 
+async def _demo_cultura(session) -> None:
+    """Valores, reconocimientos, comunicados, un 1:1 y retroalimentación para ver la etapa 2C."""
+    from sqlalchemy import select
+
+    from app.modules.cultura.models import Comunicado, Reconocimiento, ValorEmpresa
+    from app.modules.desempeno.models import AcuerdoUnoAUno, Feedback, ReunionUnoAUno, SolicitudFeedback
+    from app.modules.personal.models import Colaborador
+    from app.modules.seguridad.models import Usuario
+
+    if await session.scalar(select(ValorEmpresa.id)):
+        return
+    personas = {c.nombres: c for c in await session.scalars(select(Colaborador))}
+    if not {"Laura", "Camila", "Andrés", "Julián"} <= set(personas):
+        return
+    laura, camila, andres, julian = (personas[n] for n in ("Laura", "Camila", "Andrés", "Julián"))
+    empresa = laura.empresa_id
+    hoy = date.today()
+    valores = {
+        nombre: ValorEmpresa(empresa_id=empresa, nombre=nombre, descripcion=descripcion, orden=i)
+        for i, (nombre, descripcion) in enumerate(
+            (
+                ("Seguridad primero", "Nos cuidamos y cuidamos a los demás"),
+                ("Servicio", "Resolvemos con amabilidad y a tiempo"),
+                ("Trabajo en equipo", "Logramos más cuando nos apoyamos"),
+                ("Integridad", "Hacemos lo correcto aunque nadie mire"),
+            )
+        )
+    }
+    session.add_all(valores.values())
+    await session.flush()
+    session.add_all(
+        [
+            Reconocimiento(empresa_id=empresa, de_id=camila.id, para_id=andres.id, valor_id=valores["Seguridad primero"].id,
+                           mensaje="Detuvo la tarea en altura al ver el arnés dañado y nos explicó a todos cómo revisarlo.", fecha=hoy - timedelta(days=2)),
+            Reconocimiento(empresa_id=empresa, de_id=laura.id, para_id=julian.id, valor_id=valores["Servicio"].id,
+                           mensaje="Atendió la emergencia del cliente un sábado y dejó todo documentado.", fecha=hoy - timedelta(days=1)),
+            Reconocimiento(empresa_id=empresa, de_id=andres.id, para_id=laura.id, valor_id=valores["Trabajo en equipo"].id,
+                           mensaje="Organizó los turnos de diciembre escuchando a todo el equipo.", fecha=hoy),
+        ]
+    )  # fmt: skip
+    admin = await session.scalar(select(Usuario).order_by(Usuario.created_at))
+    session.add_all(
+        [
+            Comunicado(empresa_id=empresa, titulo="Actualización del reglamento interno de trabajo",
+                       cuerpo="Se actualizó el reglamento interno de trabajo con los cambios de la Ley 2466 de 2025. "
+                              "Léalo en la intranet y confirme su lectura antes del 15 de diciembre.",
+                       categoria="politica", requiere_confirmacion=True, publicado_el=hoy, fijado=True, autor_usuario_id=admin.id),
+            Comunicado(empresa_id=empresa, titulo="Novena navideña y fiesta de fin de año",
+                       cuerpo="Los esperamos el 19 de diciembre a las 4:00 p. m. en la sede principal. ¡Pueden venir con su familia!",
+                       categoria="bienestar", publicado_el=hoy - timedelta(days=3), autor_usuario_id=admin.id),
+        ]
+    )  # fmt: skip
+    reunion = ReunionUnoAUno(jefe_id=laura.id, colaborador_id=camila.id, fecha=hoy - timedelta(days=7),
+                             temas="Avance del curso de alturas y plan de vacaciones",
+                             notas_compartidas="Camila terminará el curso este mes. Revisamos su plan de carrera.")  # fmt: skip
+    reunion.acuerdos = [
+        AcuerdoUnoAUno(descripcion="Inscribirse al curso avanzado de trabajo en alturas", responsable_id=camila.id, fecha_limite=hoy + timedelta(days=10)),
+        AcuerdoUnoAUno(descripcion="Gestionar el presupuesto del curso con Talento Humano", responsable_id=laura.id, fecha_limite=hoy - timedelta(days=1)),
+    ]  # fmt: skip
+    session.add(reunion)
+    solicitud = SolicitudFeedback(solicitante_id=julian.id, evaluador_id=laura.id, fecha=hoy,
+                                  pregunta="¿Cómo te pareció mi informe del mantenimiento preventivo?")  # fmt: skip
+    session.add_all(
+        [
+            solicitud,
+            Feedback(de_id=andres.id, para_id=laura.id, tipo="reconocer", fecha=hoy - timedelta(days=4), compartir_con_jefe=True,
+                     mensaje="Tus reuniones de inicio de semana nos ayudan a planear mejor; gracias por escucharnos."),
+        ]
+    )  # fmt: skip
+    await session.commit()
+    print("Cultura: valores, reconocimientos, 2 comunicados, un 1:1 de Laura con Camila y retroalimentación.")
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
@@ -1166,6 +1239,7 @@ async def main() -> None:
         await _demo_bienestar_comites(session)
         await _demo_expediente(session)
         await _demo_ausencias(session)
+        await _demo_cultura(session)
     await db.cerrar()
 
 

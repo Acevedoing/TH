@@ -28,7 +28,15 @@ from app.modules.comites.models import (  # noqa: F401
     Votante,
 )
 from app.modules.contratos.models import Contrato, Otrosi, Prorroga, Terminacion  # noqa: F401
+from app.modules.cultura.models import (  # noqa: F401
+    Aplauso,
+    Comunicado,
+    LecturaComunicado,
+    Reconocimiento,
+    ValorEmpresa,
+)
 from app.modules.desempeno.models import (  # noqa: F401
+    AcuerdoUnoAUno,
     Brecha,
     Calificacion,
     Ciclo,
@@ -36,7 +44,10 @@ from app.modules.desempeno.models import (  # noqa: F401
     CompetenciaCargo,
     Evaluacion,
     EvaluacionEvaluador,
+    Feedback,
     Objetivo,
+    ReunionUnoAUno,
+    SolicitudFeedback,
 )
 from app.modules.documentos.models import Archivo, SolicitudFirma, TipoDocumento  # noqa: F401
 from app.modules.encuestas.models import (  # noqa: F401

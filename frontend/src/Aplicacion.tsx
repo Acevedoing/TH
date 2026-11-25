@@ -19,6 +19,10 @@ import { DetalleColaborador } from "@/paginas/colaboradores/DetalleColaborador";
 import { Colaboradores } from "@/paginas/colaboradores/Colaboradores";
 import { ImportarColaboradores } from "@/paginas/colaboradores/Importar";
 import { Directorio, Organigrama } from "@/paginas/personas/Personas";
+import { Comunicados } from "@/paginas/cultura/Comunicados";
+import { Reconocimientos } from "@/paginas/cultura/Reconocimientos";
+import { Retroalimentacion, UnoAUno } from "@/paginas/desempeno/Continuo";
+import { PlanesAccion } from "@/paginas/encuestas/Planes";
 import { Contratos } from "@/paginas/contratos/Contratos";
 import { DetalleContrato } from "@/paginas/contratos/DetalleContrato";
 import { Vencimientos } from "@/paginas/contratos/Vencimientos";
@@ -94,6 +98,11 @@ export function Aplicacion() {
             <Route path="colaboradores/importar" element={<ConPermiso permiso="colaboradores:gestionar" alcance="empresa"><ImportarColaboradores /></ConPermiso>} />
             <Route path="directorio" element={<Directorio />} />
             <Route path="organigrama" element={<Organigrama />} />
+            <Route path="reconocimientos" element={<ConPermiso permiso="cultura:participar"><Reconocimientos /></ConPermiso>} />
+            <Route path="comunicados" element={<Comunicados />} />
+            <Route path="uno-a-uno" element={<ConPermiso permiso="desempeno:evaluar"><UnoAUno /></ConPermiso>} />
+            <Route path="retroalimentacion" element={<ConPermiso permiso="desempeno:evaluar"><Retroalimentacion /></ConPermiso>} />
+            <Route path="planes-accion" element={<PlanesAccion />} />
             <Route path="colaboradores/:id" element={<ConPermiso permiso="colaboradores:leer"><DetalleColaborador /></ConPermiso>} />
             <Route path="contratos" element={<ConPermiso permiso="contratos:leer" alcance="equipo"><Contratos /></ConPermiso>} />
             <Route path="contratos/vencimientos" element={<ConPermiso permiso="contratos:leer" alcance="equipo"><Vencimientos /></ConPermiso>} />

@@ -11,9 +11,10 @@ no permita cruzarlas con la participación.
 
 import uuid
 from datetime import date
+from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import Boolean, Date, Enum, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import Boolean, Date, Enum, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
@@ -135,3 +136,41 @@ class ItemRespuestaAnonima(Base):
     valor_num: Mapped[int | None] = mapped_column(Integer)
     opciones: Mapped[list | None] = mapped_column(JSONVariante)
     texto: Mapped[str | None] = mapped_column(Text)
+
+
+class EstadoPlan(StrEnum):
+    ABIERTO = "abierto"
+    CERRADO = "cerrado"
+
+
+class PlanAccion(AuditMixin, Base):
+    """Plan de acción sobre una dimensión con resultado bajo. Solo se crea sobre grupos publicables
+    (con al menos `umbral_minimo_reporte` respuestas) y guarda el resultado de partida como foto."""
+
+    __tablename__ = "plan_accion"
+    __table_args__ = {"schema": "encuesta"}
+
+    aplicacion_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("encuesta.aplicacion.id"), index=True)
+    dimension: Mapped[str] = mapped_column(String(80))
+    segmento: Mapped[str | None] = mapped_column(String(150))  # p. ej. «Operaciones»; None = total
+    favorable_inicial: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    n_respuestas: Mapped[int] = mapped_column(Integer)
+    objetivo: Mapped[str] = mapped_column(Text)
+    responsable_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"), index=True)
+    fecha_limite: Mapped[date] = mapped_column(Date)
+    estado: Mapped[EstadoPlan] = mapped_column(_enum(EstadoPlan), default=EstadoPlan.ABIERTO)
+    cierre: Mapped[str | None] = mapped_column(Text)
+
+    acciones: Mapped[list["AccionPlan"]] = relationship(lazy="selectin", order_by="AccionPlan.fecha_limite")
+
+
+class AccionPlan(AuditMixin, Base):
+    __tablename__ = "accion_plan"
+    __table_args__ = {"schema": "encuesta"}
+
+    plan_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("encuesta.plan_accion.id"), index=True)
+    descripcion: Mapped[str] = mapped_column(Text)
+    responsable_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"), index=True)
+    fecha_limite: Mapped[date] = mapped_column(Date)
+    completada_el: Mapped[date | None] = mapped_column(Date)
+    evidencia: Mapped[str | None] = mapped_column(Text)

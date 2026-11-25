@@ -42,6 +42,9 @@ PERMISOS: dict[str, tuple[str, str]] = {
     "desempeno:evaluar": ("desempeno", "Diligenciar evaluaciones de desempeño"),
     "desempeno:gestionar": ("desempeno", "Configurar ciclos y competencias de desempeño"),
     "notificaciones:administrar": ("notificaciones", "Ejecutar el worker de alertas y ver su bitácora"),
+    "cultura:participar": ("cultura", "Dar reconocimientos y retroalimentación y leer comunicados"),
+    "cultura:gestionar": ("cultura", "Configurar los valores de la empresa y moderar reconocimientos"),
+    "comunicados:gestionar": ("cultura", "Publicar comunicados y consultar su lectura"),
 }
 
 _COLABORADOR = [
@@ -53,6 +56,7 @@ _COLABORADOR = [
     "encuestas:responder",
     "desempeno:evaluar",
     "comites:votar",
+    "cultura:participar",
 ]
 
 # codigo -> (nombre, alcance por defecto, permisos)
@@ -78,6 +82,7 @@ ROLES: dict[str, tuple[str, Alcance, list[str]]] = {
             "sst:leer",
             "parametros:leer",
             "desempeno:evaluar",
+            "cultura:participar",
         ],
     ),
     "HSEQ_SST": (
@@ -111,6 +116,7 @@ ROLES: dict[str, tuple[str, Alcance, list[str]]] = {
             "formacion:leer",
             "desempeno:evaluar",
             "paz_salvo:aprobar",
+            "cultura:participar",
         ],
     ),
     "COLABORADOR": ("Colaborador", Alcance.PROPIO, _COLABORADOR),

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Response, status
 
 from app.core.db import SessionDep
 from app.core.rbac import Alcance, Principal
+from app.modules.desempeno import continuo as c
 from app.modules.desempeno import schemas as s
 from app.modules.desempeno import service
 from app.modules.seguridad.dependencias import requiere
@@ -165,3 +166,84 @@ async def alertas_periodo_prueba(_: Gestionar, session: SessionDep, empresa_id: 
 )
 async def evaluar_periodo_prueba(contrato_id: uuid.UUID, _: Gestionar, session: SessionDep):
     return await service.evaluar_periodo_prueba(session, contrato_id, date.today())
+
+
+# ---------- desempeño continuo: 1:1 ----------
+
+
+@router.get("/uno-a-uno", response_model=list[c.ReunionOut])
+async def reuniones(principal: Evaluar, session: SessionDep, colaborador_id: uuid.UUID | None = None):
+    return await c.listar_reuniones(session, principal, colaborador_id)
+
+
+@router.post("/uno-a-uno", response_model=c.ReunionOut, status_code=status.HTTP_201_CREATED)
+async def agendar(datos: c.ReunionIn, principal: Evaluar, session: SessionDep):
+    return await c.crear_reunion(session, principal, datos)
+
+
+@router.patch("/uno-a-uno/{reunion_id}", response_model=c.ReunionOut)
+async def actualizar_reunion(
+    reunion_id: uuid.UUID, datos: c.ReunionCambios, principal: Evaluar, session: SessionDep
+):
+    return await c.actualizar_reunion(session, principal, reunion_id, datos)
+
+
+@router.post(
+    "/uno-a-uno/{reunion_id}/acuerdos", response_model=c.ReunionOut, status_code=status.HTTP_201_CREATED
+)
+async def agregar_acuerdo(reunion_id: uuid.UUID, datos: c.AcuerdoIn, principal: Evaluar, session: SessionDep):
+    return await c.agregar_acuerdo(session, principal, reunion_id, datos)
+
+
+@router.post("/acuerdos/{acuerdo_id}/cumplir", response_model=c.AcuerdoOut)
+async def cumplir_acuerdo(acuerdo_id: uuid.UUID, principal: Evaluar, session: SessionDep):
+    """Marca (o desmarca) el acuerdo como cumplido."""
+    return await c.cumplir_acuerdo(session, principal, acuerdo_id, date.today())
+
+
+# ---------- desempeño continuo: retroalimentación ----------
+
+
+@router.post("/feedback", response_model=c.FeedbackOut, status_code=status.HTTP_201_CREATED)
+async def dar_feedback(datos: c.FeedbackIn, principal: Evaluar, session: SessionDep):
+    return await c.dar_feedback(session, principal, datos, date.today())
+
+
+@router.get("/feedback/recibido", response_model=list[c.FeedbackOut])
+async def feedback_recibido(principal: Evaluar, session: SessionDep):
+    return await c.mis_feedback(session, principal, recibido=True)
+
+
+@router.get("/feedback/enviado", response_model=list[c.FeedbackOut])
+async def feedback_enviado(principal: Evaluar, session: SessionDep):
+    return await c.mis_feedback(session, principal, recibido=False)
+
+
+@router.get("/feedback/equipo/{colaborador_id}", response_model=list[c.FeedbackOut])
+async def feedback_equipo(
+    colaborador_id: uuid.UUID,
+    principal: Evaluar,
+    session: SessionDep,
+    desde: date | None = None,
+    hasta: date | None = None,
+):
+    """Para el jefe inmediato: la retroalimentación que se autorizó compartirle (insumo de la evaluación)."""
+    return await c.feedback_para_jefe(session, principal, colaborador_id, desde, hasta)
+
+
+@router.post(
+    "/feedback/solicitudes", response_model=list[c.SolicitudOut], status_code=status.HTTP_201_CREATED
+)
+async def solicitar_feedback(datos: c.SolicitudIn, principal: Evaluar, session: SessionDep):
+    return await c.solicitar_feedback(session, principal, datos, date.today())
+
+
+@router.get("/feedback/solicitudes", response_model=list[c.SolicitudOut])
+async def solicitudes_feedback(principal: Evaluar, session: SessionDep, para_mi: bool = True):
+    return await c.solicitudes(session, principal, para_mi)
+
+
+@router.post("/feedback/solicitudes/{solicitud_id}/declinar", status_code=status.HTTP_204_NO_CONTENT)
+async def declinar_feedback(solicitud_id: uuid.UUID, principal: Evaluar, session: SessionDep):
+    await c.declinar(session, principal, solicitud_id)
+    return _vacio()

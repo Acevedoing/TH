@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, Check, ChevronRight, ClipboardCheck, FileSignature, MessageSquareHeart, Target, UserCheck, Vote, X } from "lucide-react";
+import { CalendarClock, Check, ChevronRight, CircleDot, ClipboardCheck, ClipboardList, FileSignature, Megaphone, MessageSquareHeart, MessagesSquare, Repeat2, Target, UserCheck, Vote, X } from "lucide-react";
 import type { ComponentType } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -21,6 +21,10 @@ const ICONOS: Record<Pendiente["tipo"], ComponentType<{ className?: string }>> =
   votacion: Vote,
   proceso: UserCheck,
   periodo_prueba: Target,
+  comunicado: Megaphone,
+  solicitud_feedback: MessagesSquare,
+  acuerdo_1a1: Repeat2,
+  accion_plan: ClipboardList,
 };
 
 export function usePendientes() {
@@ -33,7 +37,7 @@ export function usePendientes() {
 }
 
 function Fila({ p }: { p: Pendiente }) {
-  const Icono = ICONOS[p.tipo];
+  const Icono = ICONOS[p.tipo] ?? CircleDot; // un tipo nuevo del backend nunca debe romper la bandeja
   const decidir = useAccion(
     async (aprobar: boolean) => {
       let comentario: string | undefined;

@@ -1,7 +1,12 @@
 import {
   ArrowLeftRight,
   BellRing,
+  Award,
   ChevronDown,
+  ClipboardList,
+  Megaphone,
+  MessagesSquare,
+  Repeat2,
   Contact,
   Network,
   ClipboardCheck,
@@ -64,6 +69,9 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
       { a: "/mi-formacion", titulo: "Mi formación", icono: GraduationCap, propio: true },
       { a: "/mis-evaluaciones", titulo: "Mis evaluaciones", icono: Target, permiso: ["desempeno:evaluar"], propio: true },
       { a: "/mis-encuestas", titulo: "Mis encuestas", icono: MessageSquareHeart, propio: true },
+      { a: "/comunicados", titulo: "Comunicados", icono: Megaphone, permiso: ["cultura:participar"], propio: true },
+      { a: "/retroalimentacion", titulo: "Retroalimentación", icono: MessagesSquare, permiso: ["desempeno:evaluar"], propio: true },
+      { a: "/uno-a-uno", titulo: "Conversaciones 1:1", icono: Repeat2, permiso: ["desempeno:evaluar"], propio: true },
       { a: "/votaciones", titulo: "Votaciones", icono: Vote, permiso: ["comites:votar"], propio: true },
     ],
   },
@@ -72,6 +80,7 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
     items: [
       { a: "/directorio", titulo: "Directorio", icono: Contact },
       { a: "/organigrama", titulo: "Organigrama", icono: Network },
+      { a: "/reconocimientos", titulo: "Reconocimientos", icono: Award, permiso: ["cultura:participar"] },
     ],
   },
   {
@@ -99,6 +108,8 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
     items: [
       { a: "/formacion", titulo: "Formación", icono: GraduationCap, permiso: ["formacion:gestionar", "empresa"] },
       { a: "/encuestas", titulo: "Encuestas y clima", icono: MessageSquareHeart, permiso: ["encuestas:gestionar", "empresa"] },
+      { a: "/planes-accion", titulo: "Planes de acción", icono: ClipboardList, permiso: ["encuesta_resultado:ver", "empresa"] },
+      { a: "/comunicados", titulo: "Comunicados", icono: Megaphone, permiso: ["comunicados:gestionar", "empresa"] },
       { a: "/desempeno", titulo: "Desempeño", icono: Target, permiso: ["desempeno:gestionar", "empresa"] },
       { a: "/bienestar", titulo: "Bienestar", icono: PartyPopper, permiso: ["bienestar:gestionar", "empresa"] },
       { a: "/rotacion", titulo: "Rotación y retención", icono: TrendingDown, permiso: ["analitica:ver", "empresa"] },

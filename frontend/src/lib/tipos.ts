@@ -1213,7 +1213,7 @@ export interface CasoConvivencia {
 // ---------- inicio, pendientes y autoservicio ----------
 
 export interface Pendiente {
-  tipo: "aprobar_novedad" | "paz_salvo" | "firma" | "encuesta" | "evaluacion" | "consolidar" | "votacion" | "proceso" | "periodo_prueba";
+  tipo: "aprobar_novedad" | "paz_salvo" | "firma" | "encuesta" | "evaluacion" | "consolidar" | "votacion" | "proceso" | "periodo_prueba" | "comunicado" | "solicitud_feedback" | "acuerdo_1a1" | "accion_plan";
   grupo: "Para mí" | "Aprobaciones" | "Gestión";
   id: string;
   titulo: string;
@@ -1325,4 +1325,153 @@ export interface ResultadoImportacion {
   con_errores: number;
   importadas: number;
   filas: FilaImportacion[];
+}
+
+// ---------- cultura y desempeño continuo (etapa 2C) ----------
+
+export interface ValorEmpresa {
+  id: string;
+  nombre: string;
+  descripcion: string | null;
+  orden: number;
+}
+
+export interface Reconocimiento {
+  id: string;
+  de_id: string;
+  de_nombre: string;
+  para_id: string;
+  para_nombre: string;
+  valor: string | null;
+  mensaje: string;
+  fecha: string;
+  aplausos: number;
+  aplaudido: boolean;
+  oculto: boolean;
+}
+
+export interface ResumenReconocimientos {
+  total: number;
+  personas_reconocidas: number;
+  personas_que_reconocen: number;
+  por_valor: Record<string, number>;
+}
+
+export interface Comunicado {
+  id: string;
+  titulo: string;
+  cuerpo: string;
+  categoria: "general" | "politica" | "sst" | "bienestar" | "urgente";
+  area_id: string | null;
+  sede_id: string | null;
+  requiere_confirmacion: boolean;
+  publicado_el: string;
+  vence_el: string | null;
+  fijado: boolean;
+  leido_at: string | null;
+  confirmado_at: string | null;
+  audiencia: number | null;
+  leidos: number | null;
+  confirmados: number | null;
+}
+
+export interface PendienteLectura {
+  colaborador_id: string;
+  nombre: string;
+  leido: boolean;
+}
+
+export interface Celebracion {
+  colaborador_id: string;
+  nombre: string;
+  cargo: string | null;
+  fecha: string;
+  anios: number;
+}
+
+export interface AcuerdoUnoAUno {
+  id: string;
+  descripcion: string;
+  responsable_id: string;
+  fecha_limite: string | null;
+  cumplido_el: string | null;
+}
+
+export interface ReunionUnoAUno {
+  id: string;
+  jefe_id: string;
+  jefe_nombre: string;
+  colaborador_id: string;
+  colaborador_nombre: string;
+  fecha: string;
+  temas: string | null;
+  notas_compartidas: string | null;
+  notas_privadas: string | null;
+  soy_jefe: boolean;
+  acuerdos: AcuerdoUnoAUno[];
+}
+
+export interface Retroalimentacion {
+  id: string;
+  de_id: string;
+  de_nombre: string;
+  para_id: string;
+  para_nombre: string;
+  tipo: "reconocer" | "mejorar";
+  mensaje: string;
+  compartir_con_jefe: boolean;
+  fecha: string;
+  pregunta: string | null;
+}
+
+export interface SolicitudRetroalimentacion {
+  id: string;
+  solicitante_id: string;
+  solicitante_nombre: string;
+  evaluador_id: string;
+  evaluador_nombre: string;
+  pregunta: string;
+  fecha: string;
+  estado: "pendiente" | "respondida" | "declinada";
+}
+
+export interface DimensionEncuesta {
+  segmento: string;
+  dimension: string;
+  favorable: string | null;
+  n: number;
+  bajo: boolean;
+}
+
+export interface AccionPlan {
+  id: string;
+  descripcion: string;
+  responsable_id: string;
+  responsable_nombre: string;
+  fecha_limite: string;
+  completada_el: string | null;
+  evidencia: string | null;
+}
+
+export interface PlanAccion {
+  id: string;
+  aplicacion_id: string;
+  encuesta: string;
+  dimension: string;
+  segmento: string | null;
+  favorable_inicial: string | null;
+  n_respuestas: number;
+  objetivo: string;
+  responsable_id: string;
+  responsable_nombre: string;
+  fecha_limite: string;
+  estado: "abierto" | "cerrado";
+  cierre: string | null;
+  avance: number;
+  acciones: AccionPlan[];
+}
+
+export interface Aplausos {
+  aplausos: number;
+  aplaudido: boolean;
 }

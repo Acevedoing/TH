@@ -56,7 +56,7 @@ async def puede(session: AsyncSession, principal: Principal, colaborador_id: uui
     return await session.scalar(consulta) is not None
 
 
-async def _empresa_directorio(
+async def empresa_del_usuario(
     session: AsyncSession, principal: Principal, empresa_id: uuid.UUID | None
 ) -> uuid.UUID:
     """Quien no gestiona toda la empresa solo consulta el directorio de la empresa donde trabaja."""
@@ -94,7 +94,7 @@ def _consulta_directorio(empresa_id: uuid.UUID):
 async def directorio(
     session: AsyncSession, principal: Principal, empresa_id: uuid.UUID | None, buscar: str | None
 ) -> list[s.Persona]:
-    empresa = await _empresa_directorio(session, principal, empresa_id)
+    empresa = await empresa_del_usuario(session, principal, empresa_id)
     consulta = _consulta_directorio(empresa)
     if buscar and buscar.strip():
         patron = f"%{buscar.strip().lower()}%"
