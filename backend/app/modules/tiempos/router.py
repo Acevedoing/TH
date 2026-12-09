@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Response, status
 from app.core.db import SessionDep
 from app.core.rbac import Alcance, Principal
 from app.modules.seguridad.dependencias import PrincipalDep, requiere
-from app.modules.tiempos import prenomina, service
+from app.modules.tiempos import asistencia, prenomina, service
 from app.modules.tiempos import schemas as s
 from app.modules.tiempos.models import EstadoSolicitud
 
@@ -17,6 +17,8 @@ Leer = Annotated[Principal, Depends(requiere("novedades:leer"))]
 Incapacidades = Annotated[Principal, Depends(requiere("incapacidades:gestionar"))]
 Horas = Annotated[Principal, Depends(requiere("horas:registrar"))]
 Prenomina = Annotated[Principal, Depends(requiere("prenomina:gestionar", Alcance.EMPRESA))]
+Marcar = Annotated[Principal, Depends(requiere("asistencia:marcar"))]
+GestionarAsistencia = Annotated[Principal, Depends(requiere("asistencia:gestionar", Alcance.EMPRESA))]
 
 
 # ---------- novedades ----------
@@ -164,3 +166,66 @@ async def ausencias(
     principal: Leer, session: SessionDep, desde: date, hasta: date, empresa_id: uuid.UUID | None = None
 ):
     return await service.ausencias(session, principal, empresa_id, desde, hasta)
+
+
+# ---------- asistencia (marcación) ----------
+
+
+@router.get("/puntos-marcacion", response_model=list[asistencia.PuntoOut])
+async def puntos_marcacion(_: PrincipalDep, session: SessionDep, empresa_id: uuid.UUID):
+    return await asistencia.listar_puntos(session, empresa_id)
+
+
+@router.post("/puntos-marcacion", response_model=asistencia.PuntoOut, status_code=status.HTTP_201_CREATED)
+async def crear_punto(datos: asistencia.PuntoIn, _: GestionarAsistencia, session: SessionDep):
+    return await asistencia.crear_punto(session, datos)
+
+
+@router.delete("/puntos-marcacion/{punto_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def retirar_punto(punto_id: uuid.UUID, _: GestionarAsistencia, session: SessionDep):
+    await asistencia.retirar_punto(session, punto_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/puntos-marcacion/{punto_id}/qr", response_model=asistencia.QrMarcacion)
+async def qr_punto(punto_id: uuid.UUID, _: GestionarAsistencia, session: SessionDep):
+    """QR que cambia cada 2 minutos, para proyectar en la pantalla del punto."""
+    return await asistencia.qr_punto(session, punto_id)
+
+
+@router.post("/marcaciones", response_model=asistencia.MarcacionOut, status_code=status.HTTP_201_CREATED)
+async def marcar(datos: asistencia.MarcarIn, principal: Marcar, session: SessionDep):
+    return await asistencia.marcar(session, principal, datos)
+
+
+@router.get("/marcaciones/mias", response_model=asistencia.EstadoMarcacion)
+async def mis_marcas(principal: Marcar, session: SessionDep, desde: date, hasta: date):
+    return await asistencia.mis_marcas(session, principal, desde, hasta)
+
+
+@router.post(
+    "/marcaciones/manual", response_model=asistencia.MarcacionOut, status_code=status.HTTP_201_CREATED
+)
+async def marcar_manual(datos: asistencia.MarcaManualIn, principal: Horas, session: SessionDep):
+    """Corrección de una marca olvidada: queda quién la registró y por qué."""
+    return await asistencia.marcar_manual(session, principal, datos)
+
+
+@router.post("/marcaciones/{marca_id}/anular", response_model=asistencia.MarcacionOut)
+async def anular_marca(
+    marca_id: uuid.UUID, datos: asistencia.AnularIn, principal: Horas, session: SessionDep
+):
+    return await asistencia.anular(session, principal, marca_id, datos)
+
+
+@router.get("/jornadas", response_model=list[asistencia.JornadaOut])
+async def jornadas(
+    principal: Leer, session: SessionDep, desde: date, hasta: date, colaborador_id: uuid.UUID | None = None
+):
+    return await asistencia.jornadas(session, principal, desde, hasta, colaborador_id)
+
+
+@router.post("/jornadas/aprobar", response_model=asistencia.JornadaOut)
+async def aprobar_jornada(datos: asistencia.AprobarIn, principal: Horas, session: SessionDep):
+    """Genera los registros de horas de la jornada (recargos y, si se autorizan, horas extra)."""
+    return await asistencia.aprobar(session, principal, datos)

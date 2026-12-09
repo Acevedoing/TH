@@ -461,7 +461,17 @@ async def _horas_extra(session: AsyncSession, colaborador_id: uuid.UUID, desde: 
 
 async def registrar_horas(session: AsyncSession, principal: Principal, datos: s.HorasIn) -> RegistroHoras:
     colaborador = await obtener_visible(session, principal, datos.colaborador_id, "horas:registrar")
-    await comun.contrato_que_cubre(session, colaborador.id, datos.fecha, datos.fecha)
+    registro = await registrar_horas_sin_confirmar(session, colaborador.id, datos)
+    await session.commit()
+    return registro
+
+
+async def registrar_horas_sin_confirmar(
+    session: AsyncSession, colaborador_id: uuid.UUID, datos: s.HorasIn
+) -> RegistroHoras:
+    """Clasifica y valida los topes legales sin confirmar la transacción (la aprobación de una
+    jornada marcada registra varios tramos de una vez)."""
+    await comun.contrato_que_cubre(session, colaborador_id, datos.fecha, datos.fecha)
 
     inicio, fin = reglas_jornada.intervalo(datos.fecha, datos.hora_inicio, datos.hora_fin)
     if fin - inicio > timedelta(hours=16):
@@ -477,8 +487,8 @@ async def registrar_horas(session: AsyncSession, principal: Principal, datos: s.
         max_semana = await comun.numero(session, C.HE_MAX_SEMANALES, datos.fecha)
         semana = comun.lunes(datos.fecha)
         errores = reglas_jornada.validar_limite_extras(
-            await _horas_extra(session, colaborador.id, datos.fecha, datos.fecha) + total,
-            await _horas_extra(session, colaborador.id, semana, semana + timedelta(days=6)) + total,
+            await _horas_extra(session, colaborador_id, datos.fecha, datos.fecha) + total,
+            await _horas_extra(session, colaborador_id, semana, semana + timedelta(days=6)) + total,
             max_dia,
             max_semana,
         )
@@ -487,7 +497,7 @@ async def registrar_horas(session: AsyncSession, principal: Principal, datos: s.
 
     p = params[datos.fecha]
     registro = RegistroHoras(
-        colaborador_id=colaborador.id,
+        colaborador_id=colaborador_id,
         fecha=datos.fecha,
         hora_inicio=datos.hora_inicio,
         hora_fin=datos.hora_fin,
@@ -508,7 +518,7 @@ async def registrar_horas(session: AsyncSession, principal: Principal, datos: s.
         },
     )
     session.add(registro)
-    await session.commit()
+    await session.flush()
     return registro
 
 

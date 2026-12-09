@@ -1200,6 +1200,56 @@ async def _demo_cultura(session) -> None:
     print("Cultura: valores, reconocimientos, 2 comunicados, un 1:1 de Laura con Camila y retroalimentación.")
 
 
+async def _demo_asistencia(session) -> None:
+    """Un punto de marcación y las marcas de la última semana del equipo técnico."""
+    from datetime import datetime, time
+    from zoneinfo import ZoneInfo
+
+    from sqlalchemy import select
+
+    from app.modules.personal.models import Colaborador
+    from app.modules.tiempos.models import Marcacion, PuntoMarcacion
+
+    if await session.scalar(select(PuntoMarcacion.id)):
+        return
+    personas = {c.nombres: c for c in await session.scalars(select(Colaborador))}
+    if not {"Camila", "Andrés", "Julián"} <= set(personas):
+        return
+    punto = PuntoMarcacion(empresa_id=personas["Camila"].empresa_id, nombre="Portería sede principal",
+                           latitud=Decimal("4.609700"), longitud=Decimal("-74.081700"), radio_m=150)  # fmt: skip
+    session.add(punto)
+    await session.flush()
+    bogota, utc = ZoneInfo("America/Bogota"), ZoneInfo("UTC")
+
+    def instante(dia: date, hora: time) -> datetime:
+        return datetime.combine(dia, hora, tzinfo=bogota).astimezone(utc)
+
+    hoy = date.today()
+    dias = [hoy - timedelta(days=n) for n in range(1, 8) if (hoy - timedelta(days=n)).weekday() < 5]
+    for i, dia in enumerate(sorted(dias)):
+        salidas = {
+            "Camila": time(17, 10) if i in (1, 3) else time(16, 24),
+            "Andrés": time(16, 24),
+            "Julián": time(18, 0) if i == 2 else time(16, 24),
+        }
+        for nombre, salida in salidas.items():
+            c = personas[nombre].id
+            marcas = [
+                ("entrada", time(7, 0), "qr"),
+                ("salida", time(12, 0), "gps"),
+                ("entrada", time(13, 0), "gps"),
+            ]
+            if not (nombre == "Andrés" and dia == max(dias)):  # olvidó marcar la salida
+                marcas.append(("salida", salida, "gps"))
+            for tipo, hora, metodo in marcas:
+                session.add(Marcacion(colaborador_id=c, tipo=tipo, instante=instante(dia, hora), metodo=metodo, punto_id=punto.id,
+                                      distancia_m=35 if metodo == "gps" else None))  # fmt: skip
+    await session.commit()
+    print(
+        "Asistencia: punto de marcación y marcas de la última semana (con horas de más y una salida olvidada)."
+    )
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
@@ -1240,6 +1290,7 @@ async def main() -> None:
         await _demo_expediente(session)
         await _demo_ausencias(session)
         await _demo_cultura(session)
+        await _demo_asistencia(session)
     await db.cerrar()
 
 

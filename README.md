@@ -129,5 +129,9 @@ python -m venv .venv
 | GET/POST/DELETE | `/api/v1/cultura/valores` · `/cultura/reconocimientos` · `/{id}/aplauso` · `/{id}/ocultar` · `/reconocimientos/resumen` · `/cultura/celebraciones` | `cultura:participar`; valores, moderación y resumen con `cultura:gestionar` (empresa) |
 | GET/POST/DELETE | `/api/v1/cultura/comunicados/mios` · `/{id}/leer` · `/{id}/confirmar` · `/cultura/comunicados` · `/{id}/pendientes` | lectura con `cultura:participar`; publicar y seguimiento con `comunicados:gestionar` (empresa) |
 | GET/POST | `/api/v1/encuestas/aplicaciones/{id}/dimensiones` · `/aplicaciones/{id}/planes` · `/encuestas/planes[/mios]` · `/planes/{id}/acciones` · `/acciones/{id}/completar` · `/planes/{id}/cerrar` | diagnóstico con `encuesta_resultado:ver`; crear con `encuestas:gestionar`; acciones y cierre también el responsable |
+| GET/POST/DELETE | `/api/v1/tiempos/puntos-marcacion` · `/{id}/qr` | listar: autenticado; crear, retirar y QR: `asistencia:gestionar` (empresa) |
+| GET/POST | `/api/v1/tiempos/marcaciones` · `/marcaciones/mias` · `/marcaciones/manual` · `/marcaciones/{id}/anular` | marcar: `asistencia:marcar`; manual y anular: `horas:registrar` en su alcance |
+| GET/POST | `/api/v1/tiempos/jornadas` · `/jornadas/aprobar` | ver: `novedades:leer`; aprobar: `horas:registrar` (nunca la propia) |
+| GET | `/api/v1/analitica/tablero?empresa_id&desde&hasta&area_id` | `analitica:ver` (empresa) |
 | GET/POST/PATCH | `/api/v1/desempeno/uno-a-uno` · `/uno-a-uno/{id}/acuerdos` · `/acuerdos/{id}/cumplir` · `/desempeno/feedback` · `/feedback/{recibido,enviado}` · `/feedback/equipo/{id}` · `/feedback/solicitudes` | `desempeno:evaluar`; el 1:1 lo agenda el jefe del contrato vigente; `/feedback/equipo` solo el jefe inmediato |
 | GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

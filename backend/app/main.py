@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.db import db
 from app.core.errors import registrar_manejadores
+from app.modules.analitica.router import router as tablero_router
 from app.modules.bienestar.router import router as bienestar_router
 from app.modules.ciclo_vida.router import analitica_router
 from app.modules.ciclo_vida.router import router as ciclo_vida_router
@@ -81,6 +82,7 @@ def crear_app() -> FastAPI:
         encuestas_router,
         ciclo_vida_router,
         analitica_router,
+        tablero_router,
         sst_router,
         desempeno_router,
         notificaciones_router,

@@ -45,6 +45,8 @@ PERMISOS: dict[str, tuple[str, str]] = {
     "cultura:participar": ("cultura", "Dar reconocimientos y retroalimentación y leer comunicados"),
     "cultura:gestionar": ("cultura", "Configurar los valores de la empresa y moderar reconocimientos"),
     "comunicados:gestionar": ("cultura", "Publicar comunicados y consultar su lectura"),
+    "asistencia:marcar": ("tiempos", "Marcar entrada y salida"),
+    "asistencia:gestionar": ("tiempos", "Configurar los puntos de marcación y su QR"),
 }
 
 _COLABORADOR = [
@@ -57,6 +59,7 @@ _COLABORADOR = [
     "desempeno:evaluar",
     "comites:votar",
     "cultura:participar",
+    "asistencia:marcar",
 ]
 
 # codigo -> (nombre, alcance por defecto, permisos)
@@ -117,6 +120,7 @@ ROLES: dict[str, tuple[str, Alcance, list[str]]] = {
             "desempeno:evaluar",
             "paz_salvo:aprobar",
             "cultura:participar",
+            "asistencia:marcar",
         ],
     ),
     "COLABORADOR": ("Colaborador", Alcance.PROPIO, _COLABORADOR),

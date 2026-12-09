@@ -23,6 +23,8 @@ import { Comunicados } from "@/paginas/cultura/Comunicados";
 import { Reconocimientos } from "@/paginas/cultura/Reconocimientos";
 import { Retroalimentacion, UnoAUno } from "@/paginas/desempeno/Continuo";
 import { PlanesAccion } from "@/paginas/encuestas/Planes";
+import { Jornadas, Marcar, PantallaPunto } from "@/paginas/tiempos/Asistencia";
+import { TableroAnaliticaPagina } from "@/paginas/analitica/Tablero";
 import { Contratos } from "@/paginas/contratos/Contratos";
 import { DetalleContrato } from "@/paginas/contratos/DetalleContrato";
 import { Vencimientos } from "@/paginas/contratos/Vencimientos";
@@ -128,6 +130,10 @@ export function Aplicacion() {
             <Route path="asistencia/:id" element={<RegistrarAsistencia />} />
             <Route path="formacion" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><Formacion /></ConPermiso>} />
             <Route path="formacion/sesiones/:id" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><DetalleSesion /></ConPermiso>} />
+            <Route path="marcar" element={<ConPermiso permiso="asistencia:marcar"><Marcar /></ConPermiso>} />
+            <Route path="jornadas" element={<ConPermiso permiso="novedades:leer" alcance="equipo"><Jornadas /></ConPermiso>} />
+            <Route path="puntos-marcacion/:id/pantalla" element={<ConPermiso permiso="asistencia:gestionar" alcance="empresa"><PantallaPunto /></ConPermiso>} />
+            <Route path="analitica" element={<ConPermiso permiso="analitica:ver" alcance="empresa"><TableroAnaliticaPagina /></ConPermiso>} />
             <Route path="formacion/sesiones/:id/qr" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><ProyectarQr /></ConPermiso>} />
             <Route path="documentos" element={<ConPermiso permiso="colaboradores:gestionar" alcance="empresa"><Documentos /></ConPermiso>} />
             <Route path="incapacidades" element={<ConPermiso permiso="novedades:leer" alcance="equipo"><Incapacidades /></ConPermiso>} />

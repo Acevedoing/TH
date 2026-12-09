@@ -21,7 +21,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.db import Base
 from app.reglas_legales.incapacidades import Origen
 from app.shared.ids import uuid7
-from app.shared.models import AuditMixin
+from app.shared.models import AuditMixin, SoftDeleteMixin
 from app.shared.types import FechaHoraUTC, JSONVariante, TextoCifrado
 
 _ESQUEMA = {"schema": "tiempos"}
@@ -175,3 +175,54 @@ class PrenominaItem(Base):
     detalle: Mapped[str] = mapped_column(String(200))
     origen_tipo: Mapped[str] = mapped_column(String(30))
     origen_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+
+
+# ======================= asistencia (marcación) =======================
+
+
+class PuntoMarcacion(AuditMixin, SoftDeleteMixin, Base):
+    """Lugar donde se marca: muestra un QR rotativo y, si tiene coordenadas, define una geocerca."""
+
+    __tablename__ = "punto_marcacion"
+    __table_args__ = _ESQUEMA
+
+    empresa_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizacion.empresa.id"), index=True)
+    sede_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("organizacion.sede.id"))
+    nombre: Mapped[str] = mapped_column(String(120))
+    latitud: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+    longitud: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+    radio_m: Mapped[int | None] = mapped_column(Integer)  # geocerca; sin coordenadas solo se marca por QR
+
+
+class Marcacion(AuditMixin, Base):
+    """Marca de entrada o salida. Por minimización de datos (Ley 1581) no se guardan las coordenadas
+    del teléfono: solo el punto y la distancia a él."""
+
+    __tablename__ = "marcacion"
+    __table_args__ = _ESQUEMA
+
+    colaborador_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"), index=True)
+    tipo: Mapped[str] = mapped_column(String(8))  # entrada | salida
+    instante: Mapped[datetime] = mapped_column(FechaHoraUTC, index=True)
+    metodo: Mapped[str] = mapped_column(String(8))  # qr | gps | manual
+    punto_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tiempos.punto_marcacion.id"))
+    distancia_m: Mapped[int | None] = mapped_column(Integer)
+    registrada_por: Mapped[uuid.UUID | None] = mapped_column(Uuid)  # usuario, en las manuales
+    motivo: Mapped[str | None] = mapped_column(Text)
+    anulada: Mapped[bool] = mapped_column(Boolean, default=False)
+    motivo_anulacion: Mapped[str | None] = mapped_column(Text)
+
+
+class JornadaAprobada(AuditMixin, Base):
+    """Jornada marcada que el jefe aprobó: genera los registros de horas (recargos y extras)."""
+
+    __tablename__ = "jornada_aprobada"
+    __table_args__ = (UniqueConstraint("colaborador_id", "fecha"), _ESQUEMA)
+
+    colaborador_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"), index=True)
+    fecha: Mapped[date] = mapped_column(Date)
+    horas_trabajadas: Mapped[Decimal] = mapped_column(Numeric(6, 2))
+    horas_extra: Mapped[Decimal] = mapped_column(Numeric(6, 2))
+    extra_autorizada: Mapped[bool] = mapped_column(Boolean)
+    registros: Mapped[list] = mapped_column(JSONVariante)  # ids de registro_horas generados
+    aprobada_por: Mapped[uuid.UUID] = mapped_column(Uuid)

@@ -1213,7 +1213,7 @@ export interface CasoConvivencia {
 // ---------- inicio, pendientes y autoservicio ----------
 
 export interface Pendiente {
-  tipo: "aprobar_novedad" | "paz_salvo" | "firma" | "encuesta" | "evaluacion" | "consolidar" | "votacion" | "proceso" | "periodo_prueba" | "comunicado" | "solicitud_feedback" | "acuerdo_1a1" | "accion_plan";
+  tipo: "aprobar_novedad" | "paz_salvo" | "firma" | "encuesta" | "evaluacion" | "consolidar" | "votacion" | "proceso" | "periodo_prueba" | "comunicado" | "solicitud_feedback" | "acuerdo_1a1" | "accion_plan" | "jornada";
   grupo: "Para mí" | "Aprobaciones" | "Gestión";
   id: string;
   titulo: string;
@@ -1474,4 +1474,62 @@ export interface PlanAccion {
 export interface Aplausos {
   aplausos: number;
   aplaudido: boolean;
+}
+
+// ---------- asistencia y analítica (etapa 2D) ----------
+
+export interface PuntoMarcacion {
+  id: string;
+  empresa_id: string;
+  sede_id: string | null;
+  nombre: string;
+  latitud: string | null;
+  longitud: string | null;
+  radio_m: number | null;
+}
+
+export interface Marcacion {
+  id: string;
+  colaborador_id: string;
+  tipo: "entrada" | "salida";
+  instante: string;
+  hora_local: string;
+  metodo: "qr" | "gps" | "manual";
+  punto: string | null;
+  distancia_m: number | null;
+  motivo: string | null;
+  anulada: boolean;
+}
+
+export interface EstadoMarcacion {
+  dentro: boolean;
+  siguiente: "entrada" | "salida";
+  marcas: Marcacion[];
+}
+
+export interface JornadaMarcada {
+  colaborador_id: string;
+  colaborador_nombre: string;
+  fecha: string;
+  intervalos: [string, string][];
+  horas: string;
+  ordinarias: string | null;
+  extra: string;
+  incompleta: boolean;
+  observaciones: string[];
+  aprobada: boolean;
+  extra_autorizada: boolean | null;
+}
+
+export interface TableroAnalitica {
+  desde: string;
+  hasta: string;
+  area: string | null;
+  planta: { activos: number; ingresos: number; retiros: number; antiguedad_promedio_anios: string | null; por_area: Record<string, number>; por_tipo_contrato: Record<string, number>; por_sexo: Record<string, number> };
+  rotacion: { planta_inicio: number; planta_fin: number; retiros: number; voluntarios: number; ir: string | null; ir_voluntaria: string | null };
+  ausentismo: { horas_programadas: string; horas_ausencia: string; ia: string | null; por_causa: Record<string, string>; eventos: number; dias_incapacidad: number };
+  formacion: { requisitos: number; al_dia: number; por_vencer: number; vencidos: number; cumplimiento: string | null };
+  clima: { encuesta: string | null; hasta: string | null; respuestas: number; favorable: string | null; enps: string | null; aviso: string | null };
+  asistencia: { jornadas_aprobadas: number; horas_extra_aprobadas: string; marcas_manuales: number };
+  tendencia: { etiqueta: string; planta: number; retiros: number; ir: string | null; ia: string | null }[];
 }

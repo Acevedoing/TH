@@ -27,6 +27,7 @@ from app.modules.organizacion.models import Area, Cargo, Sede
 from app.modules.parametros.models import Smlmv
 from app.modules.personal.models import Colaborador, EntidadSS, PoliticaDatosVersion
 from app.modules.seguridad.models import Usuario
+from app.modules.tiempos import asistencia
 from app.modules.tiempos import service as tiempos
 
 AREAS = {"TH": "Talento Humano", "JEFE": "Jefe inmediato", "TI": "Tecnología", "HSEQ": "HSEQ / SST",
@@ -69,6 +70,20 @@ async def pendientes(
                     urgente=n.fecha_inicio <= hoy,
                     enlace="/novedades",
                     acciones=["aprobar", "rechazar"],
+                )
+            )
+
+    if principal.tiene("horas:registrar", Alcance.EQUIPO):
+        for j in await asistencia.por_aprobar(session, principal, hoy):
+            items.append(
+                s.Pendiente(
+                    tipo="jornada",
+                    grupo="Aprobaciones",
+                    id=uuid.uuid5(uuid.NAMESPACE_OID, f"{j.colaborador_id}:{j.fecha}"),
+                    titulo=f"{j.colaborador_nombre}: {j.extra.normalize():f} h por encima de la jornada",
+                    detalle=f"{_f(j.fecha)} · {j.horas.normalize():f} h trabajadas",
+                    fecha=j.fecha,
+                    enlace="/jornadas",
                 )
             )
 

@@ -2,7 +2,10 @@ import {
   ArrowLeftRight,
   BellRing,
   Award,
+  BarChart3,
   ChevronDown,
+  Fingerprint,
+  Timer,
   ClipboardList,
   Megaphone,
   MessagesSquare,
@@ -64,6 +67,7 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
     titulo: "Mi espacio",
     items: [
       { a: "/mi-ficha", titulo: "Mi ficha", icono: UserRound, propio: true },
+      { a: "/marcar", titulo: "Marcar asistencia", icono: Fingerprint, permiso: ["asistencia:marcar"], propio: true },
       { a: "/novedades", titulo: "Vacaciones y permisos", icono: CalendarDays, permiso: ["novedades:solicitar"] },
       { a: "/firmas", titulo: "Mis firmas", icono: PenLine, propio: true },
       { a: "/mi-formacion", titulo: "Mi formación", icono: GraduationCap, propio: true },
@@ -97,6 +101,7 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
   {
     titulo: "Tiempos",
     items: [
+      { a: "/jornadas", titulo: "Asistencia", icono: Timer, permiso: ["novedades:leer", "equipo"] },
       { a: "/calendario", titulo: "Calendario del equipo", icono: CalendarRange, permiso: ["novedades:leer", "equipo"] },
       { a: "/incapacidades", titulo: "Incapacidades", icono: HeartPulse, permiso: ["novedades:leer", "equipo"] },
       { a: "/horas", titulo: "Horas extra y recargos", icono: Clock, permiso: ["novedades:leer", "equipo"] },
@@ -112,6 +117,7 @@ const SECCIONES: { titulo: string; items: Item[] }[] = [
       { a: "/comunicados", titulo: "Comunicados", icono: Megaphone, permiso: ["comunicados:gestionar", "empresa"] },
       { a: "/desempeno", titulo: "Desempeño", icono: Target, permiso: ["desempeno:gestionar", "empresa"] },
       { a: "/bienestar", titulo: "Bienestar", icono: PartyPopper, permiso: ["bienestar:gestionar", "empresa"] },
+      { a: "/analitica", titulo: "Analítica de personas", icono: BarChart3, permiso: ["analitica:ver", "empresa"] },
       { a: "/rotacion", titulo: "Rotación y retención", icono: TrendingDown, permiso: ["analitica:ver", "empresa"] },
     ],
   },
@@ -195,7 +201,7 @@ export function Plantilla() {
     { a: "/", titulo: "Inicio", icono: Home },
     { a: "/pendientes", titulo: "Pendientes", icono: Inbox },
     ...(puede("novedades:solicitar") ? [{ a: "/novedades", titulo: "Solicitar", icono: CalendarDays }] : []),
-    ...(directorio ? [{ a: "/directorio", titulo: "Personas", icono: Contact }] : []),
+    ...(me?.colaborador_id && puede("asistencia:marcar") ? [{ a: "/marcar", titulo: "Marcar", icono: Fingerprint }] : directorio ? [{ a: "/directorio", titulo: "Personas", icono: Contact }] : []),
     ...(ficha ? [{ a: ficha, titulo: "Mi ficha", icono: UserRound }] : []),
   ];
 

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, Check, ChevronRight, CircleDot, ClipboardCheck, ClipboardList, FileSignature, Megaphone, MessageSquareHeart, MessagesSquare, Repeat2, Target, UserCheck, Vote, X } from "lucide-react";
+import { CalendarClock, Check, Clock, ChevronRight, CircleDot, ClipboardCheck, ClipboardList, FileSignature, Megaphone, MessageSquareHeart, MessagesSquare, Repeat2, Target, UserCheck, Vote, X } from "lucide-react";
 import type { ComponentType } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -25,6 +25,7 @@ const ICONOS: Record<Pendiente["tipo"], ComponentType<{ className?: string }>> =
   solicitud_feedback: MessagesSquare,
   acuerdo_1a1: Repeat2,
   accion_plan: ClipboardList,
+  jornada: Clock,
 };
 
 export function usePendientes() {

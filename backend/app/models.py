@@ -101,8 +101,11 @@ from app.modules.sst.models import (  # noqa: F401
 )
 from app.modules.tiempos.models import (  # noqa: F401
     Incapacidad,
+    JornadaAprobada,
+    Marcacion,
     PrenominaCorte,
     PrenominaItem,
+    PuntoMarcacion,
     RegistroHoras,
     SolicitudNovedad,
     TipoNovedad,
