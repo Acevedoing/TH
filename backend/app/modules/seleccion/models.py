@@ -107,6 +107,8 @@ class Postulacion(AuditMixin, Base):
     puntaje: Mapped[int | None] = mapped_column(Integer)  # 1 a 5
     motivo_descarte: Mapped[str | None] = mapped_column(Text)
     colaborador_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)  # al contratarlo
+    # Huella (HMAC) de la IP de origen, para limitar postulaciones automatizadas; nunca la IP en claro.
+    ip_hash: Mapped[str | None] = mapped_column(String(64), index=True)
 
 
 class NotaPostulacion(AuditMixin, Base):

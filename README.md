@@ -47,6 +47,10 @@ python -m app.worker --una-vez    # una sola revisión (útil desde cron o el Pr
 Es idempotente: varias corridas el mismo día no repiten notificaciones. Un administrador también puede
 lanzar la revisión con «Revisar ahora» en la campana.
 
+## Portal público de empleo
+
+`/empleos` no requiere sesión. La API limita las postulaciones a `PORTAL_MAX_POSTULACIONES_IP_HORA` por hora desde una misma IP (responde `429` con `Retry-After`); el conteo vive en la base de datos, así que vale con varios procesos, y solo se guarda una huella HMAC de la IP. Si la API está detrás de un proxy inverso, arranque uvicorn con `--proxy-headers` (ya lo hacen el `Dockerfile` y `docker-compose.yml`) y ponga en `FORWARDED_ALLOW_IPS` la IP del proxy: de lo contrario todas las postulaciones parecen venir del proxy y el límite bloquea a todos. Como segunda barrera, conviene un límite también en el proxy (p. ej. `limit_req` de Nginx).
+
 ## Integración continua
 
 `.github/workflows/ci.yml` corre en cada push a `master` y en cada pull request: aplica todas las migraciones

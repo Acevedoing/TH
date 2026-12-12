@@ -3,7 +3,7 @@
 import secrets
 import uuid
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import almacenamiento
 from app.core.config import get_settings
 from app.core.crypto import hash_busqueda
-from app.core.errors import Conflicto, NoEncontrado, Prohibido, ReglaNegocio
+from app.core.errors import Conflicto, DemasiadasSolicitudes, NoEncontrado, Prohibido, ReglaNegocio
 from app.core.rbac import Alcance, Principal
 from app.modules.contratos import schemas as contratos_schemas
 from app.modules.contratos import service as contratos
@@ -228,9 +228,33 @@ async def politica(session: AsyncSession, hoy: date) -> s.PoliticaPublica:
     return s.PoliticaPublica(numero_version=p.numero_version, texto=p.texto)
 
 
+async def _limitar(session: AsyncSession, ip_hash: str | None) -> None:
+    """Como máximo N postulaciones por hora desde una misma IP (contado en la BD: vale con varios procesos)."""
+    if ip_hash is None:
+        return
+    maximo = get_settings().portal_max_postulaciones_ip_hora
+    desde = ahora_utc() - timedelta(hours=1)
+    recientes = list(
+        await session.scalars(
+            select(Postulacion.created_at)
+            .where(Postulacion.ip_hash == ip_hash, Postulacion.created_at >= desde)
+            .order_by(Postulacion.created_at)
+        )
+    )
+    if len(recientes) >= maximo:
+        espera = int((recientes[0] + timedelta(hours=1) - ahora_utc()).total_seconds()) + 1
+        minutos = max(1, round(espera / 60))
+        raise DemasiadasSolicitudes(
+            f"Recibimos muchas postulaciones desde su conexión. Intente de nuevo en {minutos} minutos.",
+            reintentar_en=max(espera, 1),
+        )
+
+
 async def postular(
     session: AsyncSession, codigo: str, datos: s.PostularIn, hoja_vida: bytes, ip: str | None, hoy: date
 ) -> s.Postulado:
+    ip_hash = hash_busqueda(f"ip:{ip}") if ip else None
+    await _limitar(session, ip_hash)
     v = await _por_codigo(session, codigo, hoy)
     if not datos.acepta_politica:
         raise ReglaNegocio("Debe autorizar el tratamiento de sus datos para postularse")
@@ -274,7 +298,7 @@ async def postular(
         Postulacion(
             vacante_id=v.id, candidato_id=c.id, fecha=hoy, estado=EstadoPostulacion.RECIBIDA, estado_desde=hoy,
             hoja_vida_clave=archivo.clave, hoja_vida_sha256=archivo.sha256, hoja_vida_tamano=archivo.tamano,
-            presentacion=datos.presentacion,
+            presentacion=datos.presentacion, ip_hash=ip_hash,
         )
     )  # fmt: skip
     await session.commit()
@@ -453,7 +477,7 @@ async def _anonimizar(session: AsyncSession, c: Candidato) -> None:
             continue  # su hoja de vida ya está en el expediente del colaborador
         if p.hoja_vida_clave:
             almacenamiento.eliminar(p.hoja_vida_clave)
-        p.hoja_vida_clave, p.presentacion = None, None
+        p.hoja_vida_clave, p.presentacion, p.ip_hash = None, None, None
         if p.estado not in FINALES:
             p.estado = EstadoPostulacion.RETIRADA
         for n in await session.scalars(select(NotaPostulacion).where(NotaPostulacion.postulacion_id == p.id)):

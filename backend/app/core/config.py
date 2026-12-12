@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     # Política de la empresa (no valor legal): meses que se conservan los datos de un candidato no
     # contratado que no autorizó tenerlos en cuenta para futuras vacantes.
     seleccion_retencion_meses: int = 6
+    # Postulaciones por hora desde una misma IP en el portal público (protección contra abuso).
+    portal_max_postulaciones_ip_hora: int = 5
     url_publica: str = "http://localhost:5173"  # base de los enlaces de QR y verificación
     zona_horaria: str = "America/Bogota"
 

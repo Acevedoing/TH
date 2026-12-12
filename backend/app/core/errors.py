@@ -41,10 +41,21 @@ class ReglaNegocio(ErrorDominio):
     codigo = "regla_negocio"
 
 
+class DemasiadasSolicitudes(ErrorDominio):
+    status_code = 429
+    codigo = "demasiadas_solicitudes"
+
+    def __init__(self, mensaje: str, *, reintentar_en: int) -> None:
+        super().__init__(mensaje, detalle={"reintentar_en_segundos": reintentar_en})
+        self.reintentar_en = reintentar_en
+
+
 def registrar_manejadores(app: FastAPI) -> None:
     @app.exception_handler(ErrorDominio)
     async def _manejar(_: Request, exc: ErrorDominio) -> JSONResponse:
         headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
+        if isinstance(exc, DemasiadasSolicitudes):
+            headers = {"Retry-After": str(exc.reintentar_en)}
         return JSONResponse(
             status_code=exc.status_code,
             content={"error": {"codigo": exc.codigo, "mensaje": exc.mensaje, "detalle": exc.detalle}},

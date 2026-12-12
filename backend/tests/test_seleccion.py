@@ -181,3 +181,28 @@ async def test_supresion_a_solicitud_del_candidato(cliente, admin):
     await post(cliente, f"{S}/vacantes/{vacante['id']}/cerrar", {}, admin, 200)
     assert (await cliente.get(f"{PUB}/{vacante['codigo']}")).status_code == 404
     assert jefe["id"]
+
+
+async def test_limite_de_postulaciones_por_ip(cliente, admin, base_datos, monkeypatch):
+    from app.core.config import get_settings
+    from app.modules.seleccion.models import Postulacion
+
+    monkeypatch.setattr(get_settings(), "portal_max_postulaciones_ip_hora", 2)
+    est, *_ = await _equipo(cliente, admin)
+    await post(cliente, "/api/v1/habeas-data/politicas", {"numero_version": "1.0", "texto": POLITICA, "vigente_desde": HOY.isoformat()}, admin)  # fmt: skip
+    vacante = await post(cliente, f"{S}/vacantes", {"empresa_id": est["empresa"], "cargo_id": est["cargo"], "titulo": "Auxiliar de bodega",
+                                                    "descripcion": "Recepción, almacenamiento y despacho de mercancía."}, admin)  # fmt: skip
+    await post(cliente, f"{S}/vacantes/{vacante['id']}/publicar", {}, admin, 200)
+    url = f"{PUB}/{vacante['codigo']}/postular"
+    for documento in ("52100001", "52100002"):
+        assert (await cliente.post(url, data=_formulario(documento), files=_hv())).status_code == 201
+    r = await cliente.post(url, data=_formulario("52100003"), files=_hv())
+    assert r.status_code == 429 and r.json()["error"]["codigo"] == "demasiadas_solicitudes"
+    assert 0 < int(r.headers["Retry-After"]) <= 3600 and "minutos" in r.json()["error"]["mensaje"]
+    # Se guarda solo la huella (HMAC) de la IP, nunca la IP en claro.
+    async with base_datos.sessionmaker() as session:
+        huellas = set((await session.execute(select(Postulacion.ip_hash))).scalars())
+    assert len(huellas) == 1 and len(next(iter(huellas))) == 64 and "127.0.0.1" not in huellas
+    assert (
+        await cliente.get(f"{S}/vacantes/{vacante['id']}/postulaciones", headers=admin)
+    ).json().__len__() == 2
