@@ -133,5 +133,8 @@ python -m venv .venv
 | GET/POST | `/api/v1/tiempos/marcaciones` · `/marcaciones/mias` · `/marcaciones/manual` · `/marcaciones/{id}/anular` | marcar: `asistencia:marcar`; manual y anular: `horas:registrar` en su alcance |
 | GET/POST | `/api/v1/tiempos/jornadas` · `/jornadas/aprobar` | ver: `novedades:leer`; aprobar: `horas:registrar` (nunca la propia) |
 | GET | `/api/v1/analitica/tablero?empresa_id&desde&hasta&area_id` | `analitica:ver` (empresa) |
+| GET/POST/PATCH | `/api/v1/seleccion/vacantes` · `/{id}` · `/{id}/{publicar,cerrar,cubrir}` · `/{id}/postulaciones` | `seleccion:gestionar` (empresa); el responsable con `seleccion:evaluar` ve las suyas |
+| GET/POST | `/api/v1/seleccion/postulaciones/{id}` · `/hoja-vida` · `/notas` · `/estado` · `/convertir` · `/suprimir` | ver y anotar: gestión o responsable; mover, convertir y suprimir: `seleccion:gestionar` (convertir exige también `colaboradores:gestionar` y `contratos:gestionar`) |
+| GET/POST | `/api/v1/publico/empleos` · `/politica-datos` · `/{codigo}` · `/{codigo}/postular` (multipart) | público (sin sesión) |
 | GET/POST/PATCH | `/api/v1/desempeno/uno-a-uno` · `/uno-a-uno/{id}/acuerdos` · `/acuerdos/{id}/cumplir` · `/desempeno/feedback` · `/feedback/{recibido,enviado}` · `/feedback/equipo/{id}` · `/feedback/solicitudes` | `desempeno:evaluar`; el 1:1 lo agenda el jefe del contrato vigente; `/feedback/equipo` solo el jefe inmediato |
 | GET/POST | `/api/v1/tiempos/prenomina/cortes` · `/{id}/items` · `/{id}/cerrar` · `/{id}/exportar?formato=csv\|xlsx\|json` | `prenomina:gestionar` (empresa) |

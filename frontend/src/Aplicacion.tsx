@@ -25,6 +25,8 @@ import { Retroalimentacion, UnoAUno } from "@/paginas/desempeno/Continuo";
 import { PlanesAccion } from "@/paginas/encuestas/Planes";
 import { Jornadas, Marcar, PantallaPunto } from "@/paginas/tiempos/Asistencia";
 import { TableroAnaliticaPagina } from "@/paginas/analitica/Tablero";
+import { Empleo, Empleos } from "@/paginas/seleccion/Portal";
+import { DetalleVacante, Vacantes } from "@/paginas/seleccion/Seleccion";
 import { Contratos } from "@/paginas/contratos/Contratos";
 import { DetalleContrato } from "@/paginas/contratos/DetalleContrato";
 import { Vencimientos } from "@/paginas/contratos/Vencimientos";
@@ -82,6 +84,8 @@ export function Aplicacion() {
           <Route path="/verificar" element={<VerificarCertificado />} />
           <Route path="/verificar/:codigo" element={<VerificarCertificado />} />
           <Route path="/verificar-laboral" element={<VerificarLaboral />} />
+          <Route path="/empleos" element={<Empleos />} />
+          <Route path="/empleos/:codigo" element={<Empleo />} />
           <Route path="/verificar-laboral/:codigo" element={<VerificarLaboral />} />
           <Route
             element={
@@ -133,6 +137,8 @@ export function Aplicacion() {
             <Route path="marcar" element={<ConPermiso permiso="asistencia:marcar"><Marcar /></ConPermiso>} />
             <Route path="jornadas" element={<ConPermiso permiso="novedades:leer" alcance="equipo"><Jornadas /></ConPermiso>} />
             <Route path="puntos-marcacion/:id/pantalla" element={<ConPermiso permiso="asistencia:gestionar" alcance="empresa"><PantallaPunto /></ConPermiso>} />
+            <Route path="seleccion" element={<ConPermiso permiso="seleccion:evaluar"><Vacantes /></ConPermiso>} />
+            <Route path="seleccion/vacantes/:id" element={<ConPermiso permiso="seleccion:evaluar"><DetalleVacante /></ConPermiso>} />
             <Route path="analitica" element={<ConPermiso permiso="analitica:ver" alcance="empresa"><TableroAnaliticaPagina /></ConPermiso>} />
             <Route path="formacion/sesiones/:id/qr" element={<ConPermiso permiso="formacion:gestionar" alcance="empresa"><ProyectarQr /></ConPermiso>} />
             <Route path="documentos" element={<ConPermiso permiso="colaboradores:gestionar" alcance="empresa"><Documentos /></ConPermiso>} />

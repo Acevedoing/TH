@@ -12,7 +12,7 @@ import base64
 import os
 import secrets
 import unicodedata
-from datetime import date, timedelta
+from datetime import UTC, date, timedelta
 from decimal import Decimal
 
 from app.core.config import ARCHIVO_ENV
@@ -1250,6 +1250,85 @@ async def _demo_asistencia(session) -> None:
     )
 
 
+async def _demo_seleccion(session) -> None:
+    """Una vacante publicada con candidatos en distintas etapas del embudo."""
+    import hashlib
+    from datetime import datetime
+
+    from sqlalchemy import select
+
+    from app.core import almacenamiento
+    from app.core.crypto import hash_busqueda
+    from app.modules.organizacion.models import Area, Cargo, Sede
+    from app.modules.personal.models import Colaborador, PoliticaDatosVersion
+    from app.modules.seleccion.models import (
+        Candidato,
+        EstadoPostulacion,
+        EstadoVacante,
+        NotaPostulacion,
+        Postulacion,
+        Vacante,
+    )
+
+    if await session.scalar(select(Vacante.id)):
+        return
+    laura = await session.scalar(select(Colaborador).where(Colaborador.nombres == "Laura"))
+    tecnico = await session.scalar(select(Cargo).where(Cargo.nombre == "Técnico de campo"))
+    if laura is None or tecnico is None:
+        return
+    hoy = date.today()
+    politica = await session.scalar(
+        select(PoliticaDatosVersion).order_by(PoliticaDatosVersion.vigente_desde.desc())
+    )
+    if politica is None:
+        texto = ("Política de tratamiento de datos personales de Demostración Andina S.A.S. (texto de demostración). "
+                 "Los datos se usan para la relación laboral y los procesos de selección, con los derechos de la Ley 1581 de 2012.")  # fmt: skip
+        politica = PoliticaDatosVersion(numero_version="1.0", texto=texto, hash=hashlib.sha256(texto.encode()).hexdigest(), vigente_desde=hoy - timedelta(days=30))  # fmt: skip
+        session.add(politica)
+    area = await session.scalar(select(Area).where(Area.nombre == "Operaciones"))
+    sede = await session.scalar(select(Sede))
+    vacante = Vacante(
+        empresa_id=laura.empresa_id, codigo="TECMANT1", cargo_id=tecnico.id, area_id=area.id if area else None,
+        sede_id=sede.id if sede else None, responsable_id=laura.id, titulo="Técnico de mantenimiento industrial",
+        descripcion="Mantenimiento preventivo y correctivo de equipos de planta, registro de órdenes de trabajo y apoyo en paradas programadas.",
+        requisitos="Técnico o tecnólogo en mantenimiento electromecánico.\nDos años de experiencia.\nCurso de trabajo en alturas vigente.",
+        tipo_contrato="indefinido", modalidad="presencial", salario_min=Decimal("2300000"), salario_max=Decimal("2700000"),
+        mostrar_salario=True, cupos=1, estado=EstadoVacante.PUBLICADA, publicada_el=hoy - timedelta(days=12), cierra_el=hoy + timedelta(days=18),
+    )  # fmt: skip
+    session.add(vacante)
+    await session.flush()
+    pdf = almacenamiento.guardar(b"%PDF-1.4\n% hoja de vida de demostracion\n%%EOF")
+    personas = [
+        ("1032400001", "Mateo", "Rincón Vargas", "Medellín", EstadoPostulacion.RECIBIDA, None, 1),
+        ("1032400002", "Daniela", "Suárez Mejía", "Bogotá", EstadoPostulacion.RECIBIDA, None, 2),
+        ("1032400003", "Sebastián", "Moreno Gil", "Bogotá", EstadoPostulacion.PRESELECCION, None, 6),
+        ("1032400004", "Paula", "Herrera Ruiz", "Soacha", EstadoPostulacion.ENTREVISTA, 4, 9),
+        ("1032400005", "Jorge", "Castaño León", "Bogotá", EstadoPostulacion.DESCARTADA, None, 10),
+    ]
+    for documento, nombres, apellidos, ciudad, estado, puntaje, hace in personas:
+        c = Candidato(
+            empresa_id=laura.empresa_id, tipo_documento="CC", numero_documento=documento, numero_documento_hash=hash_busqueda(documento),
+            nombres=nombres, apellidos=apellidos, email=f"{nombres.lower()}.demo@correo.com", celular="3001234567", ciudad=ciudad,
+            politica_id=politica.id, autorizado_at=datetime.now(UTC), acepta_futuras=hace % 2 == 0,
+            conservar_hasta=hoy + timedelta(days=180),
+        )  # fmt: skip
+        session.add(c)
+        await session.flush()
+        postulacion = Postulacion(
+            vacante_id=vacante.id, candidato_id=c.id, fecha=hoy - timedelta(days=hace), estado=estado, estado_desde=hoy - timedelta(days=max(hace - 2, 0)),
+            hoja_vida_clave=pdf.clave, hoja_vida_sha256=pdf.sha256, hoja_vida_tamano=pdf.tamano, puntaje=puntaje,
+            motivo_descarte="No tiene el curso de alturas vigente" if estado == EstadoPostulacion.DESCARTADA else None,
+            presentacion="Me interesa crecer en mantenimiento predictivo." if nombres == "Paula" else None,
+        )  # fmt: skip
+        session.add(postulacion)
+        if puntaje:
+            await session.flush()
+            session.add(NotaPostulacion(postulacion_id=postulacion.id, autor_usuario_id=laura.id, autor_nombre="Laura Gómez Ruiz", tipo="entrevista",
+                                        texto="Buen manejo de PLC y experiencia en paradas de planta. Confirmar referencias.", calificacion=puntaje))  # fmt: skip
+    await session.commit()
+    print("Selección: vacante publicada (código TECMANT1) con 5 candidatos en el embudo.")
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
@@ -1291,6 +1370,7 @@ async def main() -> None:
         await _demo_ausencias(session)
         await _demo_cultura(session)
         await _demo_asistencia(session)
+        await _demo_seleccion(session)
     await db.cerrar()
 
 

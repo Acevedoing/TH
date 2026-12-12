@@ -88,6 +88,8 @@ from app.modules.personal.models import (  # noqa: F401
     PoliticaDatosVersion,
 )
 from app.modules.seguridad.models import Permiso, RefreshToken, Rol, Usuario, UsuarioRol  # noqa: F401
+from app.modules.seleccion.models import Candidato as CandidatoEmpleo  # noqa: F401
+from app.modules.seleccion.models import NotaPostulacion, Postulacion, Vacante  # noqa: F401
 from app.modules.sst.models import (  # noqa: F401
     ActividadIntervencion,
     Elemento,

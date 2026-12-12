@@ -1213,7 +1213,7 @@ export interface CasoConvivencia {
 // ---------- inicio, pendientes y autoservicio ----------
 
 export interface Pendiente {
-  tipo: "aprobar_novedad" | "paz_salvo" | "firma" | "encuesta" | "evaluacion" | "consolidar" | "votacion" | "proceso" | "periodo_prueba" | "comunicado" | "solicitud_feedback" | "acuerdo_1a1" | "accion_plan" | "jornada";
+  tipo: "aprobar_novedad" | "paz_salvo" | "firma" | "encuesta" | "evaluacion" | "consolidar" | "votacion" | "proceso" | "periodo_prueba" | "comunicado" | "solicitud_feedback" | "acuerdo_1a1" | "accion_plan" | "jornada" | "seleccion";
   grupo: "Para mí" | "Aprobaciones" | "Gestión";
   id: string;
   titulo: string;
@@ -1532,4 +1532,76 @@ export interface TableroAnalitica {
   clima: { encuesta: string | null; hasta: string | null; respuestas: number; favorable: string | null; enps: string | null; aviso: string | null };
   asistencia: { jornadas_aprobadas: number; horas_extra_aprobadas: string; marcas_manuales: number };
   tendencia: { etiqueta: string; planta: number; retiros: number; ir: string | null; ia: string | null }[];
+}
+
+// ---------- selección (ATS) ----------
+
+export type EstadoVacante = "borrador" | "publicada" | "cerrada" | "cubierta";
+export type EstadoPostulacion = "recibida" | "preseleccion" | "entrevista" | "pruebas" | "oferta" | "contratada" | "descartada" | "retirada";
+
+export interface Vacante {
+  id: string;
+  empresa_id: string;
+  codigo: string;
+  cargo_id: string;
+  cargo: string;
+  area_id: string | null;
+  sede_id: string | null;
+  responsable_id: string | null;
+  responsable: string | null;
+  titulo: string;
+  descripcion: string;
+  requisitos: string | null;
+  tipo_contrato: string;
+  modalidad: string;
+  salario_min: string | null;
+  salario_max: string | null;
+  mostrar_salario: boolean;
+  cupos: number;
+  estado: EstadoVacante;
+  publicada_el: string | null;
+  cierra_el: string | null;
+  embudo: Partial<Record<EstadoPostulacion, number>>;
+  dias_abierta: number | null;
+}
+
+export interface EmpleoPublico {
+  codigo: string;
+  empresa: string;
+  titulo: string;
+  cargo: string;
+  area: string | null;
+  ciudad: string | null;
+  descripcion: string;
+  requisitos: string | null;
+  tipo_contrato: string;
+  modalidad: string;
+  salario: string | null;
+  publicada_el: string | null;
+  cierra_el: string | null;
+}
+
+export interface PostulacionCandidato {
+  id: string;
+  vacante_id: string;
+  candidato_id: string;
+  nombre: string;
+  documento: string | null;
+  email: string | null;
+  celular: string | null;
+  ciudad: string | null;
+  fecha: string;
+  estado: EstadoPostulacion;
+  estado_desde: string;
+  puntaje: number | null;
+  motivo_descarte: string | null;
+  tiene_hoja_vida: boolean;
+  presentacion: string | null;
+  acepta_futuras: boolean;
+  otras_postulaciones: number;
+  colaborador_id: string | null;
+}
+
+export interface DetallePostulacion extends PostulacionCandidato {
+  notas: { id: string; autor_nombre: string; tipo: "nota" | "entrevista"; texto: string; calificacion: number | null; created_at: string }[];
 }

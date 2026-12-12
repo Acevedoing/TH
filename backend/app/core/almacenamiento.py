@@ -68,3 +68,11 @@ def leer(clave: str) -> bytes:
     if _raiz().resolve() not in ruta.parents:
         raise ArchivoInvalido("Ruta de archivo inválida")
     return descifrar_bytes(ruta.read_bytes())
+
+
+def eliminar(clave: str) -> None:
+    """Borra el archivo cifrado (depuración de datos personales). Si ya no existe, no hace nada."""
+    ruta = (_raiz() / clave).resolve()
+    if _raiz().resolve() not in ruta.parents:
+        raise ArchivoInvalido("Ruta de archivo inválida")
+    ruta.unlink(missing_ok=True)

@@ -19,6 +19,7 @@ from app.core.config import get_settings
 from app.core.db import db
 from app.modules.notificaciones import service
 from app.modules.notificaciones.correo import remitente_smtp
+from app.modules.seleccion import service as seleccion
 
 log = logging.getLogger("alertas")
 
@@ -34,6 +35,9 @@ async def una_corrida(origen: str = "programada") -> None:
     hoy = datetime.now(ZoneInfo(settings.zona_horaria)).date()
     async with db.sessionmaker() as session:
         e = await service.ejecutar(session, hoy, origen, remitente_smtp(settings))
+        depurados = await seleccion.depurar(session, hoy)  # habeas data de candidatos no contratados
+    if depurados:
+        log.info("Selección: %s candidatos depurados por vencer su plazo de conservación", depurados)
     if e.error:
         log.error("Corrida de alertas con error: %s", e.error)
     else:

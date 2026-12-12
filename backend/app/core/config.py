@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     # Archivos cifrados en disco (en producción: volumen persistente con respaldo).
     almacenamiento_dir: str = str(ARCHIVO_ENV.parent / "archivos")
     archivo_max_mb: int = 10
+    # Política de la empresa (no valor legal): meses que se conservan los datos de un candidato no
+    # contratado que no autorizó tenerlos en cuenta para futuras vacantes.
+    seleccion_retencion_meses: int = 6
     url_publica: str = "http://localhost:5173"  # base de los enlaces de QR y verificación
     zona_horaria: str = "America/Bogota"
 

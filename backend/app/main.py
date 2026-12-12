@@ -29,6 +29,8 @@ from app.modules.personal.router import entidades_router, habeas_router, importa
 from app.modules.personal.router import router as personal_router
 from app.modules.personas.router import router as personas_router
 from app.modules.seguridad.router import auditoria_router, auth_router, roles_router, usuarios_router
+from app.modules.seleccion.router import publico_empleos_router
+from app.modules.seleccion.router import router as seleccion_router
 from app.modules.sst.router import router as sst_router
 from app.modules.tiempos.router import router as tiempos_router
 
@@ -93,6 +95,8 @@ def crear_app() -> FastAPI:
         personas_router,
         cultura_router,
         publico_laboral_router,
+        seleccion_router,
+        publico_empleos_router,
     ):
         api.include_router(router)
     app.include_router(api)

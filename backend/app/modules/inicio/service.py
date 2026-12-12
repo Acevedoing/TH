@@ -27,6 +27,7 @@ from app.modules.organizacion.models import Area, Cargo, Sede
 from app.modules.parametros.models import Smlmv
 from app.modules.personal.models import Colaborador, EntidadSS, PoliticaDatosVersion
 from app.modules.seguridad.models import Usuario
+from app.modules.seleccion import service as seleccion
 from app.modules.tiempos import asistencia
 from app.modules.tiempos import service as tiempos
 
@@ -86,6 +87,21 @@ async def pendientes(
                     enlace="/jornadas",
                 )
             )
+
+    for v, n, tipo in await seleccion.pendientes(session, principal, empresa_id):
+        nuevas = tipo == "nuevas"
+        items.append(
+            s.Pendiente(
+                tipo="seleccion",
+                grupo="Gestión" if nuevas else "Para mí",
+                id=uuid.uuid5(uuid.NAMESPACE_OID, f"{v.id}:{tipo}"),
+                titulo=f"{v.titulo}: {n} {'postulaciones nuevas' if nuevas else 'candidatos para entrevistar'}"
+                if n != 1
+                else f"{v.titulo}: 1 {'postulación nueva' if nuevas else 'candidato para entrevistar'}",
+                detalle="Revise y preseleccione" if nuevas else "Registre la entrevista y su calificación",
+                enlace=f"/seleccion/vacantes/{v.id}",
+            )
+        )
 
     if principal.tiene("paz_salvo:aprobar", Alcance.EQUIPO):
         for p in await ciclo_vida.paz_salvos_pendientes(session, principal):

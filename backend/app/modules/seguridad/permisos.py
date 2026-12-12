@@ -47,6 +47,8 @@ PERMISOS: dict[str, tuple[str, str]] = {
     "comunicados:gestionar": ("cultura", "Publicar comunicados y consultar su lectura"),
     "asistencia:marcar": ("tiempos", "Marcar entrada y salida"),
     "asistencia:gestionar": ("tiempos", "Configurar los puntos de marcación y su QR"),
+    "seleccion:gestionar": ("seleccion", "Publicar vacantes y gestionar candidatos"),
+    "seleccion:evaluar": ("seleccion", "Ver y calificar los candidatos de las vacantes a su cargo"),
 }
 
 _COLABORADOR = [
@@ -121,6 +123,7 @@ ROLES: dict[str, tuple[str, Alcance, list[str]]] = {
             "paz_salvo:aprobar",
             "cultura:participar",
             "asistencia:marcar",
+            "seleccion:evaluar",
         ],
     ),
     "COLABORADOR": ("Colaborador", Alcance.PROPIO, _COLABORADOR),
