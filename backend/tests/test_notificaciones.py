@@ -93,3 +93,95 @@ async def test_worker_genera_sin_duplicar_y_por_destinatario(cliente, admin, bas
     }
     ejecuciones = (await cliente.get(f"{N}/ejecuciones", headers=admin)).json()
     assert len(ejecuciones) == 2 and all(e["origen"] == "manual" for e in ejecuciones)
+
+
+async def test_alertas_de_cultura_asistencia_y_seleccion(cliente, admin, base_datos):
+    """Los avisos de las etapas 2C y 2D llegan por el worker a quien corresponde, sin repetirse."""
+    from uuid import UUID
+
+    from app.modules.encuestas.models import AccionPlan, Aplicacion, Encuesta, PlanAccion, TipoEncuesta
+    from tests.test_asistencia import MIERCOLES, _manual
+    from tests.test_inicio import _equipo
+    from tests.test_seleccion import _formulario, _hv
+
+    hoy = date.today()
+    est, jefe, c, trabajador, lider, _ = await _equipo(cliente, admin)
+    e = est["empresa"]
+
+    # 1:1 con un acuerdo vencido a cargo del colaborador.
+    r = await post(
+        cliente, "/api/v1/desempeno/uno-a-uno", {"colaborador_id": c["id"], "fecha": hoy.isoformat()}, lider
+    )
+    await post(cliente, f"/api/v1/desempeno/uno-a-uno/{r['id']}/acuerdos", {"descripcion": "Entregar el informe", "responsable": "colaborador",
+                                                                            "fecha_limite": (hoy - timedelta(days=2)).isoformat()}, lider)  # fmt: skip
+    # Jornada con 1,6 h de más sin aprobar: le llega al jefe inmediato.
+    await _manual(cliente, lider, c["id"], "entrada", f"{MIERCOLES.isoformat()}T07:00:00")
+    await _manual(cliente, lider, c["id"], "salida", f"{MIERCOLES.isoformat()}T17:00:00")
+    # Comunicado obligatorio publicado hace 5 días, sin confirmar.
+    await post(cliente, "/api/v1/cultura/comunicados", {"empresa_id": e, "titulo": "Nuevo reglamento interno", "cuerpo": "Léalo y confírmelo, por favor.",
+                                                        "requiere_confirmacion": True, "publicado_el": (hoy - timedelta(days=5)).isoformat()}, admin)  # fmt: skip
+    # Postulación nueva en una vacante publicada.
+    politica = {
+        "numero_version": "1.0",
+        "texto": "Política de tratamiento de datos de prueba. " * 3,
+        "vigente_desde": hoy.isoformat(),
+    }
+    await post(cliente, "/api/v1/habeas-data/politicas", politica, admin)
+    v = await post(cliente, "/api/v1/seleccion/vacantes", {"empresa_id": e, "cargo_id": est["cargo"], "titulo": "Auxiliar de bodega",
+                                                           "descripcion": "Recepción y despacho de mercancía en bodega."}, admin)  # fmt: skip
+    await post(cliente, f"/api/v1/seleccion/vacantes/{v['id']}/publicar", {}, admin, 200)
+    assert (
+        await cliente.post(
+            f"/api/v1/publico/empleos/{v['codigo']}/postular", data=_formulario("52300001"), files=_hv()
+        )
+    ).status_code == 201
+    # Acción vencida de un plan de clima, a cargo del colaborador.
+    async with base_datos.sessionmaker() as s:
+        encuesta = Encuesta(
+            empresa_id=UUID(e), nombre="Clima", tipo=TipoEncuesta.CLIMA, anonima=True, preguntas=[]
+        )
+        s.add(encuesta)
+        await s.flush()
+        apl = Aplicacion(encuesta_id=encuesta.id, desde=hoy - timedelta(days=60), hasta=hoy - timedelta(days=30), anonima=True, preguntas=[], poblacion={})  # fmt: skip
+        s.add(apl)
+        await s.flush()
+        plan = PlanAccion(aplicacion_id=apl.id, dimension="Comunicación", n_respuestas=6, objetivo="Mejorar la información",
+                          responsable_id=UUID(jefe["id"]), fecha_limite=hoy + timedelta(days=30))  # fmt: skip
+        plan.acciones = [
+            AccionPlan(
+                descripcion="Boletín semanal",
+                responsable_id=UUID(c["id"]),
+                fecha_limite=hoy - timedelta(days=1),
+            )
+        ]
+        s.add(plan)
+        await s.commit()
+
+    corrida = await post(cliente, f"{N}/ejecutar", {}, admin, 200)
+    nuevos = {
+        "acuerdo_1a1_vencido",
+        "jornada_por_aprobar",
+        "comunicado_sin_confirmar",
+        "postulaciones_nuevas",
+        "accion_plan_vencida",
+    }
+    assert corrida["detalle"]["errores"] == {} and nuevos <= set(corrida["detalle"]["por_tipo"])
+    assert (await post(cliente, f"{N}/ejecutar", {}, admin, 200))["creadas"] == 0  # idempotente
+
+    def tipos(token):
+        return cliente.get(N, headers=token)
+
+    del_trabajador = {n["tipo"] for n in (await tipos(trabajador)).json()["items"]}
+    del_jefe = {n["tipo"] for n in (await tipos(lider)).json()["items"]}
+    del_admin = {n["tipo"] for n in (await tipos(admin)).json()["items"]}
+    assert {"acuerdo_1a1_vencido", "comunicado_sin_confirmar", "accion_plan_vencida"} <= del_trabajador
+    assert "jornada_por_aprobar" not in del_trabajador and "postulaciones_nuevas" not in del_trabajador
+    assert {
+        "jornada_por_aprobar",
+        "accion_plan_vencida",
+        "comunicado_sin_confirmar",
+    } <= del_jefe  # lidera el plan
+    assert "acuerdo_1a1_vencido" not in del_jefe
+    assert (
+        "postulaciones_nuevas" in del_admin and "jornada_por_aprobar" not in del_admin
+    )  # tiene jefe: no va a TH

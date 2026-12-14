@@ -45,6 +45,7 @@ DIAS_REPOSICION = 7
 DIAS_ENCUESTA = 3
 DIAS_EVALUACION = 15
 DIAS_COMITE = 60
+DIAS_COMUNICADO = 3  # días de gracia antes de recordar un comunicado sin confirmar
 
 
 @dataclass(frozen=True)
@@ -543,6 +544,194 @@ async def compromisos_vencidos(session: AsyncSession, empresa_id: uuid.UUID, hoy
     return alertas
 
 
+# ---------- etapas 2C y 2D: desempeño continuo, planes, asistencia, selección y comunicados ----------
+
+
+async def acuerdos_1a1_vencidos(session: AsyncSession, empresa_id: uuid.UUID, hoy: date) -> list[Alerta]:
+    from app.modules.desempeno.models import AcuerdoUnoAUno, ReunionUnoAUno
+
+    filas = (
+        await session.execute(
+            select(AcuerdoUnoAUno, ReunionUnoAUno)
+            .join(ReunionUnoAUno, ReunionUnoAUno.id == AcuerdoUnoAUno.reunion_id)
+            .join(Colaborador, Colaborador.id == ReunionUnoAUno.jefe_id)
+            .where(
+                Colaborador.empresa_id == empresa_id,
+                AcuerdoUnoAUno.cumplido_el.is_(None),
+                AcuerdoUnoAUno.fecha_limite < hoy,
+            )
+        )
+    ).all()
+    return [
+        Alerta(
+            tipo="acuerdo_1a1_vencido",
+            clave=f"acuerdo_1a1_vencido:{a.id}",
+            empresa_id=empresa_id,
+            severidad=Severidad.AVISO,
+            titulo="Acuerdo de 1:1 vencido",
+            mensaje=f"{a.descripcion} Vencía el {_f(a.fecha_limite)}.",
+            enlace="/uno-a-uno",
+            fecha_ref=a.fecha_limite,
+            colaboradores=frozenset({a.responsable_id}),
+        )
+        for a, _ in filas
+    ]
+
+
+async def acciones_plan_vencidas(session: AsyncSession, empresa_id: uuid.UUID, hoy: date) -> list[Alerta]:
+    from app.modules.encuestas.models import AccionPlan, EstadoPlan, PlanAccion
+
+    filas = (
+        await session.execute(
+            select(AccionPlan, PlanAccion)
+            .join(PlanAccion, PlanAccion.id == AccionPlan.plan_id)
+            .join(Aplicacion, Aplicacion.id == PlanAccion.aplicacion_id)
+            .join(Encuesta, Encuesta.id == Aplicacion.encuesta_id)
+            .where(
+                Encuesta.empresa_id == empresa_id,
+                PlanAccion.estado == EstadoPlan.ABIERTO,
+                AccionPlan.completada_el.is_(None),
+                AccionPlan.fecha_limite < hoy,
+            )
+        )
+    ).all()
+    return [
+        Alerta(
+            tipo="accion_plan_vencida",
+            clave=f"accion_plan_vencida:{a.id}",
+            empresa_id=empresa_id,
+            severidad=Severidad.AVISO,
+            titulo=f"Acción vencida del plan de {plan.dimension}",
+            mensaje=f"{a.descripcion} Vencía el {_f(a.fecha_limite)}.",
+            enlace="/planes-accion",
+            fecha_ref=a.fecha_limite,
+            # El responsable de la acción y quien lidera el plan.
+            colaboradores=frozenset({a.responsable_id, plan.responsable_id}),
+        )
+        for a, plan in filas
+    ]
+
+
+async def jornadas_por_aprobar(session: AsyncSession, empresa_id: uuid.UUID, hoy: date) -> list[Alerta]:
+    from app.modules.contratos.models import EstadoContrato
+    from app.modules.tiempos import asistencia
+
+    ids = set(
+        await session.scalars(
+            select(Colaborador.id).where(
+                Colaborador.empresa_id == empresa_id, Colaborador.deleted_at.is_(None)
+            )
+        )
+    )
+    jornadas = [
+        j
+        for j in await asistencia._jornadas(session, ids, hoy - timedelta(days=7), hoy - timedelta(days=1))
+        if j.extra >= asistencia.AVISO_EXTRA_MIN and not j.aprobada and not j.incompleta
+    ]
+    if not jornadas:
+        return []
+    jefes = dict(
+        (
+            await session.execute(
+                select(Contrato.colaborador_id, Contrato.jefe_inmediato_id).where(
+                    Contrato.colaborador_id.in_({j.colaborador_id for j in jornadas}),
+                    Contrato.estado == EstadoContrato.VIGENTE,
+                )
+            )
+        ).all()
+    )
+    alertas = []
+    for j in jornadas:
+        jefe = jefes.get(j.colaborador_id)
+        alertas.append(
+            Alerta(
+                tipo="jornada_por_aprobar",
+                clave=f"jornada_por_aprobar:{j.colaborador_id}:{j.fecha.isoformat()}",
+                empresa_id=empresa_id,
+                severidad=Severidad.AVISO,
+                titulo=f"Jornada de {j.colaborador_nombre} por aprobar",
+                mensaje=f"El {_f(j.fecha)} trabajó {j.horas.normalize():f} h, {j.extra.normalize():f} h por encima "
+                "de la jornada pactada. Apruébela para que llegue a la prenómina.",
+                enlace="/jornadas",
+                fecha_ref=j.fecha,
+                # Al jefe inmediato; si no tiene, a quien registra horas en la empresa.
+                colaboradores=frozenset({jefe}) if jefe else frozenset(),
+                permiso=None if jefe else ("horas:registrar", Alcance.EMPRESA),
+            )
+        )
+    return alertas
+
+
+async def postulaciones_nuevas(session: AsyncSession, empresa_id: uuid.UUID, hoy: date) -> list[Alerta]:
+    from app.modules.seleccion.models import EstadoPostulacion, Postulacion, Vacante
+
+    filas = (
+        await session.execute(
+            select(Vacante, func.count(), func.max(Postulacion.fecha))
+            .join(Postulacion, Postulacion.vacante_id == Vacante.id)
+            .where(
+                Vacante.empresa_id == empresa_id,
+                Vacante.deleted_at.is_(None),
+                Postulacion.estado == EstadoPostulacion.RECIBIDA,
+            )
+            .group_by(Vacante.id)
+        )
+    ).all()
+    return [
+        Alerta(
+            tipo="postulaciones_nuevas",
+            # Una alerta por día con postulaciones nuevas: se repite solo si llegan más.
+            clave=f"postulaciones_nuevas:{v.id}:{ultima.isoformat()}",
+            empresa_id=empresa_id,
+            severidad=Severidad.INFO,
+            titulo=f"{n} {'postulación' if n == 1 else 'postulaciones'} sin revisar: {v.titulo}",
+            mensaje="Revise las hojas de vida y preseleccione a los candidatos.",
+            enlace=f"/seleccion/vacantes/{v.id}",
+            fecha_ref=ultima,
+            permiso=("seleccion:gestionar", Alcance.EMPRESA),
+        )
+        for v, n, ultima in filas
+    ]
+
+
+async def comunicados_sin_confirmar(session: AsyncSession, empresa_id: uuid.UUID, hoy: date) -> list[Alerta]:
+    from app.modules.cultura import service as cultura
+    from app.modules.cultura.models import Comunicado, LecturaComunicado
+
+    alertas = []
+    for c in await session.scalars(
+        select(Comunicado).where(
+            Comunicado.empresa_id == empresa_id,
+            Comunicado.requiere_confirmacion.is_(True),
+            cultura._vigente(hoy),
+            Comunicado.publicado_el <= hoy - timedelta(days=DIAS_COMUNICADO),
+        )
+    ):
+        confirmados = set(
+            await session.scalars(
+                select(LecturaComunicado.colaborador_id).where(
+                    LecturaComunicado.comunicado_id == c.id, LecturaComunicado.confirmado_at.is_not(None)
+                )
+            )
+        )
+        faltan = frozenset(set(await session.scalars(cultura._audiencia(c))) - confirmados)
+        if faltan:
+            alertas.append(
+                Alerta(
+                    tipo="comunicado_sin_confirmar",
+                    clave=f"comunicado_sin_confirmar:{c.id}",
+                    empresa_id=empresa_id,
+                    severidad=Severidad.URGENTE if c.categoria == "urgente" else Severidad.AVISO,
+                    titulo=f"Confirme la lectura: {c.titulo}",
+                    mensaje=f"Publicado el {_f(c.publicado_el)}. Léalo y confirme «Leí y entendí».",
+                    enlace="/comunicados",
+                    fecha_ref=c.vence_el,
+                    colaboradores=faltan,
+                )
+            )
+    return alertas
+
+
 RECOLECTORES: dict[str, Recolector] = {
     "contratos": contratos_por_vencer,
     "periodo_prueba": periodos_prueba,
@@ -555,4 +744,9 @@ RECOLECTORES: dict[str, Recolector] = {
     "encuestas": encuestas_por_cerrar,
     "comites": comites,
     "compromisos": compromisos_vencidos,
+    "acuerdos_1a1": acuerdos_1a1_vencidos,
+    "planes_accion": acciones_plan_vencidas,
+    "jornadas": jornadas_por_aprobar,
+    "seleccion": postulaciones_nuevas,
+    "comunicados": comunicados_sin_confirmar,
 }
