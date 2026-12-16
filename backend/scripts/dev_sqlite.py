@@ -21,7 +21,12 @@ from app.core.config import ARCHIVO_ENV
 def _crear_env() -> None:
     if ARCHIVO_ENV.exists():
         return
-    base = ARCHIVO_ENV.parent / "dev.db"
+    # backend/.env -> dev.db; otro archivo (p. ej. .env.e2e) -> su propia base y carpeta de archivos.
+    sufijo = (
+        "" if ARCHIVO_ENV.name == ".env" else "_" + ARCHIVO_ENV.name.removeprefix(".env.").replace(".", "_")
+    )
+    base = ARCHIVO_ENV.parent / f"dev{sufijo}.db"
+    archivos = ARCHIVO_ENV.parent / f"archivos{sufijo}"
     contenido = f"""# Generado por scripts/dev_sqlite.py — SOLO DESARROLLO LOCAL. No subir al repositorio.
 APP_ENV=desarrollo
 DATABASE_URL=sqlite+aiosqlite:///{base.as_posix()}
@@ -32,6 +37,7 @@ DATA_HASH_KEY={secrets.token_urlsafe(32)}
 COOKIE_SECURE=false
 ADMIN_EMAIL=admin.demo@empresa.com.co
 ADMIN_PASSWORD=Demo{secrets.token_hex(6)}9
+ALMACENAMIENTO_DIR={archivos.as_posix()}
 """
     ARCHIVO_ENV.write_text(contenido, encoding="utf-8")
     print(f"Creado {ARCHIVO_ENV} (credenciales del admin de prueba en ADMIN_EMAIL / ADMIN_PASSWORD)")

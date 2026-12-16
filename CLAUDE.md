@@ -26,6 +26,7 @@ Las pruebas corren sobre SQLite (esquemas aplanados con `schema_translate_map`);
 ```bash
 npm install && npm run dev        # http://localhost:5173, proxy /api -> :8000
 npm run typecheck && npm run build
+E2E_PYTHON=/c/Users/a.acevedo/.venvs/th/Scripts/python npm run e2e   # Playwright: API con base nueva + frontend en :5174
 ```
 
 - `node_modules` es una unión (junction) a `C:\Users\a.acevedo\.venvs\th-front-nm` por el límite de ruta de Windows.
@@ -33,6 +34,7 @@ npm run typecheck && npm run build
 - Tipos de la API en `src/lib/tipos.ts` (espejo manual de los schemas Pydantic: actualizarlos al cambiar un schema). Cliente en `src/lib/api.ts`: access token en memoria y refresh en cookie con una sola renovación a la vez (el backend revoca la familia si se reusa un refresh).
 - El menú y las rutas se filtran con `puede(permiso, alcance)` (`src/lib/sesion.tsx`), con el mismo criterio que el backend; el backend sigue siendo la autoridad.
 - La empresa activa (selector del encabezado) vive en `src/lib/empresa.tsx`.
+- Pruebas de punta a punta en `frontend/e2e/` (Playwright). `backend/scripts/e2e_servidor.py` recrea `backend/.env.e2e`, `dev_e2e.db` y `archivos_e2e/` en cada corrida (`TH_ARCHIVO_ENV` cambia el archivo de entorno de la app) y quita el cambio obligatorio de contraseña del admin de demo. Al cambiar textos o etiquetas de pantallas que usan las pruebas, actualizarlas.
 
 ## Reglas de arquitectura (obligatorias)
 

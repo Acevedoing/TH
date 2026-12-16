@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -5,8 +6,9 @@ from typing import Literal
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# backend/.env, sin importar desde qué carpeta se arranque el proceso.
-ARCHIVO_ENV = Path(__file__).resolve().parents[2] / ".env"
+# backend/.env, sin importar desde qué carpeta se arranque el proceso. TH_ARCHIVO_ENV permite otro archivo
+# (p. ej. las pruebas de punta a punta, con su propia base de datos y carpeta de archivos).
+ARCHIVO_ENV = Path(os.environ.get("TH_ARCHIVO_ENV") or Path(__file__).resolve().parents[2] / ".env")
 
 
 class Settings(BaseSettings):

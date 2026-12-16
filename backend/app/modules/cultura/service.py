@@ -303,21 +303,31 @@ async def leer(
     c = await _comunicado_para_mi(session, principal, comunicado_id, hoy)
     if confirmar and not c.requiere_confirmacion:
         raise ReglaNegocio("Este comunicado no requiere confirmación")
-    lectura = await session.scalar(
-        select(LecturaComunicado).where(
-            LecturaComunicado.comunicado_id == c.id,
-            LecturaComunicado.colaborador_id == principal.colaborador_id,
+    # Abrir el comunicado y pulsar «Leí y entendí» pueden llegar a la vez: si otra petición creó la
+    # lectura primero, la restricción única lo detecta y se reintenta sobre la que ya existe.
+    for intento in range(2):
+        lectura = await session.scalar(
+            select(LecturaComunicado).where(
+                LecturaComunicado.comunicado_id == comunicado_id,
+                LecturaComunicado.colaborador_id == principal.colaborador_id,
+            )
         )
-    )
-    ahora = ahora_utc()
-    if lectura is None:
-        lectura = LecturaComunicado(
-            comunicado_id=c.id, colaborador_id=principal.colaborador_id, leido_at=ahora
-        )
-        session.add(lectura)
-    if confirmar and lectura.confirmado_at is None:
-        lectura.confirmado_at = ahora
-    await session.commit()
+        ahora = ahora_utc()
+        if lectura is None:
+            lectura = LecturaComunicado(
+                comunicado_id=comunicado_id, colaborador_id=principal.colaborador_id, leido_at=ahora
+            )
+            session.add(lectura)
+        if confirmar and lectura.confirmado_at is None:
+            lectura.confirmado_at = ahora
+        try:
+            await session.commit()
+            break
+        except IntegrityError:
+            await session.rollback()
+            if intento:
+                raise
+    c = await crud.obtener(session, Comunicado, comunicado_id, "Comunicado")
     o = s.ComunicadoOut.model_validate(c)
     o.leido_at, o.confirmado_at = lectura.leido_at, lectura.confirmado_at
     return o

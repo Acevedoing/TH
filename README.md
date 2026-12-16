@@ -47,6 +47,10 @@ python -m app.worker --una-vez    # una sola revisión (útil desde cron o el Pr
 Es idempotente: varias corridas el mismo día no repiten notificaciones. Un administrador también puede
 lanzar la revisión con «Revisar ahora» en la campana.
 
+## Pruebas de punta a punta
+
+Desde `frontend/`: `npm run e2e` (la primera vez, `npx playwright install chromium`). Playwright levanta una API con una base SQLite nueva y los datos de demostración (`backend/scripts/e2e_servidor.py`, con su propio `backend/.env.e2e`, `dev_e2e.db` y `archivos_e2e/`, que no tocan la demo) y el frontend en el puerto 5174. Con otro intérprete de Python: `E2E_PYTHON=/ruta/python npm run e2e`. Escenarios en `frontend/e2e/`: acceso por rol, solicitud y aprobación de vacaciones, aprobación de jornadas con horas extra, postulación en el portal y avance en el embudo, y confirmación de comunicados. También corren en el CI.
+
 ## Portal público de empleo
 
 `/empleos` no requiere sesión. La API limita las postulaciones a `PORTAL_MAX_POSTULACIONES_IP_HORA` por hora desde una misma IP (responde `429` con `Retry-After`); el conteo vive en la base de datos, así que vale con varios procesos, y solo se guarda una huella HMAC de la IP. Si la API está detrás de un proxy inverso, arranque uvicorn con `--proxy-headers` (ya lo hacen el `Dockerfile` y `docker-compose.yml`) y ponga en `FORWARDED_ALLOW_IPS` la IP del proxy: de lo contrario todas las postulaciones parecen venir del proxy y el límite bloquea a todos. Como segunda barrera, conviene un límite también en el proxy (p. ej. `limit_req` de Nginx).

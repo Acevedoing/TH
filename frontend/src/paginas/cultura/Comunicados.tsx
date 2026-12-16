@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, ChevronDown, Megaphone, Pin, Plus, Users } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { confirmar } from "@/components/Dialogos";
 import { AlertaError, AreaTexto, Boton, Campo, Cargando, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -26,8 +26,12 @@ function ComunicadoLector({ c }: { c: Comunicado }) {
   const leer = useAccion(() => api(`/cultura/comunicados/${c.id}/leer`, { method: "POST" }), {});
   const confirmarLectura = useAccion(() => api(`/cultura/comunicados/${c.id}/confirmar`, { method: "POST" }), { exito: "Lectura confirmada" });
   // Abrir el comunicado (o verlo abierto al entrar) cuenta como leído.
+  const marcado = useRef(false); // una sola marca de lectura por comunicado, aunque el efecto corra dos veces
   useEffect(() => {
-    if (abierto && !c.leido_at && !leer.isPending && !leer.isSuccess) leer.mutate(undefined, { onSuccess: () => void refrescar() });
+    if (abierto && !c.leido_at && !marcado.current) {
+      marcado.current = true;
+      leer.mutate(undefined, { onSuccess: () => void refrescar() });
+    }
   }, [abierto, c.leido_at]); // eslint-disable-line react-hooks/exhaustive-deps
   const alternar = () => setAbierto(!abierto);
   return (
