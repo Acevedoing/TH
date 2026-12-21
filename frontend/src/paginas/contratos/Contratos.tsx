@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Files, Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Boton, Dialogo, EncabezadoPagina, Insignia, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -9,6 +9,7 @@ import { useEmpresa } from "@/lib/empresa";
 import { cop, ETIQUETAS, etiqueta, fecha } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Contrato } from "@/lib/tipos";
+import { GenerarLote } from "./GenerarDocumento";
 import { NuevoContrato, TIPOS_CONTRATO } from "./NuevoContrato";
 
 export function Contratos() {
@@ -19,6 +20,7 @@ export function Contratos() {
   const [estado, setEstado] = useState("vigente");
   const [tipo, setTipo] = useState("");
   const [nuevo, setNuevo] = useState(false);
+  const [lote, setLote] = useState(false);
 
   const contratos = useQuery({
     queryKey: ["contratos", estado, tipo],
@@ -30,7 +32,14 @@ export function Contratos() {
     <>
       <EncabezadoPagina
         titulo="Contratos"
-        acciones={puede("contratos:gestionar", "empresa") && <Boton onClick={() => setNuevo(true)}><Plus /> Nuevo contrato</Boton>}
+        acciones={
+          puede("contratos:gestionar", "empresa") && (
+            <>
+              <Boton variante="secundario" onClick={() => setLote(true)}><Files /> Generar documentos</Boton>
+              <Boton onClick={() => setNuevo(true)}><Plus /> Nuevo contrato</Boton>
+            </>
+          )
+        }
       />
       <Tarjeta>
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-3">
@@ -63,6 +72,9 @@ export function Contratos() {
           ]}
         />
       </Tarjeta>
+      <Dialogo abierto={lote} alCambiar={setLote} titulo="Generar documentos para varias personas" descripcion="Crea un borrador por contrato vigente. Cada uno se revisa y se envía a firma desde su contrato." ancho="max-w-2xl">
+        <GenerarLote alCerrar={() => setLote(false)} />
+      </Dialogo>
       <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo contrato" ancho="max-w-3xl">
         <NuevoContrato alCerrar={() => setNuevo(false)} />
       </Dialogo>

@@ -364,7 +364,7 @@ async def alertas(
 
 # ---------- otrosí y terminación ----------
 
-_CAMPOS_OTROSI = (
+CAMPOS_OTROSI = (
     "salario",
     "cargo_id",
     "area_id",
@@ -388,7 +388,7 @@ async def registrar_otrosi(
         raise ReglaNegocio("Solo se modifican contratos vigentes")
     if datos.vigente_desde < contrato.fecha_inicio:
         raise ReglaNegocio("El otrosí no puede regir antes del inicio del contrato")
-    cambios = {c: getattr(datos, c) for c in _CAMPOS_OTROSI if c in datos.model_fields_set}
+    cambios = {c: getattr(datos, c) for c in CAMPOS_OTROSI if c in datos.model_fields_set}
     cambios = {c: v for c, v in cambios.items() if v != getattr(contrato, c)}
     if not cambios:
         raise ReglaNegocio("El otrosí no modifica ninguna condición del contrato")

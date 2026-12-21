@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     seleccion_retencion_meses: int = 6
     # Postulaciones por hora desde una misma IP en el portal público (protección contra abuso).
     portal_max_postulaciones_ip_hora: int = 5
+    # LibreOffice convierte a PDF los contratos hechos desde plantillas de Word. Vacío = buscarlo en el sistema.
+    libreoffice_ruta: str = ""
     url_publica: str = "http://localhost:5173"  # base de los enlaces de QR y verificación
     zona_horaria: str = "America/Bogota"
 

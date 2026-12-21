@@ -17,6 +17,7 @@ dependencies = [
     "openpyxl>=3.1",
     "python-multipart>=0.0.12",
     "fpdf2>=2.7",
+    "python-docx>=1.1",
     "tzdata>=2024.1",  # base de zonas horarias para zoneinfo en Windows
 ]
 

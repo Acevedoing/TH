@@ -49,7 +49,13 @@ from app.modules.desempeno.models import (  # noqa: F401
     ReunionUnoAUno,
     SolicitudFeedback,
 )
-from app.modules.documentos.models import Archivo, SolicitudFirma, TipoDocumento  # noqa: F401
+from app.modules.documentos.models import (  # noqa: F401
+    Archivo,
+    DocumentoGenerado,
+    PlantillaDocumento,
+    SolicitudFirma,
+    TipoDocumento,
+)
 from app.modules.encuestas.models import (  # noqa: F401
     Aplicacion,
     Encuesta,

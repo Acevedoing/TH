@@ -1605,3 +1605,50 @@ export interface PostulacionCandidato {
 export interface DetallePostulacion extends PostulacionCandidato {
   notas: { id: string; autor_nombre: string; tipo: "nota" | "entrevista"; texto: string; calificacion: number | null; created_at: string }[];
 }
+
+// ---------- plantillas de Word y documentos generados ----------
+
+export type ClasePlantilla = "contrato" | "otrosi";
+
+export interface PlantillaDocumento {
+  id: string;
+  empresa_id: string;
+  nombre: string;
+  clase: ClasePlantilla;
+  tipo_contrato: string | null;
+  numero_version: number;
+  nombre_original: string;
+  campos: string[];
+  valores_defecto: Record<string, string>;
+}
+
+export interface CatalogoCampos {
+  campos: { campo: string; grupo: string; descripcion: string; solo_otrosi: boolean }[];
+  prefijo_libre: string;
+  convierte_a_pdf: boolean;
+}
+
+export interface ValorCampo {
+  campo: string;
+  descripcion: string;
+  valor: string | null;
+  editable: boolean;
+}
+
+export interface DocumentoGenerado {
+  id: string;
+  contrato_id: string;
+  otrosi_id: string | null;
+  nombre: string;
+  plantilla: string;
+  generado_el: string;
+  archivo_id: string | null;
+  estado_firma: EstadoFirma | null;
+}
+
+export interface ResultadoLote {
+  contrato_id: string;
+  colaborador: string;
+  documento_id: string | null;
+  error: string | null;
+}

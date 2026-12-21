@@ -1335,6 +1335,33 @@ async def _demo_seleccion(session) -> None:
     print("Selección: vacante publicada (código TECMANT1) con 5 candidatos en el embudo.")
 
 
+async def _demo_plantillas(session) -> None:
+    """Plantillas de ejemplo de contrato y otrosí, con un representante legal ficticio."""
+    from sqlalchemy import select
+
+    from app.core import almacenamiento, plantilla_word
+    from app.modules.documentos import plantilla_ejemplo
+    from app.modules.documentos.models import ClasePlantilla, PlantillaDocumento
+    from app.modules.organizacion.models import Empresa
+
+    empresa = await session.scalar(select(Empresa))
+    if empresa is None or await session.scalar(select(PlantillaDocumento.id)):
+        return
+    for clase, nombre in (
+        (ClasePlantilla.CONTRATO, "Contrato de trabajo"),
+        (ClasePlantilla.OTROSI, "Otrosí"),
+    ):
+        docx = plantilla_ejemplo.crear(clase)
+        guardado = almacenamiento.guardar_validado(docx, plantilla_word.MIME_DOCX)
+        session.add(PlantillaDocumento(
+            empresa_id=empresa.id, nombre=nombre, clase=clase, numero_version=1, nombre_original=f"{clase.value}.docx",
+            clave_almacenamiento=guardado.clave, sha256=guardado.sha256, campos=plantilla_word.campos(docx),
+            valores_defecto={"otro_representante_legal": "Carlos Demo Andino", "otro_cedula_representante": "79000001"},
+        ))  # fmt: skip
+    await session.commit()
+    print("Plantillas: contrato de trabajo y otrosí de ejemplo.")
+
+
 async def main() -> None:
     _crear_env()
     from app.core.config import get_settings
@@ -1377,6 +1404,7 @@ async def main() -> None:
         await _demo_cultura(session)
         await _demo_asistencia(session)
         await _demo_seleccion(session)
+        await _demo_plantillas(session)
     await db.cerrar()
 
 

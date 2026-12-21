@@ -29,6 +29,7 @@ import { Empleo, Empleos } from "@/paginas/seleccion/Portal";
 import { DetalleVacante, Vacantes } from "@/paginas/seleccion/Seleccion";
 import { Contratos } from "@/paginas/contratos/Contratos";
 import { DetalleContrato } from "@/paginas/contratos/DetalleContrato";
+import { Plantillas } from "@/paginas/contratos/Plantillas";
 import { Vencimientos } from "@/paginas/contratos/Vencimientos";
 import { HabeasData } from "@/paginas/HabeasData";
 import { Inicio, MisPendientes } from "@/paginas/Inicio";
@@ -112,6 +113,7 @@ export function Aplicacion() {
             <Route path="colaboradores/:id" element={<ConPermiso permiso="colaboradores:leer"><DetalleColaborador /></ConPermiso>} />
             <Route path="contratos" element={<ConPermiso permiso="contratos:leer" alcance="equipo"><Contratos /></ConPermiso>} />
             <Route path="contratos/vencimientos" element={<ConPermiso permiso="contratos:leer" alcance="equipo"><Vencimientos /></ConPermiso>} />
+            <Route path="contratos/plantillas" element={<ConPermiso permiso="contratos:gestionar" alcance="empresa"><Plantillas /></ConPermiso>} />
             <Route path="contratos/:id" element={<ConPermiso permiso="contratos:leer"><DetalleContrato /></ConPermiso>} />
             <Route path="novedades" element={<Novedades />} />
             <Route path="firmas" element={<MisFirmas />} />

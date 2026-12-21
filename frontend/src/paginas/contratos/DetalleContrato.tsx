@@ -10,6 +10,7 @@ import { nombrePor, useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { cop, ETIQUETAS, etiqueta, fecha, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Contrato, Otrosi } from "@/lib/tipos";
+import { DocumentosContrato } from "./GenerarDocumento";
 import { MODALIDADES } from "./NuevoContrato";
 
 const CAUSALES = ["renuncia", "mutuo_acuerdo", "justa_causa_empleador", "sin_justa_causa", "vencimiento_plazo", "fin_obra", "periodo_prueba", "pension", "fallecimiento"];
@@ -193,6 +194,8 @@ export function DetalleContrato() {
           ]}
         />
       </Tarjeta>
+
+      {puede("contratos:gestionar", "empresa") && k.estado !== "anulado" && <DocumentosContrato contrato={k} otrosies={otrosies.data ?? []} />}
 
       <Dialogo abierto={accion === "preaviso"} alCambiar={cerrar} titulo="Registrar preaviso de no prórroga" descripcion={`Debe notificarse por escrito al menos 30 días antes del vencimiento (${fecha(k.fecha_fin_vigente)}).`}>
         <FormAccion ruta="preaviso" exito="Preaviso registrado" contratoId={id} valores={{ fecha_notificacion: hoyISO() }} alCerrar={cerrar} boton="Registrar">

@@ -52,6 +52,9 @@ jobs:
       - name: Instalar dependencias
         run: python -m pip install -e ".[dev]"
 
+      - name: LibreOffice (conversión real de plantillas Word a PDF)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer
+
       - name: Lint
         run: |
           python -m ruff check .

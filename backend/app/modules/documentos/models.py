@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
 from app.shared.models import AuditMixin, SoftDeleteMixin
-from app.shared.types import FechaHoraUTC, TextoCifrado
+from app.shared.types import FechaHoraUTC, JSONVariante, TextoCifrado
 
 _ESQUEMA = {"schema": "documento"}
 
@@ -36,6 +36,11 @@ class EstadoFirma(StrEnum):
     FIRMADA = "firmada"
     RECHAZADA = "rechazada"
     ANULADA = "anulada"
+
+
+class ClasePlantilla(StrEnum):
+    CONTRATO = "contrato"
+    OTROSI = "otrosi"
 
 
 class TipoDocumento(AuditMixin, Base):
@@ -102,3 +107,40 @@ class SolicitudFirma(AuditMixin, Base):
     motivo_rechazo: Mapped[str | None] = mapped_column(Text)
 
     archivo: Mapped[Archivo] = relationship(lazy="selectin")
+
+
+class PlantillaDocumento(AuditMixin, SoftDeleteMixin, Base):
+    """Plantilla de Word con campos {{campo}}. Cada carga es una versión nueva: la anterior queda retirada
+    (borrado lógico) y los documentos ya generados la siguen citando."""
+
+    __tablename__ = "plantilla_documento"
+    __table_args__ = (UniqueConstraint("empresa_id", "clase", "nombre", "numero_version"), _ESQUEMA)
+
+    empresa_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizacion.empresa.id"))
+    nombre: Mapped[str] = mapped_column(String(120))
+    clase: Mapped[ClasePlantilla] = mapped_column(_enum(ClasePlantilla))
+    tipo_contrato: Mapped[str | None] = mapped_column(String(20))  # vacío = sirve para cualquiera
+    numero_version: Mapped[int] = mapped_column(Integer)
+    nombre_original: Mapped[str] = mapped_column(String(255))
+    clave_almacenamiento: Mapped[str] = mapped_column(String(255))
+    sha256: Mapped[str] = mapped_column(String(64))
+    campos: Mapped[list] = mapped_column(JSONVariante)
+    valores_defecto: Mapped[dict] = mapped_column(JSONVariante)
+
+
+class DocumentoGenerado(AuditMixin, Base):
+    """Contrato u otrosí llenado desde una plantilla. Sin `archivo_id` es un borrador y se puede descartar."""
+
+    __tablename__ = "documento_generado"
+    __table_args__ = _ESQUEMA
+
+    plantilla_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documento.plantilla_documento.id"))
+    contrato_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("contratos.contrato.id"), index=True)
+    otrosi_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("contratos.otrosi.id"))
+    colaborador_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("personal.colaborador.id"))
+    nombre: Mapped[str] = mapped_column(String(200))
+    clave_almacenamiento: Mapped[str] = mapped_column(String(255))
+    sha256: Mapped[str] = mapped_column(String(64))
+    valores: Mapped[str] = mapped_column(TextoCifrado)  # datos con que se llenó (JSON)
+    generado_el: Mapped[date] = mapped_column(Date)
+    archivo_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("documento.archivo.id"))

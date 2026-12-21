@@ -49,12 +49,17 @@ def _raiz() -> Path:
 
 
 def guardar(contenido: bytes) -> Guardado:
+    """Guarda un archivo cargado por un usuario: el formato se reconoce por sus primeros bytes."""
+    return guardar_validado(contenido, detectar_mime(contenido) if contenido else "")
+
+
+def guardar_validado(contenido: bytes, mime: str) -> Guardado:
+    """Guarda un contenido cuyo formato ya validó quien llama (p. ej. plantillas de Word)."""
     settings = get_settings()
     if not contenido:
         raise ArchivoInvalido("El archivo está vacío")
     if len(contenido) > settings.archivo_max_mb * 1024 * 1024:
         raise ArchivoInvalido(f"El archivo supera {settings.archivo_max_mb} MB")
-    mime = detectar_mime(contenido)
     hoy = date.today()
     clave = f"{hoy.year}/{hoy.month:02d}/{uuid.uuid4().hex}.bin"
     destino = _raiz() / clave

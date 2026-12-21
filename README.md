@@ -55,6 +55,8 @@ Desde `frontend/`: `npm run e2e` (la primera vez, `npx playwright install chromi
 
 `/empleos` no requiere sesión. La API limita las postulaciones a `PORTAL_MAX_POSTULACIONES_IP_HORA` por hora desde una misma IP (responde `429` con `Retry-After`); el conteo vive en la base de datos, así que vale con varios procesos, y solo se guarda una huella HMAC de la IP. Si la API está detrás de un proxy inverso, arranque uvicorn con `--proxy-headers` (ya lo hacen el `Dockerfile` y `docker-compose.yml`) y ponga en `FORWARDED_ALLOW_IPS` la IP del proxy: de lo contrario todas las postulaciones parecen venir del proxy y el límite bloquea a todos. Como segunda barrera, conviene un límite también en el proxy (p. ej. `limit_req` de Nginx).
 
+Las plantillas de contratos en Word se pasan a PDF con LibreOffice: la imagen de Docker ya lo trae; en otra instalación, instálelo y, si no está en el `PATH`, ponga la ruta de `soffice` en `LIBREOFFICE_RUTA`. Sin él, se descarga el Word y se sube el PDF a mano.
+
 ## Integración continua
 
 `.github/workflows/ci.yml` corre en cada push a `master` y en cada pull request: aplica todas las migraciones
@@ -105,6 +107,8 @@ python -m venv .venv
 | GET/POST | `/api/v1/tiempos/horas` · `/{id}/anular` | `novedades:leer` / `horas:registrar` |
 | GET/POST/DELETE | `/api/v1/documentos` (multipart) · `/{id}/contenido?finalidad=` · `/por-vencer` · `/tipos` | titular, `colaboradores:leer/gestionar`; sensibles con `datos_sensibles:*` |
 | GET/POST | `/api/v1/documentos/{id}/firmas` · `/api/v1/firmas/mias` · `/{id}/firmar` · `/{id}/rechazar` · `/{id}/anular` · `/{id}/constancia` | `colaboradores:gestionar` (empresa) para enviar; el firmante para firmar |
+| GET/POST/PUT/DELETE | `/api/v1/plantillas-documento` · `/campos` · `/ejemplo` · `/{id}/valores` · `/{id}/archivo` | `contratos:gestionar` (empresa) |
+| GET/POST/DELETE | `/api/v1/documentos-generados` · `/preparar` · `/lote` · `/zip` · `/{id}/word` · `/{id}/pdf` · `/{id}/archivar` | `contratos:gestionar` (empresa); archivar exige también `colaboradores:gestionar` |
 | GET/POST/PATCH | `/api/v1/formacion/{cursos,requisitos,sesiones}` · `/sesiones/{id}/{convocar,detalle,qr,asistencia-manual,estado}` · `/cumplimiento` · `/certificados/externos` | `formacion:gestionar` (empresa) |
 | GET/POST | `/api/v1/formacion/sesiones/{id}/{asistencia,evaluacion}` · `/mis-sesiones` · `/certificados` · `/certificados/{id}/pdf` | participante / `formacion:leer` |
 | GET/POST | `/api/v1/encuestas` · `/plantillas` · `/{id}/aplicaciones` · `/aplicaciones` · `/aplicaciones/{id}/cerrar` | `encuestas:gestionar` (empresa) |

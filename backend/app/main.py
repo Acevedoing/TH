@@ -14,6 +14,7 @@ from app.modules.comites.router import router as comites_router
 from app.modules.contratos.router import router as contratos_router
 from app.modules.cultura.router import router as cultura_router
 from app.modules.desempeno.router import router as desempeno_router
+from app.modules.documentos.generacion_router import generados_router, plantillas_router
 from app.modules.documentos.router import firmas_router
 from app.modules.documentos.router import router as documentos_router
 from app.modules.encuestas.router import router as encuestas_router
@@ -79,6 +80,8 @@ def crear_app() -> FastAPI:
         tiempos_router,
         documentos_router,
         firmas_router,
+        plantillas_router,
+        generados_router,
         formacion_router,
         publico_router,
         encuestas_router,
