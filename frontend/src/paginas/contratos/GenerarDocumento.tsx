@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Download, Eye, FilePlus2, FolderCheck, Trash2 } from "lucide-react";
+import { ArrowDownloadRegular, DeleteRegular, DocumentAddRegular, EyeRegular, FolderPersonRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -163,7 +163,7 @@ export function DocumentosContrato({ contrato, otrosies }: { contrato: Contrato;
     <Tarjeta className="mt-4">
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2">
         <h2 className="text-sm font-semibold">Documentos generados</h2>
-        <Boton tamano="sm" onClick={() => setGenerar(true)}><FilePlus2 /> Generar documento</Boton>
+        <Boton tamano="sm" onClick={() => setGenerar(true)}><DocumentAddRegular /> Generar documento</Boton>
       </div>
       <AlertaError error={descartar.error} />
       <Tabla
@@ -185,14 +185,14 @@ export function DocumentosContrato({ contrato, otrosies }: { contrato: Contrato;
             celda: (d) => (
               <>
                 {d.archivo_id ? (
-                  <Boton tamano="sm" variante="fantasma" onClick={() => abrirArchivo(`/documentos/${d.archivo_id}/contenido`).catch(avisar)}><Eye /> Ver PDF</Boton>
+                  <Boton tamano="sm" variante="fantasma" onClick={() => abrirArchivo(`/documentos/${d.archivo_id}/contenido`).catch(avisar)}><EyeRegular /> Ver PDF</Boton>
                 ) : (
                   <>
-                    {catalogo.data?.convierte_a_pdf && <Boton tamano="sm" variante="fantasma" onClick={() => abrirArchivo(`/documentos-generados/${d.id}/pdf`).catch(avisar)}><Eye /> Ver PDF</Boton>}
-                    <Boton tamano="sm" variante="fantasma" onClick={() => setAArchivar(d)}><FolderCheck /> Pasar al expediente</Boton>
+                    {catalogo.data?.convierte_a_pdf && <Boton tamano="sm" variante="fantasma" onClick={() => abrirArchivo(`/documentos-generados/${d.id}/pdf`).catch(avisar)}><EyeRegular /> Ver PDF</Boton>}
+                    <Boton tamano="sm" variante="fantasma" onClick={() => setAArchivar(d)}><FolderPersonRegular /> Pasar al expediente</Boton>
                   </>
                 )}
-                <Boton tamano="sm" variante="fantasma" onClick={() => descargar(`/documentos-generados/${d.id}/word`).catch(avisar)}><Download /> Word</Boton>
+                <Boton tamano="sm" variante="fantasma" onClick={() => descargar(`/documentos-generados/${d.id}/word`).catch(avisar)}><ArrowDownloadRegular /> Word</Boton>
                 {!d.archivo_id && (
                   <Boton
                     tamano="sm"
@@ -202,7 +202,7 @@ export function DocumentosContrato({ contrato, otrosies }: { contrato: Contrato;
                       if (await confirmar({ titulo: "Descartar borrador", mensaje: "Se borra el documento. Los datos del contrato no cambian.", accion: "Descartar", peligro: true })) descartar.mutate(d.id);
                     }}
                   >
-                    <Trash2 />
+                    <DeleteRegular />
                   </Boton>
                 )}
               </>
@@ -258,7 +258,7 @@ export function GenerarLote({ alCerrar }: { alCerrar: () => void }) {
         <PieFormulario>
           <Boton variante="secundario" onClick={alCerrar}>Cerrar</Boton>
           {listos.length > 0 && (
-            <Boton onClick={() => descargar(`/documentos-generados/zip?${listos.map((r) => `ids=${r.documento_id}`).join("&")}`).catch(avisar)}><Download /> Descargar todos (Word)</Boton>
+            <Boton onClick={() => descargar(`/documentos-generados/zip?${listos.map((r) => `ids=${r.documento_id}`).join("&")}`).catch(avisar)}><ArrowDownloadRegular /> Descargar todos (Word)</Boton>
           )}
         </PieFormulario>
       </div>

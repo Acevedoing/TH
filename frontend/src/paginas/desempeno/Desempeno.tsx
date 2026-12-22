@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Rocket, Trash2 } from "lucide-react";
+import { AddRegular, DeleteRegular, RocketRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -87,7 +87,7 @@ function Ciclos() {
     <>
       <div className="mb-3 flex items-center gap-3">
         <p className="text-sm text-slate-600">Cada evaluado se califica en las competencias de su cargo; el jefe fija y mide sus objetivos.</p>
-        <Boton className="ml-auto!" onClick={() => setNuevo(true)}><Plus className="size-4" /> Nuevo ciclo</Boton>
+        <Boton className="ml-auto!" onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Nuevo ciclo</Boton>
       </div>
       <AlertaError error={cerrar.error} />
       {lanzar.data && lanzar.data.omitidos.length > 0 && (
@@ -106,7 +106,7 @@ function Ciclos() {
               </button>
               <span className="ml-auto text-sm tabular-nums text-slate-600">{c.completadas}/{c.evaluaciones} consolidadas</span>
               <Insignia tono={c.estado === "abierto" ? "info" : c.estado === "cerrado" ? "exito" : "neutro"}>{c.estado === "borrador" ? "Borrador" : c.estado === "abierto" ? "Abierto" : "Cerrado"}</Insignia>
-              {c.estado === "borrador" && <Boton tamano="sm" onClick={() => { setAreaIds([]); setLanzando(c); }}><Rocket className="size-4" /> Lanzar</Boton>}
+              {c.estado === "borrador" && <Boton tamano="sm" onClick={() => { setAreaIds([]); setLanzando(c); }}><RocketRegular className="size-4" /> Lanzar</Boton>}
               {c.estado === "abierto" && <Boton tamano="sm" variante="secundario" onClick={() => void confirmar({ titulo: "¿Cerrar el ciclo? Ya no se podrá calibrar." }).then((ok) => ok && cerrar.mutate(c.id))}>Cerrar</Boton>}
             </div>
             {abierto === c.id && <div className="border-t border-slate-100"><DetalleCiclo ciclo={c} /></div>}
@@ -210,7 +210,7 @@ function Competencias() {
             { titulo: "Cargo", celda: (m) => m.cargo_nombre },
             { titulo: "Competencia", celda: (m) => m.competencia_nombre },
             { titulo: "Nivel", celda: (m) => m.nivel_esperado },
-            { titulo: "", celda: (m) => <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600" onClick={() => quitar.mutate(m.id)} aria-label="Quitar"><Trash2 className="size-4" /></button> },
+            { titulo: "", celda: (m) => <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600" onClick={() => quitar.mutate(m.id)} aria-label="Quitar"><DeleteRegular className="size-4" /></button> },
           ]}
         />
       </Tarjeta>

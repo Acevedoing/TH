@@ -33,6 +33,7 @@ import {
   SignOutRegular,
   type FluentIcon,
 } from "@fluentui/react-icons";
+import { letras } from "@/components/Iniciales";
 import { Suspense, useState, type MouseEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { BusquedaGlobal } from "@/components/Busqueda";
@@ -276,13 +277,13 @@ export function Plantilla() {
               <Button appearance="subtle" icon={<SignOutRegular />} onClick={salir} />
             </Tooltip>
             <div className="ml-2 pr-2">
-              <Persona name={me?.nombre} secondaryText={me?.roles.join(", ")} size="small" avatar={{ color: "brand" }} />
+              <Persona name={me?.nombre} secondaryText={me?.roles.join(", ")} size="small" avatar={{ color: "brand", initials: letras(me?.nombre ?? "") }} />
             </div>
           </div>
           <div className="lg:hidden">
             <Menu>
               <MenuTrigger disableButtonEnhancement>
-                <Button appearance="subtle" shape="circular" className={e.tactil} aria-label="Mi cuenta" icon={<Avatar name={me?.nombre} color="brand" size={32} aria-hidden />} />
+                <Button appearance="subtle" shape="circular" className={e.tactil} aria-label="Mi cuenta" icon={<Avatar name={me?.nombre} initials={letras(me?.nombre ?? "")} color="brand" size={32} aria-hidden />} />
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>

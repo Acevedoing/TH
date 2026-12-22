@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Check, Plus, X } from "lucide-react";
+import { AddRegular, CheckmarkRegular, DismissRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -7,7 +7,7 @@ import { SelectorColaborador } from "@/components/SelectorColaborador";
 import { AlertaError, AreaTexto, Boton, BotonAprobar, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
-import { fecha, hoyISO } from "@/lib/formato";
+import { etiqueta, fecha, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { EstadoSolicitud, SaldoVacaciones as Saldo, Solicitud, TipoNovedad } from "@/lib/tipos";
 import { confirmar } from "@/components/Dialogos";
@@ -35,9 +35,9 @@ export function SaldoVacaciones({ colaboradorId }: { colaboradorId: string }) {
         <p className="text-3xl font-semibold tabular-nums text-marca-800">{Number(s.saldo_disponible).toLocaleString("es-CO")}<span className="text-base font-normal text-slate-500"> días hábiles</span></p>
       </div>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-4">
-        <div><dt className="text-xs text-slate-500">Causados</dt><dd className="tabular-nums">{Number(s.causados)}</dd></div>
-        <div><dt className="text-xs text-slate-500">Disfrutados</dt><dd className="tabular-nums">{Number(s.disfrutados)}</dd></div>
-        <div><dt className="text-xs text-slate-500">En trámite</dt><dd className="tabular-nums">{Number(s.pendientes)}</dd></div>
+        <div><dt className="text-xs text-slate-500">Causados</dt><dd className="tabular-nums">{Number(s.causados).toLocaleString("es-CO")}</dd></div>
+        <div><dt className="text-xs text-slate-500">Disfrutados</dt><dd className="tabular-nums">{Number(s.disfrutados).toLocaleString("es-CO")}</dd></div>
+        <div><dt className="text-xs text-slate-500">En trámite</dt><dd className="tabular-nums">{Number(s.pendientes).toLocaleString("es-CO")}</dd></div>
         <div><dt className="text-xs text-slate-500">Desde</dt><dd>{fecha(s.fecha_ingreso)}</dd></div>
       </dl>
       {s.dias_no_computables > 0 && <p className="w-full text-xs text-slate-500">Se descontaron {s.dias_no_computables} días de licencias no remuneradas o suspensiones (CST art. 51).</p>}
@@ -135,7 +135,7 @@ export function TablaSolicitudes({ filas, cargando, decidir, mostrarColaborador 
           { titulo: "Fechas", celda: (s) => (s.fecha_inicio === s.fecha_fin ? fecha(s.fecha_inicio) : `${fecha(s.fecha_inicio)} – ${fecha(s.fecha_fin)}`) },
           { titulo: "Cantidad", celda: cantidad },
           { titulo: "Reintegro", celda: (s) => fecha(s.fecha_reintegro) },
-          { titulo: "Estado", celda: (s) => (<><Insignia tono={TONO[s.estado]}>{s.estado}</Insignia>{s.comentario_decision && <p className="mt-1 text-xs text-slate-500">{s.comentario_decision}</p>}</>) },
+          { titulo: "Estado", celda: (s) => (<><Insignia tono={TONO[s.estado]}>{etiqueta(s.estado)}</Insignia>{s.comentario_decision && <p className="mt-1 text-xs text-slate-500">{s.comentario_decision}</p>}</>) },
           {
             titulo: "",
             className: "text-right whitespace-nowrap",
@@ -143,8 +143,8 @@ export function TablaSolicitudes({ filas, cargando, decidir, mostrarColaborador 
               <div className="flex justify-end gap-1">
                 {decidir && s.estado === "pendiente" && s.colaborador_id !== me?.colaborador_id && (
                   <>
-                    <BotonAprobar tamano="sm" onClick={() => decision.mutate({ s, aprobar: true })}><Check /> Aprobar</BotonAprobar>
-                    <Boton tamano="sm" variante="secundario" onClick={() => { setComentario(""); setRechazando(s); }}><X /> Rechazar</Boton>
+                    <BotonAprobar tamano="sm" onClick={() => decision.mutate({ s, aprobar: true })}><CheckmarkRegular /> Aprobar</BotonAprobar>
+                    <Boton tamano="sm" variante="secundario" onClick={() => { setComentario(""); setRechazando(s); }}><DismissRegular /> Rechazar</Boton>
                   </>
                 )}
                 {(s.estado === "pendiente" || (decidir && s.estado === "aprobada" && s.colaborador_id !== me?.colaborador_id)) && (
@@ -194,8 +194,8 @@ export function Novedades() {
         descripcion="Cada solicitud la aprueba el jefe inmediato o Talento Humano; nadie aprueba las propias."
         acciones={
           <>
-            {propio && <Boton onClick={() => setNueva("propia")}><Plus /> Solicitar</Boton>}
-            {aprueba && <Boton variante="secundario" onClick={() => setNueva("otro")}><Plus /> Registrar para un colaborador</Boton>}
+            {propio && <Boton onClick={() => setNueva("propia")}><AddRegular /> Solicitar</Boton>}
+            {aprueba && <Boton variante="secundario" onClick={() => setNueva("otro")}><AddRegular /> Registrar para un colaborador</Boton>}
           </>
         }
       />

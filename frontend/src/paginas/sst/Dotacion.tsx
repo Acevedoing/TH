@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { AddRegular, DeleteRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
 import { AlertaError, Boton, Campo, Casilla, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -149,7 +149,7 @@ function Catalogo() {
       <Tarjeta>
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
           <h2 className="text-sm font-semibold">Elementos</h2>
-          <Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}><Plus className="size-4" /> Nuevo</Boton>
+          <Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Nuevo</Boton>
         </div>
         <Tabla
           filas={elementos.data}
@@ -180,7 +180,7 @@ function Catalogo() {
           columnas={[
             { titulo: "Cargo", celda: (m) => m.cargo_nombre },
             { titulo: "Elemento", celda: (m) => `${m.cantidad} × ${m.elemento_nombre}` },
-            { titulo: "", celda: (m) => <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600" onClick={() => quitar.mutate(m.id)} aria-label="Quitar"><Trash2 className="size-4" /></button> },
+            { titulo: "", celda: (m) => <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600" onClick={() => quitar.mutate(m.id)} aria-label="Quitar"><DeleteRegular className="size-4" /></button> },
           ]}
         />
       </Tarjeta>
@@ -218,7 +218,7 @@ function Entregas() {
     <Tarjeta>
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <h2 className="text-sm font-semibold">Historial de entregas</h2>
-        <Boton tamano="sm" onClick={() => setNueva(true)}><Plus className="size-4" /> Entregar EPP</Boton>
+        <Boton tamano="sm" onClick={() => setNueva(true)}><AddRegular className="size-4" /> Entregar EPP</Boton>
       </div>
       <Tabla
         filas={entregas.data}

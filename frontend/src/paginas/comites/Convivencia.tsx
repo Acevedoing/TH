@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Lock, Plus } from "lucide-react";
+import { AddRegular, LockClosedRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { AlertaError, AreaTexto, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -49,7 +49,7 @@ export function Convivencia() {
       <EncabezadoPagina
         titulo="Casos de convivencia"
         descripcion="Confidenciales (Ley 1010 de 2006): cifrados y visibles solo para el Comité de Convivencia Laboral."
-        acciones={comite && <Boton onClick={() => setNuevo(true)}><Plus className="size-4" /> Radicar caso</Boton>}
+        acciones={comite && <Boton onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Radicar caso</Boton>}
       />
       {!comite && comites.data && <Tarjeta className="mb-4 p-4 text-sm text-slate-600">No hay un Comité de Convivencia vigente: créelo en Comités.</Tarjeta>}
       <AlertaError error={casos.error} />
@@ -67,7 +67,7 @@ export function Convivencia() {
             {c.actuaciones && <pre className="mt-2 whitespace-pre-wrap rounded bg-slate-50 p-2 font-sans text-xs text-slate-700">{c.actuaciones}</pre>}
           </Tarjeta>
         ))}
-        {casos.data?.length === 0 && <Tarjeta className="flex items-center gap-2 p-5 text-sm text-slate-600"><Lock className="size-4" /> No hay casos radicados.</Tarjeta>}
+        {casos.data?.length === 0 && <Tarjeta className="flex items-center gap-2 p-5 text-sm text-slate-600"><LockClosedRegular className="size-4" /> No hay casos radicados.</Tarjeta>}
       </div>
       <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Radicar caso" descripcion="La descripción y las partes se guardan cifradas." ancho="2xl">
         <div className="space-y-3">

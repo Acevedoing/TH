@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { AddRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
@@ -111,7 +111,7 @@ export function Incapacidades() {
       <EncabezadoPagina
         titulo="Incapacidades"
         descripcion="Origen común: días 1–2 empleador, luego EPS; AFP del día 181 al 540. Origen laboral: ARL. Las prórrogas continúan el conteo."
-        acciones={gestiona && <Boton onClick={() => setNueva(true)}><Plus /> Registrar incapacidad</Boton>}
+        acciones={gestiona && <Boton onClick={() => setNueva(true)}><AddRegular /> Registrar incapacidad</Boton>}
       />
       <Tarjeta>
         <AlertaError error={gestionar.error ?? anular.error} />

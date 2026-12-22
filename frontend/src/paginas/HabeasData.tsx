@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { AddRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { AlertaError, AreaTexto, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -86,7 +86,7 @@ export function HabeasData() {
                   <p className="text-sm text-slate-600">
                     {vigente ? <>Versión vigente: <strong>{vigente.numero_version}</strong></> : <Insignia tono="peligro">No hay política vigente: no se pueden registrar autorizaciones</Insignia>}
                   </p>
-                  <Boton tamano="sm" onClick={() => setPolitica(true)}><Plus /> Nueva versión</Boton>
+                  <Boton tamano="sm" onClick={() => setPolitica(true)}><AddRegular /> Nueva versión</Boton>
                 </div>
                 <Tabla
                   filas={politicas.data}
@@ -108,7 +108,7 @@ export function HabeasData() {
             contenido: (
               <Tarjeta>
                 <div className="flex justify-end border-b border-slate-100 p-3">
-                  <Boton tamano="sm" onClick={() => setEntidad(true)}><Plus /> Nueva entidad</Boton>
+                  <Boton tamano="sm" onClick={() => setEntidad(true)}><AddRegular /> Nueva entidad</Boton>
                 </div>
                 <Tabla<EntidadSS>
                   filas={entidades}

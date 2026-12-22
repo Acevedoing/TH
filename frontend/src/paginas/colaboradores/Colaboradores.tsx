@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Upload } from "lucide-react";
+import { AddRegular, ArrowUploadRegular, SearchRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
-import { AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { PanelPersona } from "@/components/PanelPersona";
+import { AlertaError, Boton, BotonEnlace, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -83,7 +84,8 @@ function NuevoColaborador({ alCerrar }: { alCerrar: () => void }) {
 export function Colaboradores() {
   const { puede } = useSesion();
   const { empresa } = useEmpresa();
-  const navegar = useNavigate();
+  const [parametros, setParametros] = useSearchParams();
+  const elegido = parametros.get("persona");
   const [buscar, setBuscar] = useState("");
   const [estado, setEstado] = useState("");
   const [pagina, setPagina] = useState(1);
@@ -95,6 +97,7 @@ export function Colaboradores() {
     placeholderData: (previo) => previo,
   });
   const total = consulta.data?.total ?? 0;
+  const persona = consulta.data?.items.find((c) => c.id === elegido);
 
   return (
     <>
@@ -103,8 +106,8 @@ export function Colaboradores() {
         descripcion="Expedientes según su alcance de acceso."
         acciones={puede("colaboradores:gestionar", "empresa") && empresa && (
           <div className="flex gap-2">
-            <Link to="/colaboradores/importar" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium hover:bg-slate-50"><Upload className="size-4" /> Carga masiva</Link>
-            <Boton onClick={() => setNuevo(true)}><Plus /> Nuevo colaborador</Boton>
+            <BotonEnlace a="/colaboradores/importar" variante="secundario"><ArrowUploadRegular /> Carga masiva</BotonEnlace>
+            <Boton onClick={() => setNuevo(true)}><AddRegular /> Nuevo colaborador</Boton>
           </div>
         )}
       />
@@ -112,6 +115,8 @@ export function Colaboradores() {
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-3">
           <Entrada
             className="max-w-sm!"
+            aria-label="Buscar colaboradores"
+            antes={<SearchRegular />}
             placeholder="Nombre o número de documento exacto…"
             value={buscar}
             onChange={(e) => {
@@ -133,7 +138,7 @@ export function Colaboradores() {
           filas={consulta.data?.items}
           cargando={consulta.isLoading}
           clave={(c) => c.id}
-          alSeleccionar={(c) => navegar(`/colaboradores/${c.id}`)}
+          alSeleccionar={(c) => setParametros({ persona: c.id })}
           vacio="No hay colaboradores que coincidan."
           columnas={[
             { titulo: "Nombre", celda: (c) => <span className="font-medium">{c.apellidos} {c.nombres}</span> },
@@ -144,6 +149,7 @@ export function Colaboradores() {
           ]}
         />
       </Tarjeta>
+      <PanelPersona id={elegido} persona={persona && { ...persona, nombre: `${persona.nombres} ${persona.apellidos}` }} rutaPersona={(id) => `/colaboradores?persona=${id}`} alCerrar={() => setParametros({})} />
       <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo colaborador" descripcion="Queda como aspirante hasta que se le cree un contrato." ancho="2xl">
         <NuevoColaborador alCerrar={() => setNuevo(false)} />
       </Dialogo>

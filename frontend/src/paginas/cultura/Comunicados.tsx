@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, ChevronDown, Megaphone, Pin, Plus, Users } from "lucide-react";
+import { AddRegular, CheckmarkCircleRegular, ChevronDownRegular, MegaphoneRegular, PeopleRegular, PinRegular } from "@fluentui/react-icons";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { confirmar } from "@/components/Dialogos";
@@ -37,17 +37,17 @@ function ComunicadoLector({ c }: { c: Comunicado }) {
   return (
     <Tarjeta className={cn("overflow-hidden", !c.leido_at && "border-marca-300")}>
       <button onClick={alternar} aria-expanded={abierto} className="flex w-full items-start gap-3 p-4 text-left hover:bg-slate-50">
-        <Megaphone className={cn("mt-0.5 size-5 shrink-0", c.categoria === "urgente" ? "text-red-600" : "text-marca-700")} />
+        <MegaphoneRegular className={cn("mt-0.5 size-5 shrink-0", c.categoria === "urgente" ? "text-red-600" : "text-marca-700")} />
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
-            {c.fijado && <Pin className="size-3.5 text-slate-500" aria-label="Fijado" />}
+            {c.fijado && <PinRegular className="size-3.5 text-slate-500" aria-label="Fijado" />}
             <span className={cn("text-sm", !c.leido_at ? "font-semibold" : "font-medium")}>{c.titulo}</span>
             <Insignia tono={CATEGORIAS[c.categoria].tono}>{CATEGORIAS[c.categoria].titulo}</Insignia>
             {!c.leido_at && <span className="size-2 rounded-full bg-marca-600" aria-label="Sin leer" />}
           </span>
           <span className="text-xs text-slate-500">Publicado el {fecha(c.publicado_el)}{c.vence_el ? ` · vigente hasta ${fecha(c.vence_el)}` : ""}</span>
         </span>
-        <ChevronDown className={cn("size-4 shrink-0 text-slate-400 transition-transform", abierto && "rotate-180")} />
+        <ChevronDownRegular className={cn("size-4 shrink-0 text-slate-400 transition-transform", abierto && "rotate-180")} />
       </button>
       {abierto && (
         <div className="border-t border-slate-100 px-4 pb-4 pl-12 pt-3">
@@ -55,7 +55,7 @@ function ComunicadoLector({ c }: { c: Comunicado }) {
           {c.requiere_confirmacion && (
             <div className="mt-4 flex flex-wrap items-center gap-3 rounded-md bg-slate-50 p-3">
               {c.confirmado_at ? (
-                <p className="flex items-center gap-1.5 text-sm text-emerald-700"><CheckCircle2 className="size-4" /> Confirmó la lectura el {fechaHora(c.confirmado_at)}</p>
+                <p className="flex items-center gap-1.5 text-sm text-emerald-700"><CheckmarkCircleRegular className="size-4" /> Confirmó la lectura el {fechaHora(c.confirmado_at)}</p>
               ) : (
                 <>
                   <p className="flex-1 text-sm text-slate-600">Este comunicado requiere que confirme que lo leyó y lo entendió.</p>
@@ -130,7 +130,7 @@ function Gestion() {
   const retirar = useAccion((id: string) => api(`/cultura/comunicados/${id}`, { method: "DELETE" }), { exito: "Comunicado retirado", invalidar: [["comunicados"], ["comunicados-mios"]] });
   return (
     <>
-      <div className="mb-3 flex justify-end"><Boton onClick={() => setNuevo(true)}><Plus className="size-4" /> Nuevo comunicado</Boton></div>
+      <div className="mb-3 flex justify-end"><Boton onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Nuevo comunicado</Boton></div>
       <Tarjeta>
         <Tabla
           filas={lista.data}
@@ -159,7 +159,7 @@ function Gestion() {
       </Tarjeta>
       <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo comunicado" ancho="2xl">{nuevo && <Publicar alCerrar={() => setNuevo(false)} />}</Dialogo>
       <Dialogo abierto={!!detalle} alCambiar={(a) => !a && setDetalle(null)} titulo={detalle?.titulo ?? ""} descripcion="Personas de la audiencia que aún no lo leen o no lo confirman.">
-        {detalle && <><p className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"><Users className="size-3.5" /> Audiencia: {detalle.audiencia} personas</p><Pendientes id={detalle.id} /></>}
+        {detalle && <><p className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"><PeopleRegular className="size-3.5" /> Audiencia: {detalle.audiencia} personas</p><Pendientes id={detalle.id} /></>}
       </Dialogo>
     </>
   );

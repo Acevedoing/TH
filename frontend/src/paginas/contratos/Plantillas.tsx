@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Copy, Download, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { AddRegular, ArrowDownloadRegular, ArrowUploadRegular, CopyRegular, DeleteRegular, EditRegular } from "@fluentui/react-icons";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { confirmar } from "@/components/Dialogos";
@@ -87,7 +87,7 @@ function SubirPlantilla({ anterior, alCerrar }: { anterior?: PlantillaDocumento;
       <AlertaError error={subir.error} />
       <PieFormulario>
         <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
-        <Boton type="submit" cargando={subir.isPending} disabled={!archivo || !empresa}><Upload /> Revisar y guardar</Boton>
+        <Boton type="submit" cargando={subir.isPending} disabled={!archivo || !empresa}><ArrowUploadRegular /> Revisar y guardar</Boton>
       </PieFormulario>
     </form>
   );
@@ -145,7 +145,7 @@ function ListaCampos({ catalogo }: { catalogo: CatalogoCampos | undefined }) {
                   <p className="truncate font-mono text-xs">{`{{${c.campo}}}`}</p>
                   <p className="text-xs text-slate-500">{c.descripcion}</p>
                 </div>
-                <Boton tamano="sm" variante="fantasma" aria-label={`Copiar ${c.campo}`} onClick={() => copiar(c.campo)}><Copy /></Boton>
+                <Boton tamano="sm" variante="fantasma" aria-label={`Copiar ${c.campo}`} onClick={() => copiar(c.campo)}><CopyRegular /></Boton>
               </li>
             ))}
           </ul>
@@ -168,7 +168,7 @@ export function Plantillas() {
       <EncabezadoPagina
         titulo="Plantillas de contratos"
         descripcion="Suba el modelo en Word con los campos marcados y genere los documentos desde cada contrato. Las cláusulas las aprueba el área jurídica."
-        acciones={<Boton onClick={() => setSubir(true)}><Plus /> Subir plantilla</Boton>}
+        acciones={<Boton onClick={() => setSubir(true)}><AddRegular /> Subir plantilla</Boton>}
       />
       {catalogo.data && !catalogo.data.convierte_a_pdf && (
         <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -185,8 +185,8 @@ export function Plantillas() {
               <Tarjeta>
                 <div className="flex flex-wrap items-center justify-end gap-2 border-b border-slate-100 p-3">
                   <span className="text-sm text-slate-500">¿Empieza de cero? Descargue un ejemplo:</span>
-                  <Boton tamano="sm" variante="secundario" onClick={() => bajar("/plantillas-documento/ejemplo", { clase: "contrato" })}><Download /> Contrato</Boton>
-                  <Boton tamano="sm" variante="secundario" onClick={() => bajar("/plantillas-documento/ejemplo", { clase: "otrosi" })}><Download /> Otrosí</Boton>
+                  <Boton tamano="sm" variante="secundario" onClick={() => bajar("/plantillas-documento/ejemplo", { clase: "contrato" })}><ArrowDownloadRegular /> Contrato</Boton>
+                  <Boton tamano="sm" variante="secundario" onClick={() => bajar("/plantillas-documento/ejemplo", { clase: "otrosi" })}><ArrowDownloadRegular /> Otrosí</Boton>
                 </div>
                 <Tabla
                   filas={plantillas.data}
@@ -204,9 +204,9 @@ export function Plantillas() {
                       className: "text-right whitespace-nowrap",
                       celda: (p) => (
                         <>
-                          {p.campos.some((c) => c.startsWith("otro_")) && <Boton tamano="sm" variante="fantasma" onClick={() => setValores(p)}><Pencil /> Valores fijos</Boton>}
-                          <Boton tamano="sm" variante="fantasma" onClick={() => setSubir(p)}><Upload /> Nueva versión</Boton>
-                          <Boton tamano="sm" variante="fantasma" aria-label={`Descargar ${p.nombre}`} onClick={() => bajar(`/plantillas-documento/${p.id}/archivo`)}><Download /></Boton>
+                          {p.campos.some((c) => c.startsWith("otro_")) && <Boton tamano="sm" variante="fantasma" onClick={() => setValores(p)}><EditRegular /> Valores fijos</Boton>}
+                          <Boton tamano="sm" variante="fantasma" onClick={() => setSubir(p)}><ArrowUploadRegular /> Nueva versión</Boton>
+                          <Boton tamano="sm" variante="fantasma" aria-label={`Descargar ${p.nombre}`} onClick={() => bajar(`/plantillas-documento/${p.id}/archivo`)}><ArrowDownloadRegular /></Boton>
                           <Boton
                             tamano="sm"
                             variante="fantasma"
@@ -215,7 +215,7 @@ export function Plantillas() {
                               if (await confirmar({ titulo: `Retirar «${p.nombre}»`, mensaje: "Ya no se podrá usar. Los documentos generados con ella no cambian.", accion: "Retirar", peligro: true })) retirar.mutate(p.id);
                             }}
                           >
-                            <Trash2 />
+                            <DeleteRegular />
                           </Boton>
                         </>
                       ),

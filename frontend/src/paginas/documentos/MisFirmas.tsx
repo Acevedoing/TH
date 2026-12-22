@@ -1,12 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Eye, FileSignature, ShieldCheck, XCircle } from "lucide-react";
+import { CheckmarkCircleRegular, DismissCircleRegular, DocumentSignatureRegular, EyeRegular, ShieldCheckmarkRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { toast } from "sonner";
 import { PadFirma } from "@/components/PadFirma";
 import { AlertaError, AreaTexto, Boton, Campo, Casilla, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Tabla, Tarjeta } from "@/components/ui";
 import { abrirArchivo, api } from "@/lib/api";
 import { mensajeError, useAccion } from "@/lib/consultas";
-import { fecha, fechaHora } from "@/lib/formato";
+import { etiqueta, fecha, fechaHora } from "@/lib/formato";
 import type { Constancia, SolicitudFirma } from "@/lib/tipos";
 import { TONO_FIRMA } from "./Documentos";
 
@@ -36,7 +36,7 @@ function Firmar({ firma, alCerrar }: { firma: SolicitudFirma; alCerrar: () => vo
       <PieFormulario>
         <Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton>
         <Boton disabled={!nombre || !trazo || !acepto} cargando={firmar.isPending} onClick={() => firmar.mutate(undefined, { onSuccess: alCerrar })}>
-          <FileSignature /> Firmar
+          <DocumentSignatureRegular /> Firmar
         </Boton>
       </PieFormulario>
     </div>
@@ -50,7 +50,7 @@ export function VerConstancia({ firmaId }: { firmaId: string }) {
   return (
     <div className="space-y-4 text-sm">
       <div className={`flex items-center gap-2 rounded-md p-3 ${d.integro ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`}>
-        {d.integro ? <ShieldCheck className="size-5" /> : <XCircle className="size-5" />}
+        {d.integro ? <ShieldCheckmarkRegular className="size-5" /> : <DismissCircleRegular className="size-5" />}
         {d.integro ? "El documento no ha cambiado desde que se envió a firma." : "¡Atención! El documento actual no coincide con el firmado."}
       </div>
       <dl className="grid gap-3 sm:grid-cols-2">
@@ -106,8 +106,8 @@ export function MisFirmas() {
               {f.mensaje && <p className="mt-1 text-sm text-slate-600">“{f.mensaje}”</p>}
               {f.vence_el && <p className="mt-1 text-xs text-amber-700">Firmar antes del {fecha(f.vence_el)}</p>}
               <div className="mt-3 flex flex-wrap gap-2">
-                <Boton variante={f.visto_at ? "secundario" : "primario"} onClick={() => leer(f)}><Eye /> {f.visto_at ? "Volver a leer" : "1. Leer documento"}</Boton>
-                <Boton disabled={!f.visto_at} onClick={() => setFirmando(f)}><FileSignature /> 2. Firmar</Boton>
+                <Boton variante={f.visto_at ? "secundario" : "primario"} onClick={() => leer(f)}><EyeRegular /> {f.visto_at ? "Volver a leer" : "1. Leer documento"}</Boton>
+                <Boton disabled={!f.visto_at} onClick={() => setFirmando(f)}><DocumentSignatureRegular /> 2. Firmar</Boton>
                 <Boton variante="fantasma" onClick={() => { setMotivo(""); setRechazando(f); }}>Rechazar</Boton>
               </div>
             </Tarjeta>
@@ -124,9 +124,9 @@ export function MisFirmas() {
           columnas={[
             { titulo: "Documento", celda: (f) => (<><p className="font-medium">{f.archivo_nombre}</p><p className="text-xs text-slate-500">{f.tipo_documento}</p></>) },
             { titulo: "Recibido", celda: (f) => fecha(f.created_at) },
-            { titulo: "Estado", celda: (f) => (<><Insignia tono={TONO_FIRMA[f.estado]}>{f.estado}</Insignia>{f.motivo_rechazo && <p className="mt-1 text-xs text-slate-500">{f.motivo_rechazo}</p>}</>) },
+            { titulo: "Estado", celda: (f) => (<><Insignia tono={TONO_FIRMA[f.estado]}>{etiqueta(f.estado)}</Insignia>{f.motivo_rechazo && <p className="mt-1 text-xs text-slate-500">{f.motivo_rechazo}</p>}</>) },
             { titulo: "Firmado", celda: (f) => fechaHora(f.firmado_at) },
-            { titulo: "", className: "text-right", celda: (f) => f.estado === "firmada" && <Boton tamano="sm" variante="secundario" onClick={() => setConstancia(f.id)}><CheckCircle2 /> Constancia</Boton> },
+            { titulo: "", className: "text-right", celda: (f) => f.estado === "firmada" && <Boton tamano="sm" variante="secundario" onClick={() => setConstancia(f.id)}><CheckmarkCircleRegular /> Constancia</Boton> },
           ]}
         />
       </Tarjeta>

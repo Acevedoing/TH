@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, FileDown, ShieldX } from "lucide-react";
+import { CheckmarkStarburstRegular, DocumentArrowDownRegular, ShieldErrorRegular } from "@fluentui/react-icons";
 import { useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { LogoEccosis } from "@/components/Marca";
@@ -20,11 +20,11 @@ function Expedir({ colaboradorId, alCerrar }: { colaboradorId: string; alCerrar:
     // La descarga se abre desde el clic: un navegador bloquea las ventanas abiertas tras una espera.
     return (
       <div className="space-y-3 text-center">
-        <BadgeCheck className="mx-auto size-10 text-emerald-600" />
+        <CheckmarkStarburstRegular className="mx-auto size-10 text-emerald-600" />
         <p className="text-sm">Certificado expedido. Código de verificación: <span className="font-mono font-semibold">{expedir.data.codigo}</span></p>
         <PieFormulario>
           <Boton variante="secundario" onClick={alCerrar}>Cerrar</Boton>
-          <Boton onClick={() => abrirArchivo(`/colaboradores/certificados-laborales/${expedir.data!.id}/pdf`)}><FileDown className="size-4" /> Descargar PDF</Boton>
+          <Boton onClick={() => abrirArchivo(`/colaboradores/certificados-laborales/${expedir.data!.id}/pdf`)}><DocumentArrowDownRegular className="size-4" /> Descargar PDF</Boton>
         </PieFormulario>
       </div>
     );
@@ -48,7 +48,7 @@ export function BotonCertificadoLaboral({ colaboradorId, variante = "secundario"
   const [abierto, setAbierto] = useState(false);
   return (
     <>
-      <Boton variante={variante} className={className} onClick={() => setAbierto(true)}><FileDown className="size-4" /> Certificado laboral</Boton>
+      <Boton variante={variante} className={className} onClick={() => setAbierto(true)}><DocumentArrowDownRegular className="size-4" /> Certificado laboral</Boton>
       <Dialogo abierto={abierto} alCambiar={setAbierto} titulo="Certificado laboral" descripcion="Se genera al instante con la información de su contrato.">
         {abierto && <Expedir colaboradorId={colaboradorId} alCerrar={() => setAbierto(false)} />}
       </Dialogo>
@@ -77,7 +77,7 @@ export function CertificadosLaborales({ colaboradorId }: { colaboradorId: string
           { titulo: "Dirigido a", celda: (c) => c.dirigido_a },
           { titulo: "Salario", celda: (c) => (c.incluye_salario ? "Incluido" : "No") },
           { titulo: "Código", celda: (c) => <span className="font-mono text-xs">{c.codigo}</span> },
-          { titulo: "", celda: (c) => <Boton tamano="sm" variante="fantasma" onClick={() => abrirArchivo(`/colaboradores/certificados-laborales/${c.id}/pdf`)}><FileDown className="size-4" /> PDF</Boton> },
+          { titulo: "", celda: (c) => <Boton tamano="sm" variante="fantasma" onClick={() => abrirArchivo(`/colaboradores/certificados-laborales/${c.id}/pdf`)}><DocumentArrowDownRegular className="size-4" /> PDF</Boton> },
         ]}
       />
     </Tarjeta>
@@ -110,9 +110,9 @@ export function VerificarLaboral() {
         {v.data && (
           <Tarjeta className="p-5">
             {v.data.valido ? (
-              <p className="mb-4 flex items-center gap-2 font-semibold text-emerald-700"><BadgeCheck className="size-5" /> Certificado auténtico</p>
+              <p className="mb-4 flex items-center gap-2 font-semibold text-emerald-700"><CheckmarkStarburstRegular className="size-5" /> Certificado auténtico</p>
             ) : (
-              <p className="flex items-center gap-2 font-semibold text-red-700"><ShieldX className="size-5" /> No existe un certificado con ese código</p>
+              <p className="flex items-center gap-2 font-semibold text-red-700"><ShieldErrorRegular className="size-5" /> No existe un certificado con ese código</p>
             )}
             {v.data.valido && (
               <dl className="grid gap-3 sm:grid-cols-2">

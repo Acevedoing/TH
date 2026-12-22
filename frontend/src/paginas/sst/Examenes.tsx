@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Eye, Lock, Plus } from "lucide-react";
+import { AddRegular, EyeRegular, LockClosedRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
 import { AlertaError, AreaTexto, Boton, Campo, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -44,7 +44,7 @@ function LecturaSensible({ titulo, ruta, alCerrar, mostrar }: { titulo: string; 
           <AlertaError error={leer.error} />
           <PieFormulario>
             <Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton>
-            <Boton disabled={finalidad.trim().length < 5} cargando={leer.isPending} onClick={() => leer.mutate(undefined)}><Lock className="size-4" /> Consultar</Boton>
+            <Boton disabled={finalidad.trim().length < 5} cargando={leer.isPending} onClick={() => leer.mutate(undefined)}><LockClosedRegular className="size-4" /> Consultar</Boton>
           </PieFormulario>
         </>
       )}
@@ -182,7 +182,7 @@ export function Examenes() {
             <option value="anulada">Anuladas</option>
             <option value="">Todas</option>
           </Seleccion>
-          <Boton onClick={() => setNueva(true)}><Plus className="size-4" /> Nueva orden</Boton>
+          <Boton onClick={() => setNueva(true)}><AddRegular className="size-4" /> Nueva orden</Boton>
         </div>
         <AlertaError error={anular.error} />
         <Tabla
@@ -201,7 +201,7 @@ export function Examenes() {
                 <div className="text-xs">
                   <Insignia tono={CONCEPTOS[o.resultado.concepto].tono}>{CONCEPTOS[o.resultado.concepto].texto}</Insignia>
                   <p className="mt-0.5 text-slate-500">{fecha(o.resultado.fecha_realizacion)}{o.resultado.proximo_examen && ` · próximo ${fecha(o.resultado.proximo_examen)}`}</p>
-                  {o.resultado.tiene_recomendaciones && sensibles && <button className="mt-0.5 inline-flex items-center gap-1 text-marca-700 hover:underline" onClick={() => setViendo(o)}><Eye className="size-3" /> Recomendaciones</button>}
+                  {o.resultado.tiene_recomendaciones && sensibles && <button className="mt-0.5 inline-flex items-center gap-1 text-marca-700 hover:underline" onClick={() => setViendo(o)}><EyeRegular className="size-3" /> Recomendaciones</button>}
                 </div>
               ) : o.estado === "anulada" ? <span className="text-xs text-slate-500">Anulada{o.observacion && `: ${o.observacion}`}</span> : null,
             },
@@ -273,7 +273,7 @@ export function Restricciones() {
           <option value="vigentes">Vigentes</option>
           <option value="todas">Todas</option>
         </Seleccion>
-        <Boton onClick={() => setNueva(true)}><Plus className="size-4" /> Nueva</Boton>
+        <Boton onClick={() => setNueva(true)}><AddRegular className="size-4" /> Nueva</Boton>
       </div>
       <Tabla
         filas={lista.data}
@@ -285,7 +285,7 @@ export function Restricciones() {
           { titulo: "Origen", celda: (r) => ({ examen: "Examen médico", incapacidad: "Incapacidad", calificacion_pcl: "Calificación PCL", otro: "Otro" })[r.origen] },
           { titulo: "Vigencia", celda: (r) => <span className="text-xs">{fecha(r.desde)} – {r.hasta ? fecha(r.hasta) : "indefinida"}</span> },
           { titulo: "Estado", celda: (r) => <Insignia tono={r.vigente ? "aviso" : "neutro"}>{r.vigente ? "Vigente" : "Terminada"}</Insignia> },
-          { titulo: "", celda: (r) => puede("datos_sensibles:leer", "empresa") && <Boton tamano="sm" variante="secundario" onClick={() => setViendo(r)}><Eye className="size-4" /> Ver</Boton> },
+          { titulo: "", celda: (r) => puede("datos_sensibles:leer", "empresa") && <Boton tamano="sm" variante="secundario" onClick={() => setViendo(r)}><EyeRegular className="size-4" /> Ver</Boton> },
         ]}
       />
       <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva restricción médica" ancho="2xl"><NuevaRestriccion alCerrar={() => setNueva(false)} /></Dialogo>

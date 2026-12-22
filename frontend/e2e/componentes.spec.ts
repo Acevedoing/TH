@@ -25,7 +25,25 @@ test("en el celular las tablas se muestran como tarjetas, sin desplazamiento lat
   expect(caja!.x + caja!.width).toBeLessThanOrEqual(390);
   await fila.focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/colaboradores\/.+/);
+  // La fila abre el resumen en un panel, sin salir de la lista; de ahí se pasa al expediente.
+  const panel = page.getByRole("dialog", { name: /Resumen de Laura/ });
+  await expect(panel.getByText("Jefe inmediato")).toBeVisible();
+  await panel.getByRole("link", { name: "Abrir expediente" }).click();
+  await expect(page).toHaveURL(/\/colaboradores\/[0-9a-f-]+/);
+  await page.getByRole("combobox", { name: "Sección" }).selectOption({ label: "Datos personales" });
+  await expect(page).toHaveURL(/seccion=datos/);
+  await expect(page.getByRole("tabpanel", { name: "Datos personales" })).toBeVisible();
+});
+
+test("el directorio abre el resumen y se cierra sin perder la lista", async ({ page }) => {
+  await ingresar(page, "colaboradora");
+  await page.goto("/directorio");
+  await page.getByRole("button", { name: /Laura/ }).first().click();
+  const panel = page.getByRole("dialog", { name: /Resumen de/ });
+  await expect(panel).toBeVisible();
+  await panel.getByRole("button", { name: "Cerrar" }).click();
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Directorio" })).toBeVisible();
 });
 
 test("un diálogo sobre otro recibe el foco y al cancelarlo se conserva el primero", async ({ page }) => {

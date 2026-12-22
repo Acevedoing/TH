@@ -1,30 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, Briefcase, CalendarClock, ChevronDown, ChevronRight, FileText, GraduationCap, Mail, Search, Target, UserRound } from "lucide-react";
+import { BriefcaseRegular, CalendarClockRegular, CheckmarkStarburstRegular, ChevronDownRegular, ChevronRightRegular, DocumentRegular, HatGraduationRegular, MailRegular, OrganizationRegular, PersonRegular, SearchRegular, TargetArrowRegular } from "@fluentui/react-icons";
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertaError, Cargando, EncabezadoPagina, Entrada, Seleccion, Tarjeta } from "@/components/ui";
+import { Iniciales } from "@/components/Iniciales";
+import { PanelPersona } from "@/components/PanelPersona";
+import { AlertaError, Boton, BotonEnlace, Cargando, EncabezadoPagina, Entrada, Seleccion, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useEmpresa } from "@/lib/empresa";
-import { cn, cop, fecha } from "@/lib/formato";
-import { useSesion } from "@/lib/sesion";
+import { antiguedad, cn, cop, fecha } from "@/lib/formato";
 import type { EventoLinea, Persona, ResumenColaborador } from "@/lib/tipos";
-
-export function Iniciales({ nombre, className }: { nombre: string; className?: string }) {
-  const partes = nombre.split(" ").filter(Boolean);
-  return (
-    <div className={cn("grid size-10 shrink-0 place-items-center rounded-full bg-marca-100 text-sm font-semibold text-marca-800", className)} aria-hidden>
-      {(partes[0]?.[0] ?? "") + (partes[2]?.[0] ?? partes[1]?.[0] ?? "")}
-    </div>
-  );
-}
-
-function antiguedad(meses: number | null) {
-  if (meses === null) return "—";
-  const anios = Math.floor(meses / 12);
-  const resto = meses % 12;
-  const partes = [anios && `${anios} ${anios === 1 ? "año" : "años"}`, resto && `${resto} ${resto === 1 ? "mes" : "meses"}`].filter(Boolean);
-  return partes.length ? partes.join(" y ") : "Menos de un mes";
-}
 
 // ---------- ficha: resumen y línea de tiempo ----------
 
@@ -59,11 +43,11 @@ export function ResumenFicha({ colaboradorId }: { colaboradorId: string }) {
 }
 
 const ICONOS: Record<EventoLinea["categoria"], ComponentType<{ className?: string }>> = {
-  contrato: Briefcase,
-  tiempo: CalendarClock,
-  formacion: GraduationCap,
-  desempeno: Target,
-  documento: FileText,
+  contrato: BriefcaseRegular,
+  tiempo: CalendarClockRegular,
+  formacion: HatGraduationRegular,
+  desempeno: TargetArrowRegular,
+  documento: DocumentRegular,
 };
 const TONOS: Record<EventoLinea["categoria"], string> = {
   contrato: "bg-marca-100 text-marca-800",
@@ -142,20 +126,19 @@ export function useDirectorio() {
   });
 }
 
-function TarjetaPersona({ p, jefe, resaltada }: { p: Persona; jefe?: Persona; resaltada?: boolean }) {
-  const { puede, me } = useSesion();
-  const verFicha = me?.colaborador_id === p.id || puede("colaboradores:leer", "equipo");
+function TarjetaPersona({ p, jefe, resaltada, alAbrir }: { p: Persona; jefe?: Persona; resaltada?: boolean; alAbrir: () => void }) {
   return (
-    <Tarjeta id={`persona-${p.id}`} className={cn("flex gap-3 p-4", resaltada && "ring-2 ring-marca-500")}>
+    <Tarjeta id={`persona-${p.id}`} className={cn("relative flex gap-3 p-4 transition-shadow hover:shadow-[var(--shadow8)]", resaltada && "ring-2 ring-marca-500")}>
       <Iniciales nombre={p.nombre} />
       <div className="min-w-0 text-sm">
-        <p className="truncate font-medium">{verFicha ? <Link to={`/colaboradores/${p.id}`} className="hover:text-marca-700">{p.nombre}</Link> : p.nombre}</p>
+        {/* El botón cubre la tarjeta; el correo queda por encima. */}
+        <button type="button" onClick={alAbrir} aria-haspopup="dialog" className="block max-w-full truncate text-left font-medium after:absolute after:inset-0 after:rounded-lg">{p.nombre}</button>
         <p className="truncate text-slate-600">{p.cargo}</p>
         <p className="truncate text-xs text-slate-500">{[p.area, p.sede].filter(Boolean).join(" · ")}</p>
         {jefe && <p className="truncate text-xs text-slate-500">Reporta a {jefe.nombre}</p>}
         {p.email_corporativo && (
-          <a href={`mailto:${p.email_corporativo}`} className="mt-1 inline-flex max-w-full items-center gap-1 truncate text-xs text-marca-700 hover:underline">
-            <Mail className="size-3 shrink-0" /> {p.email_corporativo}
+          <a href={`mailto:${p.email_corporativo}`} className="relative z-[1] mt-1 inline-flex max-w-full items-center gap-1 truncate text-xs text-marca-700 hover:underline">
+            <MailRegular className="size-3.5 shrink-0" /> {p.email_corporativo}
           </a>
         )}
       </div>
@@ -163,16 +146,22 @@ function TarjetaPersona({ p, jefe, resaltada }: { p: Persona; jefe?: Persona; re
   );
 }
 
+function conJefe(id: string | null, porId: Map<string, Persona>) {
+  const p = id ? porId.get(id) : undefined;
+  return p && { ...p, jefe: p.jefe_id ? porId.get(p.jefe_id)?.nombre : undefined };
+}
+
 export function Directorio() {
   const personas = useDirectorio();
-  const [parametros] = useSearchParams();
+  const [parametros, setParametros] = useSearchParams();
   const resaltada = parametros.get("persona");
+  const elegir = (id: string | null) => setParametros(id ? { persona: id } : {});
   const [texto, setTexto] = useState("");
   const [area, setArea] = useState("");
   const porId = useMemo(() => new Map((personas.data ?? []).map((p) => [p.id, p])), [personas.data]);
   const areas = useMemo(() => [...new Map((personas.data ?? []).filter((p) => p.area_id).map((p) => [p.area_id!, p.area!])).entries()].sort((a, b) => a[1].localeCompare(b[1])), [personas.data]);
   useEffect(() => {
-    if (resaltada && personas.data) document.getElementById(`persona-${resaltada}`)?.scrollIntoView({ block: "center" });
+    if (resaltada && personas.data) document.getElementById(`persona-${resaltada}`)?.scrollIntoView({ block: "nearest" });
   }, [resaltada, personas.data]);
   const t = texto.trim().toLowerCase();
   const lista = (personas.data ?? []).filter(
@@ -183,11 +172,11 @@ export function Directorio() {
       <EncabezadoPagina
         titulo="Directorio"
         descripcion="Quién es quién en la empresa: cargo, área y correo corporativo."
-        acciones={<Link to="/organigrama" className="text-sm font-medium text-marca-700 hover:underline">Ver organigrama</Link>}
+        acciones={<BotonEnlace a="/organigrama" variante="secundario"><OrganizationRegular /> Ver organigrama</BotonEnlace>}
       />
       <div className="mb-4 flex flex-wrap gap-2">
         <div className="relative min-w-60 flex-1">
-          <Entrada antes={<Search className="size-4 text-slate-400" />} placeholder="Buscar por nombre, cargo, área o sede" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar en el directorio" />
+          <Entrada antes={<SearchRegular className="size-4 text-slate-400" />} placeholder="Buscar por nombre, cargo, área o sede" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar en el directorio" />
         </div>
         <Seleccion className="w-56!" value={area} onChange={(e) => setArea(e.target.value)} aria-label="Área">
           <option value="">Todas las áreas</option>
@@ -198,10 +187,11 @@ export function Directorio() {
         <>
           <p className="mb-2 text-xs text-slate-500">{lista.length} {lista.length === 1 ? "persona" : "personas"}</p>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {lista.map((p) => <TarjetaPersona key={p.id} p={p} jefe={p.jefe_id ? porId.get(p.jefe_id) : undefined} resaltada={p.id === resaltada} />)}
+            {lista.map((p) => <TarjetaPersona key={p.id} p={p} jefe={p.jefe_id ? porId.get(p.jefe_id) : undefined} resaltada={p.id === resaltada} alAbrir={() => elegir(p.id)} />)}
           </div>
         </>
       )}
+      <PanelPersona id={resaltada} persona={conJefe(resaltada, porId)} rutaPersona={(id) => `/directorio?persona=${id}`} alCerrar={() => elegir(null)} />
     </>
   );
 }
@@ -216,11 +206,11 @@ function Nodo({ p, hijos, nivel, abiertos, alternar }: { p: Persona; hijos: Map<
       <div className="flex items-center gap-2 py-1">
         {propios.length ? (
           <button onClick={() => alternar(p.id)} className="rounded p-0.5 text-slate-500 hover:bg-slate-100" aria-expanded={abierto} aria-label={`${abierto ? "Ocultar" : "Mostrar"} el equipo de ${p.nombre}`}>
-            {abierto ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+            {abierto ? <ChevronDownRegular className="size-4" /> : <ChevronRightRegular className="size-4" />}
           </button>
         ) : <span className="w-5" />}
         <Link to={`/directorio?persona=${p.id}`} className="flex min-w-0 items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 hover:border-marca-400">
-          <Iniciales nombre={p.nombre} className="size-7 text-xs" />
+          <Iniciales nombre={p.nombre} tamano={28} />
           <span className="min-w-0">
             <span className="block truncate text-sm font-medium">{p.nombre}</span>
             <span className="block truncate text-xs text-slate-500">{p.cargo}{p.area ? ` · ${p.area}` : ""}</span>
@@ -267,7 +257,7 @@ export function Organigrama() {
       <EncabezadoPagina
         titulo="Organigrama"
         descripcion="Construido con el jefe inmediato de cada contrato vigente."
-        acciones={<button onClick={todos} className="text-sm font-medium text-marca-700 hover:underline">Expandir todo</button>}
+        acciones={<Boton type="button" variante="secundario" onClick={todos}>Expandir todo</Boton>}
       />
       {personas.isLoading ? <Cargando /> : personas.error ? <AlertaError error={personas.error} /> : (
         <div className="space-y-4">
@@ -278,7 +268,7 @@ export function Organigrama() {
           </Tarjeta>
           {sueltos.length > 0 && (
             <Tarjeta className="p-4">
-              <p className="mb-2 flex items-center gap-1.5 text-sm font-medium"><UserRound className="size-4" /> Sin jefe inmediato registrado ({sueltos.length})</p>
+              <p className="mb-2 flex items-center gap-1.5 text-sm font-medium"><PersonRegular className="size-4" /> Sin jefe inmediato registrado ({sueltos.length})</p>
               <p className="mb-3 text-xs text-slate-500">Registre el jefe en el contrato (otrosí) para ubicarlos en la estructura.</p>
               <div className="flex flex-wrap gap-2">
                 {sueltos.map((p) => (
@@ -289,7 +279,7 @@ export function Organigrama() {
               </div>
             </Tarjeta>
           )}
-          <p className="flex items-center gap-1.5 text-xs text-slate-500"><BadgeCheck className="size-3.5" /> Solo se muestran datos corporativos; los datos personales siguen protegidos en el expediente.</p>
+          <p className="flex items-center gap-1.5 text-xs text-slate-500"><CheckmarkStarburstRegular className="size-3.5" /> Solo se muestran datos corporativos; los datos personales siguen protegidos en el expediente.</p>
         </div>
       )}
     </>

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2 } from "lucide-react";
+import { CheckmarkCircleRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertaError, AreaTexto, Boton, Cargando, Dialogo, EncabezadoPagina, Insignia, PieFormulario, Tabla, Tarjeta } from "@/components/ui";
@@ -63,7 +63,7 @@ export function MisEvaluaciones() {
   return (
     <>
       <EncabezadoPagina titulo="Mis evaluaciones" descripcion="Evaluaciones de desempeño que debe diligenciar y sus resultados." />
-      {gracias && <p className="mb-4 flex items-center gap-2 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 className="size-4" /> Calificación enviada.</p>}
+      {gracias && <p className="mb-4 flex items-center gap-2 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800"><CheckmarkCircleRegular className="size-4" /> Calificación enviada.</p>}
       <h2 className="mb-2 text-sm font-semibold">Por diligenciar</h2>
       {mias.isLoading ? <Cargando /> : pendientes.length ? (
         <div className="mb-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Download, Lock, Plus } from "lucide-react";
+import { AddRegular, ArrowDownloadRegular, LockClosedRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -7,7 +7,7 @@ import { AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia
 import { api, descargar } from "@/lib/api";
 import { mensajeError, useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { fecha, fechaHora } from "@/lib/formato";
+import { etiqueta, fecha, fechaHora } from "@/lib/formato";
 import type { Corte, ItemPrenomina } from "@/lib/tipos";
 import { CONCEPTOS } from "./Horas";
 import { confirmar } from "@/components/Dialogos";
@@ -67,7 +67,7 @@ export function Prenomina() {
       <EncabezadoPagina
         titulo="Pre-nómina"
         descripcion="Consolidado de novedades del periodo para el software de nómina. No liquida valores ni transmite a la DIAN o la PILA."
-        acciones={<Boton onClick={() => setNuevo(true)}><Plus /> Nuevo corte</Boton>}
+        acciones={<Boton onClick={() => setNuevo(true)}><AddRegular /> Nuevo corte</Boton>}
       />
       <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
         <Tarjeta className="h-fit">
@@ -78,7 +78,7 @@ export function Prenomina() {
                 <li key={c.id}>
                   <button onClick={() => setSeleccionado(c.id)} className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-slate-50 ${c.id === corte?.id ? "bg-marca-50" : ""}`}>
                     <span>{fecha(c.periodo_desde)} – {fecha(c.periodo_hasta)}</span>
-                    <Insignia tono={c.estado === "cerrado" ? "neutro" : "aviso"}>{c.estado}</Insignia>
+                    <Insignia tono={c.estado === "cerrado" ? "neutro" : "aviso"}>{etiqueta(c.estado)}</Insignia>
                   </button>
                 </li>
               ))}
@@ -97,12 +97,12 @@ export function Prenomina() {
                   {corte.estado === "cerrado" ? `Cerrado ${fechaHora(corte.cerrado_at)} · fotografía congelada` : "Abierto · se recalcula con cada novedad aprobada"} · {colaboradores} colaboradores, {items.data?.length ?? 0} conceptos
                 </p>
               </div>
-              <Boton tamano="sm" variante="secundario" onClick={() => exportar("xlsx")}><Download /> Excel</Boton>
-              <Boton tamano="sm" variante="secundario" onClick={() => exportar("csv")}><Download /> CSV</Boton>
-              <Boton tamano="sm" variante="secundario" onClick={() => exportar("json")}><Download /> JSON</Boton>
+              <Boton tamano="sm" variante="secundario" onClick={() => exportar("xlsx")}><ArrowDownloadRegular /> Excel</Boton>
+              <Boton tamano="sm" variante="secundario" onClick={() => exportar("csv")}><ArrowDownloadRegular /> CSV</Boton>
+              <Boton tamano="sm" variante="secundario" onClick={() => exportar("json")}><ArrowDownloadRegular /> JSON</Boton>
               {corte.estado === "abierto" && (
                 <Boton tamano="sm" cargando={cerrar.isPending} onClick={() => void confirmar({ titulo: "Al cerrar, el consolidado queda congelado y no se recalcula. ¿Cerrar el corte?" }).then((ok) => ok && cerrar.mutate(corte))}>
-                  <Lock /> Cerrar corte
+                  <LockClosedRegular /> Cerrar corte
                 </Boton>
               )}
             </div>

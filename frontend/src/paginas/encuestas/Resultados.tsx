@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, EyeOff, Lock } from "lucide-react";
+import { ArrowLeftRegular, EyeOffRegular, LockClosedRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AlertaError, Boton, Cargando, EncabezadoPagina, Insignia, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -49,7 +49,7 @@ function Pregunta({ p }: { p: AgregadoPregunta }) {
       {p.tipo === "abierta" && (p.textos ? (
         p.textos.length ? <ul className="max-h-60 space-y-1 overflow-y-auto text-sm">{p.textos.map((t, i) => <li key={i} className="rounded bg-slate-50 px-3 py-1.5">“{t}”</li>)}</ul> : <p className="text-xs text-slate-500">Sin comentarios.</p>
       ) : (
-        <p className="flex items-center gap-1.5 text-xs text-slate-500"><EyeOff className="size-3" /> Los comentarios solo se muestran en el total, nunca por segmento.</p>
+        <p className="flex items-center gap-1.5 text-xs text-slate-500"><EyeOffRegular className="size-3" /> Los comentarios solo se muestran en el total, nunca por segmento.</p>
       ))}
     </Tarjeta>
   );
@@ -77,7 +77,7 @@ export function ResultadosEncuesta() {
 
   return (
     <>
-      <Link to="/encuestas" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="size-4" /> Encuestas</Link>
+      <Link to="/encuestas" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeftRegular className="size-4" /> Encuestas</Link>
       <EncabezadoPagina
         titulo={a.encuesta_nombre ?? "Resultados"}
         descripcion={`${fecha(a.desde)} – ${fecha(a.hasta)} · ${a.respondieron} de ${a.invitados} respondieron (${r.tasa_respuesta ? Number(r.tasa_respuesta) : 0} %)`}
@@ -86,7 +86,7 @@ export function ResultadosEncuesta() {
       <AlertaError error={cerrar.error} />
       {a.anonima && (
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-marca-100 bg-marca-50 p-3 text-sm text-marca-900">
-          <Lock className="size-4" />
+          <LockClosedRegular className="size-4" />
           <span>Anónima · {r.publicadas} respuestas publicadas{r.en_espera > 0 && `, ${r.en_espera} en espera de completar un lote de 5`} · grupos con menos de {a.umbral_minimo_reporte} respuestas no se muestran.</span>
           <Seleccion className="ml-auto! w-48! bg-white!" value={segmento} onChange={(e) => setSegmento(e.target.value)} aria-label="Segmentar por">
             <option value="">Total</option>
@@ -101,7 +101,7 @@ export function ResultadosEncuesta() {
         <section key={g.segmento} className="mb-6">
           {r.segmentado_por && <h2 className="mb-2 text-sm font-semibold">{g.segmento} <span className="font-normal text-slate-500">· {g.suprimido ? "menos de " + a.umbral_minimo_reporte : g.n} respuestas</span></h2>}
           {g.suprimido ? (
-            <p className="flex items-center gap-1.5 rounded-md bg-slate-100 p-3 text-sm text-slate-600"><EyeOff className="size-4" /> Resultados ocultos para proteger el anonimato de este grupo.</p>
+            <p className="flex items-center gap-1.5 rounded-md bg-slate-100 p-3 text-sm text-slate-600"><EyeOffRegular className="size-4" /> Resultados ocultos para proteger el anonimato de este grupo.</p>
           ) : (
             <div className="grid gap-3 lg:grid-cols-2">{g.preguntas.map((p) => <Pregunta key={p.pregunta_id} p={p} />)}</div>
           )}

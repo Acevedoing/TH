@@ -73,4 +73,14 @@ export const ETIQUETAS: Record<string, string> = {
   empresa: "Empresa",
 };
 
-export const etiqueta = (valor: string | null | undefined) => (valor ? (ETIQUETAS[valor] ?? valor) : "—");
+/** Texto para un valor de la API; los que no están en la lista («en_curso») se muestran como «En curso». */
+export const etiqueta = (valor: string | null | undefined) =>
+  valor ? (ETIQUETAS[valor] ?? (/^[a-z_]+$/.test(valor) ? valor[0].toUpperCase() + valor.slice(1).replace(/_/g, " ") : valor)) : "—";
+
+export function antiguedad(meses: number | null) {
+  if (meses === null) return "—";
+  const anios = Math.floor(meses / 12);
+  const resto = meses % 12;
+  const partes = [anios && `${anios} ${anios === 1 ? "año" : "años"}`, resto && `${resto} ${resto === 1 ? "mes" : "meses"}`].filter(Boolean);
+  return partes.length ? partes.join(" y ") : "Menos de un mes";
+}

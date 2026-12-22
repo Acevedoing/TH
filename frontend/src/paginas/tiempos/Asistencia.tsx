@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Clock, LocateFixed, LogIn, LogOut, MapPin, Monitor, Plus, QrCode, Trash2, TriangleAlert } from "lucide-react";
+import { AddRegular, ArrowEnterRegular, CheckmarkCircleRegular, ClockRegular, DeleteRegular, DesktopRegular, LocationRegular, MyLocationRegular, QrCodeRegular, SignOutRegular, WarningRegular } from "@fluentui/react-icons";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -75,11 +75,11 @@ export function Marcar() {
             <p className="mb-5 text-2xl font-semibold">Toca marcar {siguiente}</p>
             {punto && token ? (
               <Boton className="h-14! w-full! text-base!" cargando={enviando === "qr"} onClick={() => void enviar("qr")}>
-                <QrCode className="size-5" /> Marcar {siguiente} con el QR
+                <QrCodeRegular className="size-5" /> Marcar {siguiente} con el QR
               </Boton>
             ) : (
               <Boton className="h-14! w-full! text-base!" cargando={enviando === "gps"} onClick={() => void enviar("gps")}>
-                {siguiente === "entrada" ? <LogIn className="size-5" /> : <LogOut className="size-5" />} Marcar {siguiente} con mi ubicación
+                {siguiente === "entrada" ? <ArrowEnterRegular className="size-5" /> : <SignOutRegular className="size-5" />} Marcar {siguiente} con mi ubicación
               </Boton>
             )}
             <p className="mt-3 text-xs text-slate-500">
@@ -89,7 +89,7 @@ export function Marcar() {
         )}
         {hecha && (
           <p className="mt-4 flex items-center justify-center gap-1.5 rounded-md bg-emerald-50 p-2 text-sm text-emerald-800">
-            <CheckCircle2 className="size-4" /> {hecha.tipo === "entrada" ? "Entrada" : "Salida"} registrada: {hecha.hora_local.slice(11)}{hecha.punto && ` · ${hecha.punto}`}
+            <CheckmarkCircleRegular className="size-4" /> {hecha.tipo === "entrada" ? "Entrada" : "Salida"} registrada: {hecha.hora_local.slice(11)}{hecha.punto && ` · ${hecha.punto}`}
           </p>
         )}
         <div className="mt-3 text-left"><AlertaError error={error} /></div>
@@ -100,7 +100,7 @@ export function Marcar() {
           <ul className="divide-y divide-slate-100 text-sm">
             {estado.data.marcas.map((m) => (
               <li key={m.id} className={cn("flex items-center gap-2 py-2", m.anulada && "text-slate-400 line-through")}>
-                {m.tipo === "entrada" ? <LogIn className="size-4 text-emerald-600" /> : <LogOut className="size-4 text-slate-500" />}
+                {m.tipo === "entrada" ? <ArrowEnterRegular className="size-4 text-emerald-600" /> : <SignOutRegular className="size-4 text-slate-500" />}
                 <span className="font-medium tabular-nums">{m.hora_local.slice(11)}</span>
                 <span className="flex-1 capitalize">{m.tipo}</span>
                 <span className="text-xs text-slate-500">{METODOS[m.metodo]}{m.punto ? ` · ${m.punto}` : ""}</span>
@@ -177,7 +177,7 @@ function ListaJornadas() {
       <div className="mb-3 flex flex-wrap items-end gap-2">
         <Campo etiqueta="Desde"><Entrada type="date" value={desde} max={hasta} onChange={(e) => setDesde(e.target.value)} /></Campo>
         <Campo etiqueta="Hasta"><Entrada type="date" value={hasta} min={desde} max={hoyISO()} onChange={(e) => setHasta(e.target.value)} /></Campo>
-        {aprueba && <Boton className="ml-auto!" variante="secundario" onClick={() => setManual(true)}><Plus className="size-4" /> Marca manual</Boton>}
+        {aprueba && <Boton className="ml-auto!" variante="secundario" onClick={() => setManual(true)}><AddRegular className="size-4" /> Marca manual</Boton>}
       </div>
       <AlertaError error={error ?? lista.error} />
       <Tarjeta>
@@ -196,7 +196,7 @@ function ListaJornadas() {
               titulo: "Estado",
               celda: (j) =>
                 j.incompleta || j.ordinarias === null ? (
-                  <span title={j.observaciones.join(" · ")} className="inline-flex items-center gap-1 text-xs text-red-700"><TriangleAlert className="size-3.5" /> {j.incompleta ? "Incompleta" : "Sin contrato vigente"}</span>
+                  <span title={j.observaciones.join(" · ")} className="inline-flex items-center gap-1 text-xs text-red-700"><WarningRegular className="size-3.5" /> {j.incompleta ? "Incompleta" : "Sin contrato vigente"}</span>
                 ) : j.aprobada ? (
                   <Insignia tono="exito">{j.extra_autorizada === false && Number(j.extra) > 0 ? "Aprobada sin extras" : "Aprobada"}</Insignia>
                 ) : <Insignia tono="aviso">Por aprobar</Insignia>,
@@ -269,7 +269,7 @@ function NuevoPunto({ alCerrar }: { alCerrar: () => void }) {
           <Campo etiqueta="Longitud"><Entrada inputMode="decimal" value={lon} onChange={(e) => setLon(e.target.value)} /></Campo>
           <Campo etiqueta="Radio (m)"><Entrada type="number" min={20} max={2000} value={radio} onChange={(e) => setRadio(e.target.value)} /></Campo>
         </div>
-        <Boton type="button" tamano="sm" variante="secundario" onClick={() => void aqui()}><LocateFixed className="size-4" /> Usar mi ubicación actual</Boton>
+        <Boton type="button" tamano="sm" variante="secundario" onClick={() => void aqui()}><MyLocationRegular className="size-4" /> Usar mi ubicación actual</Boton>
       </fieldset>
       <AlertaError error={error ?? crear.error} />
       <PieFormulario><Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton><Boton type="submit" cargando={crear.isPending}>Crear</Boton></PieFormulario>
@@ -284,7 +284,7 @@ function Puntos() {
   const retirar = useAccion((id: string) => api(`/tiempos/puntos-marcacion/${id}`, { method: "DELETE" }), { invalidar: [["puntos-marcacion"]] });
   return (
     <>
-      <div className="mb-3 flex justify-end"><Boton onClick={() => setNuevo(true)}><Plus className="size-4" /> Nuevo punto</Boton></div>
+      <div className="mb-3 flex justify-end"><Boton onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Nuevo punto</Boton></div>
       <Tarjeta>
         <Tabla
           filas={puntos.data}
@@ -293,9 +293,9 @@ function Puntos() {
           vacio="Cree un punto de marcación para la portería o la entrada de cada sede."
           columnas={[
             { titulo: "Punto", celda: (p) => <span className="font-medium">{p.nombre}</span> },
-            { titulo: "Marcación", celda: (p) => (p.radio_m ? <span className="inline-flex items-center gap-1 text-sm"><MapPin className="size-3.5" /> QR y ubicación ({p.radio_m} m)</span> : "Solo QR") },
-            { titulo: "", celda: (p) => <Link to={`/puntos-marcacion/${p.id}/pantalla`} target="_blank" className="inline-flex items-center gap-1 text-sm font-medium text-marca-700 hover:underline"><Monitor className="size-4" /> Abrir pantalla del QR</Link> },
-            { titulo: "", celda: (p) => <button aria-label={`Retirar ${p.nombre}`} className="rounded p-1 text-slate-400 hover:text-red-700" onClick={() => void confirmar({ titulo: `¿Retirar «${p.nombre}»?`, mensaje: "Las marcas ya registradas se conservan.", accion: "Retirar", peligro: true }).then((ok) => ok && retirar.mutate(p.id))}><Trash2 className="size-4" /></button> },
+            { titulo: "Marcación", celda: (p) => (p.radio_m ? <span className="inline-flex items-center gap-1 text-sm"><LocationRegular className="size-3.5" /> QR y ubicación ({p.radio_m} m)</span> : "Solo QR") },
+            { titulo: "", celda: (p) => <Link to={`/puntos-marcacion/${p.id}/pantalla`} target="_blank" className="inline-flex items-center gap-1 text-sm font-medium text-marca-700 hover:underline"><DesktopRegular className="size-4" /> Abrir pantalla del QR</Link> },
+            { titulo: "", celda: (p) => <button aria-label={`Retirar ${p.nombre}`} className="rounded p-1 text-slate-400 hover:text-red-700" onClick={() => void confirmar({ titulo: `¿Retirar «${p.nombre}»?`, mensaje: "Las marcas ya registradas se conservan.", accion: "Retirar", peligro: true }).then((ok) => ok && retirar.mutate(p.id))}><DeleteRegular className="size-4" /></button> },
           ]}
         />
       </Tarjeta>
@@ -332,7 +332,7 @@ export function PantallaPunto() {
   }, []);
   return (
     <div className="flex min-h-[80vh] flex-col items-center justify-center gap-5 text-center">
-      <p className="flex items-center gap-2 text-5xl font-semibold tabular-nums"><Clock className="size-10 text-marca-700" />{ahora.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
+      <p className="flex items-center gap-2 text-5xl font-semibold tabular-nums"><ClockRegular className="size-10 text-marca-700" />{ahora.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
       <p className="text-lg text-slate-600">Escanee con la cámara del celular para marcar su entrada o salida.</p>
       <AlertaError error={qr.error} />
       {qr.data && <div className="rounded-2xl bg-white p-6 shadow-lg"><QRCodeSVG value={qr.data.url} size={340} level="M" /></div>}

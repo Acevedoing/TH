@@ -1,4 +1,4 @@
-import { Pencil, Plus } from "lucide-react";
+import { AddRegular, EditRegular } from "@fluentui/react-icons";
 import { useState, type ReactNode } from "react";
 import { useForm, type UseFormRegister } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
@@ -58,7 +58,7 @@ function Catalogo<T extends Registro>({
     <Tarjeta>
       <div className="flex justify-end border-b border-slate-100 p-3">
         <Boton tamano="sm" onClick={() => abrir(null)}>
-          <Plus /> Agregar
+          <AddRegular /> Agregar
         </Boton>
       </div>
       <Tabla
@@ -72,7 +72,7 @@ function Catalogo<T extends Registro>({
             className: "w-10 text-right",
             celda: (f) => (
               <Boton tamano="icono" variante="fantasma" onClick={() => abrir(f)} aria-label="Editar">
-                <Pencil />
+                <EditRegular />
               </Boton>
             ),
           },

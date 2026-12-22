@@ -26,5 +26,5 @@ test("la colaboradora solicita vacaciones y Talento Humano las aprueba desde «M
   await page.goto("/novedades");
   await page.getByRole("tab", { name: "Todas" }).click();
   const fila = page.getByRole("row").filter({ hasText: "Laura Gómez Ruiz" }).filter({ hasText: "Vacaciones" });
-  await expect(fila.getByText("aprobada", { exact: true })).toBeVisible();
+  await expect(fila.getByText("Aprobada", { exact: true })).toBeVisible();
 });

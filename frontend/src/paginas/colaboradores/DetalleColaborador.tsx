@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Lock, Pencil, Plus } from "lucide-react";
+import { AddRegular, ArrowLeftRegular, EditRegular, LockClosedRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -19,6 +19,7 @@ import {
   Tabla,
   Tarjeta,
 } from "@/components/ui";
+import { Iniciales } from "@/components/Iniciales";
 import { api } from "@/lib/api";
 import { nombrePor, useAccion, useCatalogoOrganizacion, useEntidades } from "@/lib/consultas";
 import { cop, etiqueta, fecha, fechaHora, hoyISO } from "@/lib/formato";
@@ -84,7 +85,7 @@ function DatosPersonales({ c, editable }: { c: Colaborador; editable: boolean })
     <Tarjeta className="p-5">
       {editable && (
         <div className="mb-3 flex justify-end">
-          <Boton tamano="sm" variante="secundario" onClick={() => setEditando(true)}><Pencil /> Editar</Boton>
+          <Boton tamano="sm" variante="secundario" onClick={() => setEditando(true)}><EditRegular /> Editar</Boton>
         </div>
       )}
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -101,7 +102,7 @@ function DatosPersonales({ c, editable }: { c: Colaborador; editable: boolean })
         <Dato titulo="Retiro">{c.fecha_retiro_empresa ? fecha(c.fecha_retiro_empresa) : ""}</Dato>
       </dl>
       <p className="mt-4 flex items-center gap-1.5 text-xs text-slate-500">
-        <Lock className="size-3" /> Documento, correo personal, celular y dirección se guardan cifrados.
+        <LockClosedRegular className="size-3" /> Documento, correo personal, celular y dirección se guardan cifrados.
       </p>
       <Dialogo abierto={editando} alCambiar={setEditando} titulo="Editar datos personales" ancho="2xl">
         <EditarDatos c={c} alCerrar={() => setEditando(false)} />
@@ -126,7 +127,7 @@ function ContratosColaborador({ c }: { c: Colaborador }) {
     <Tarjeta>
       {puede("contratos:gestionar", "empresa") && !tieneVigente && (
         <div className="flex justify-end border-b border-slate-100 p-3">
-          <Boton tamano="sm" onClick={() => setNuevo(true)}><Plus /> Nuevo contrato</Boton>
+          <Boton tamano="sm" onClick={() => setNuevo(true)}><AddRegular /> Nuevo contrato</Boton>
         </div>
       )}
       <Tabla
@@ -169,9 +170,9 @@ function Afiliaciones({ c, editable }: { c: Colaborador; editable: boolean }) {
   return (
     <Tarjeta>
       {editable && (
-        <div className="flex items-center justify-between border-b border-slate-100 p-3">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-100 p-3">
           <p className="text-xs text-slate-500">Una afiliación nueva del mismo tipo se registra como traslado y cierra la anterior.</p>
-          <Boton tamano="sm" onClick={() => { reset({ fecha_afiliacion: hoyISO() }); registrar.reset(); setNueva(true); }}><Plus /> Registrar afiliación</Boton>
+          <Boton tamano="sm" onClick={() => { reset({ fecha_afiliacion: hoyISO() }); registrar.reset(); setNueva(true); }}><AddRegular /> Registrar afiliación</Boton>
         </div>
       )}
       <Tabla
@@ -251,7 +252,7 @@ function HabeasDataColaborador({ c }: { c: Colaborador }) {
           <p className="text-xs text-slate-500">
             {vigente.data ? <>Política vigente: versión <strong>{vigente.data.numero_version}</strong></> : "No hay política de datos vigente."}
           </p>
-          <Boton tamano="sm" disabled={!vigente.data} onClick={() => { registrar.reset(); setNueva(true); }}><Plus /> Registrar autorización</Boton>
+          <Boton tamano="sm" disabled={!vigente.data} onClick={() => { registrar.reset(); setNueva(true); }}><AddRegular /> Registrar autorización</Boton>
         </div>
       )}
       <AlertaError error={revocar.error} />
@@ -341,7 +342,7 @@ function DatosSensibles({ c }: { c: Colaborador }) {
   return (
     <Tarjeta className="p-5">
       <p className="mb-4 flex items-start gap-2 rounded-md bg-slate-50 p-3 text-xs text-slate-600">
-        <Lock className="mt-0.5 size-3.5 shrink-0" />
+        <LockClosedRegular className="mt-0.5 size-3.5 shrink-0" />
         Datos sensibles (Ley 1581/2012, art. 5). Cada consulta queda registrada con su finalidad, y solo se pueden registrar si el colaborador tiene una autorización vigente que los incluya.
       </p>
       {!datos ? (
@@ -360,7 +361,7 @@ function DatosSensibles({ c }: { c: Colaborador }) {
             <Dato titulo="Víctima del conflicto armado">{datos.victima_conflicto === null ? "" : datos.victima_conflicto ? "Sí" : "No"}</Dato>
           </dl>
           <div className="mt-4 flex gap-2">
-            {puede("datos_sensibles:gestionar") && <Boton tamano="sm" variante="secundario" onClick={abrirEdicion}><Pencil /> Editar</Boton>}
+            {puede("datos_sensibles:gestionar") && <Boton tamano="sm" variante="secundario" onClick={abrirEdicion}><EditRegular /> Editar</Boton>}
             <Boton tamano="sm" variante="fantasma" onClick={() => setDatos(null)}>Ocultar</Boton>
           </div>
         </>
@@ -412,7 +413,7 @@ function TiempoColaborador({ c }: { c: Colaborador }) {
       <Tarjeta>
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
           <h2 className="text-sm font-semibold">Vacaciones, licencias y permisos</h2>
-          {puede("novedades:aprobar", "equipo") && c.estado === "activo" && <Boton tamano="sm" onClick={() => setNueva(true)}><Plus /> Registrar</Boton>}
+          {puede("novedades:aprobar", "equipo") && c.estado === "activo" && <Boton tamano="sm" onClick={() => setNueva(true)}><AddRegular /> Registrar</Boton>}
         </div>
         <TablaSolicitudes filas={novedades.data} cargando={novedades.isLoading} mostrarColaborador={false} decidir={puede("novedades:aprobar", "equipo")} />
       </Tarjeta>
@@ -453,14 +454,11 @@ export function DetalleColaborador() {
     <>
       {puede("colaboradores:leer", "equipo") && (
         <Link to="/colaboradores" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
-          <ArrowLeft className="size-4" /> Colaboradores
+          <ArrowLeftRegular className="size-4" /> Colaboradores
         </Link>
       )}
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div className="grid size-12 place-items-center rounded-full bg-marca-100 text-lg font-semibold text-marca-800">
-          {c.nombres[0]}
-          {c.apellidos[0]}
-        </div>
+        <Iniciales nombre={`${c.nombres.split(" ")[0]} ${c.apellidos}`} tamano={48} />
         <div>
           <h1 className="text-xl font-semibold">
             {c.nombres} {c.apellidos}
@@ -473,6 +471,8 @@ export function DetalleColaborador() {
       </div>
       <ResumenFicha colaboradorId={c.id} />
       <Pestanas
+        lateral
+        parametro="seccion"
         pestanas={[
           { id: "linea", titulo: "Línea de tiempo", contenido: <LineaTiempo colaboradorId={c.id} /> },
           { id: "datos", titulo: "Datos personales", contenido: <DatosPersonales c={c} editable={editable} /> },

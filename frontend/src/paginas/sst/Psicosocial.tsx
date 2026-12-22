@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { AddRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { AlertaError, AreaTexto, Boton, Campo, Dato, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -129,7 +129,7 @@ export function Psicosocial() {
     <>
       <div className="mb-3 flex items-center gap-3">
         <p className="text-sm text-slate-600">Seguimiento de la batería de riesgo psicosocial (Res. 2764 de 2022). Los resultados por área exigen al menos 5 evaluados.</p>
-        <Boton className="ml-auto!" onClick={() => setNueva(true)}><Plus className="size-4" /> Registrar aplicación</Boton>
+        <Boton className="ml-auto!" onClick={() => setNueva(true)}><AddRegular className="size-4" /> Registrar aplicación</Boton>
       </div>
       <div className="space-y-4">
         {lista.data?.map((a) => <TarjetaAplicacion key={a.id} a={a} />)}

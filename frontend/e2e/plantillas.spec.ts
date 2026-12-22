@@ -5,8 +5,8 @@ test("Talento Humano genera un contrato desde la plantilla y lo envía a firma",
   await ingresar(page, "admin");
   await page.goto("/contratos");
   await page.getByRole("row").filter({ hasText: "Laura" }).first().click();
-  await page.getByRole("button", { name: "Generar documento" }).click();
-  const generar = page.getByRole("dialog", { name: "Generar documento" });
+  await page.getByRole("button", { name: "Generar documento", exact: true }).click();
+  const generar = page.getByRole("dialog", { name: "Generar documento", exact: true });
   await generar.getByLabel("Plantilla").selectOption({ label: "Contrato de trabajo" });
   // El representante legal ya trae su valor fijo; la dirección solo se pide si no está en la ficha.
   await expect(generar.getByLabel(/^Representante legal/)).toHaveValue("Carlos Demo Andino");

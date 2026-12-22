@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Lock, UserRound } from "lucide-react";
+import { CheckmarkCircleRegular, LockClosedRegular, PersonRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { AlertaError, AreaTexto, Boton, Cargando, Dialogo, EncabezadoPagina, PieFormulario, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -65,7 +65,7 @@ function Responder({ encuesta, alCerrar }: { encuesta: EncuestaPendiente; alCerr
   return (
     <div className="space-y-5">
       <p className={cn("flex items-start gap-2 rounded-md p-3 text-sm", encuesta.anonima ? "bg-marca-50 text-marca-900" : "bg-slate-50 text-slate-700")}>
-        {encuesta.anonima ? <Lock className="mt-0.5 size-4 shrink-0" /> : <UserRound className="mt-0.5 size-4 shrink-0" />}
+        {encuesta.anonima ? <LockClosedRegular className="mt-0.5 size-4 shrink-0" /> : <PersonRegular className="mt-0.5 size-4 shrink-0" />}
         {encuesta.anonima
           ? "Encuesta anónima: su respuesta se guarda separada de su nombre y se publica mezclada con las de otras personas. Nadie puede saber qué respondió usted."
           : "Encuesta identificada: Talento Humano verá sus respuestas con su nombre."}
@@ -92,7 +92,7 @@ export function MisEncuestas() {
   return (
     <>
       <EncabezadoPagina titulo="Mis encuestas" descripcion="Su opinión ayuda a mejorar el lugar de trabajo." />
-      {gracias && <p className="mb-4 flex items-center gap-2 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 className="size-4" /> ¡Gracias! Su respuesta quedó registrada.</p>}
+      {gracias && <p className="mb-4 flex items-center gap-2 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800"><CheckmarkCircleRegular className="size-4" /> ¡Gracias! Su respuesta quedó registrada.</p>}
       {pendientes.isLoading ? (
         <Cargando />
       ) : pendientes.data?.length ? (
@@ -101,7 +101,7 @@ export function MisEncuestas() {
             <Tarjeta key={e.aplicacion_id} className="p-4">
               <p className="font-medium">{e.nombre}</p>
               <p className="text-sm text-slate-500">{e.preguntas.length} preguntas · cierra el {fecha(e.hasta)}</p>
-              {e.anonima && <p className="mt-1 flex items-center gap-1 text-xs text-marca-800"><Lock className="size-3" /> Anónima</p>}
+              {e.anonima && <p className="mt-1 flex items-center gap-1 text-xs text-marca-800"><LockClosedRegular className="size-3" /> Anónima</p>}
               <Boton className="mt-3!" onClick={() => { setGracias(false); setAbierta(e); }}>Responder</Boton>
             </Tarjeta>
           ))}

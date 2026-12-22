@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, CheckCircle2, Download, ShieldX } from "lucide-react";
+import { ArrowDownloadRegular, CheckmarkCircleRegular, CheckmarkStarburstRegular, ShieldErrorRegular } from "@fluentui/react-icons";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { LogoEccosis } from "@/components/Marca";
@@ -25,7 +25,7 @@ export function TablaCertificados({ filas, cargando }: { filas?: Certificado[]; 
         { titulo: "Expedido", celda: (c) => fecha(c.emitido_el) },
         { titulo: "Vence", celda: (c) => (c.vence_el ? fecha(c.vence_el) : "No vence") },
         { titulo: "Código", celda: (c) => <span className="font-mono text-xs">{c.codigo_verificacion}</span> },
-        { titulo: "", className: "text-right", celda: (c) => c.origen === "interno" && !c.revocado && <Boton tamano="sm" variante="secundario" onClick={() => abrirCertificado(c)}><Download /> PDF</Boton> },
+        { titulo: "", className: "text-right", celda: (c) => c.origen === "interno" && !c.revocado && <Boton tamano="sm" variante="secundario" onClick={() => abrirCertificado(c)}><ArrowDownloadRegular /> PDF</Boton> },
       ]}
     />
   );
@@ -128,7 +128,7 @@ export function RegistrarAsistencia() {
         <p className="mb-4 text-sm text-slate-500">{horaBogota(sesion.data.inicio)} · {sesion.data.lugar}</p>
         {hecho ? (
           <div className="space-y-3 text-center">
-            <CheckCircle2 className="mx-auto size-12 text-emerald-600" />
+            <CheckmarkCircleRegular className="mx-auto size-12 text-emerald-600" />
             <p className="font-medium">Asistencia registrada</p>
             {hecho.sesion.tiene_evaluacion ? <Boton onClick={() => navegar("/mi-formacion")}>Presentar la evaluación final</Boton> : <p className="text-sm text-slate-600">Su certificado quedó disponible en Mi formación.</p>}
           </div>
@@ -171,9 +171,9 @@ export function VerificarCertificado() {
         {v.data && (
           <Tarjeta className="p-5">
             {v.data.valido ? (
-              <p className="mb-4 flex items-center gap-2 font-semibold text-emerald-700"><BadgeCheck className="size-5" /> Certificado auténtico y vigente</p>
+              <p className="mb-4 flex items-center gap-2 font-semibold text-emerald-700"><CheckmarkStarburstRegular className="size-5" /> Certificado auténtico y vigente</p>
             ) : (
-              <p className="mb-4 flex items-center gap-2 font-semibold text-red-700"><ShieldX className="size-5" /> {v.data.estado === "no_existe" ? "No existe un certificado con ese código" : `Certificado ${v.data.estado}`}</p>
+              <p className="mb-4 flex items-center gap-2 font-semibold text-red-700"><ShieldErrorRegular className="size-5" /> {v.data.estado === "no_existe" ? "No existe un certificado con ese código" : `Certificado ${v.data.estado}`}</p>
             )}
             {v.data.titular && (
               <dl className="grid gap-3 sm:grid-cols-2">

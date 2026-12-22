@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeftRegular } from "@fluentui/react-icons";
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
@@ -80,7 +80,7 @@ export function DetalleContrato() {
   return (
     <>
       <Link to="/contratos" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
-        <ArrowLeft className="size-4" /> Contratos
+        <ArrowLeftRegular className="size-4" /> Contratos
       </Link>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>

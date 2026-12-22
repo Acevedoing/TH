@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, CheckCircle2, Circle, KeyRound, MinusCircle, Package, Plus } from "lucide-react";
+import { AddRegular, ArrowLeftRegular, BoxRegular, CheckmarkCircleRegular, CircleRegular, KeyRegular, SubtractCircleRegular, WarningRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AlertaError, AreaTexto, Boton, Cargando, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -16,7 +16,7 @@ function Tarea({ t, abierto }: { t: TareaProceso; abierto: boolean }) {
   const [motivo, setMotivo] = useState("");
   const cambiar = useAccion((cuerpo: { estado: string; observacion?: string }) => api(`/ciclo-vida/tareas/${t.id}`, { method: "PATCH", body: cuerpo }), { invalidar: INVALIDAR });
   const vencida = t.estado === "pendiente" && t.vence_el < hoyISO();
-  const Icono = t.estado === "completada" ? CheckCircle2 : t.estado === "no_aplica" ? MinusCircle : Circle;
+  const Icono = t.estado === "completada" ? CheckmarkCircleRegular : t.estado === "no_aplica" ? SubtractCircleRegular : CircleRegular;
   return (
     <li className="flex items-start gap-3 px-4 py-2.5">
       <button
@@ -157,7 +157,7 @@ export function DetalleProceso() {
 
   return (
     <>
-      <Link to="/ciclo-vida" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="size-4" /> Ingresos y retiros</Link>
+      <Link to="/ciclo-vida" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeftRegular className="size-4" /> Ingresos y retiros</Link>
       <EncabezadoPagina
         titulo={`${retiro ? "Retiro" : "Ingreso"} de ${p.colaborador_nombre}`}
         descripcion={`${p.cargo_nombre ?? ""} · ${p.area_nombre ?? "sin área"} · contrato ${p.contrato_numero} · ${retiro ? "retiro" : "ingreso"} el ${fecha(p.fecha_evento)}${p.causal_retiro ? ` · ${etiqueta(p.causal_retiro)}` : ""}`}
@@ -171,7 +171,7 @@ export function DetalleProceso() {
       <AlertaError error={cerrar.error ?? devolver.error ?? bloquear.error} />
       {abierto && p.bloqueos.length > 0 && (
         <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          <p className="flex items-center gap-1.5 font-medium"><AlertTriangle className="size-4" /> Falta para cerrar ({p.bloqueos.length})</p>
+          <p className="flex items-center gap-1.5 font-medium"><WarningRegular className="size-4" /> Falta para cerrar ({p.bloqueos.length})</p>
           <ul className="mt-1 list-disc pl-6 text-xs">{p.bloqueos.slice(0, 8).map((b) => <li key={b}>{b}</li>)}{p.bloqueos.length > 8 && <li>y {p.bloqueos.length - 8} más…</li>}</ul>
         </div>
       )}
@@ -213,8 +213,8 @@ export function DetalleProceso() {
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Tarjeta>
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <h2 className="flex items-center gap-1.5 text-sm font-semibold"><Package className="size-4" /> Activos asignados</h2>
-            {abierto && <Boton tamano="sm" variante="secundario" onClick={() => setDialogo("activo")}><Plus className="size-4" /> Asignar</Boton>}
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold"><BoxRegular className="size-4" /> Activos asignados</h2>
+            {abierto && <Boton tamano="sm" variante="secundario" onClick={() => setDialogo("activo")}><AddRegular className="size-4" /> Asignar</Boton>}
           </div>
           <Tabla
             filas={p.activos}
@@ -229,8 +229,8 @@ export function DetalleProceso() {
         </Tarjeta>
         <Tarjeta>
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <h2 className="flex items-center gap-1.5 text-sm font-semibold"><KeyRound className="size-4" /> Accesos a sistemas</h2>
-            {abierto && <Boton tamano="sm" variante="secundario" onClick={() => setDialogo("acceso")}><Plus className="size-4" /> Registrar</Boton>}
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold"><KeyRegular className="size-4" /> Accesos a sistemas</h2>
+            {abierto && <Boton tamano="sm" variante="secundario" onClick={() => setDialogo("acceso")}><AddRegular className="size-4" /> Registrar</Boton>}
           </div>
           <Tabla
             filas={p.accesos}

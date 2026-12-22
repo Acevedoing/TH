@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Copy, ExternalLink, FileText, Plus, Star, UserCheck } from "lucide-react";
+import { AddRegular, ArrowLeftRegular, CopyRegular, DocumentRegular, OpenRegular, PersonAvailableRegular, StarFilled } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
@@ -100,8 +100,8 @@ export function Vacantes() {
         descripcion="Vacantes, postulaciones del portal de empleo y el avance de cada candidato."
         acciones={gestiona && (
           <div className="flex gap-2">
-            <a href="/empleos" target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium hover:bg-slate-50"><ExternalLink className="size-4" /> Ver portal</a>
-            <Boton onClick={() => setNueva(true)}><Plus className="size-4" /> Nueva vacante</Boton>
+            <a href="/empleos" target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium hover:bg-slate-50"><OpenRegular className="size-4" /> Ver portal</a>
+            <Boton onClick={() => setNueva(true)}><AddRegular className="size-4" /> Nueva vacante</Boton>
           </div>
         )}
       />
@@ -154,14 +154,14 @@ function Convertir({ p, v, alCerrar }: { p: DetallePostulacion; v: Vacante; alCe
       <Casilla etiqueta="El sábado es día laboral" {...register("sabado_laboral")} />
       <p className="text-xs text-slate-500">La autorización que dio como candidato cubre solo la selección: al ingresar debe firmar la autorización de datos como colaborador (queda en su proceso de ingreso).</p>
       {reglas.length > 0 ? <ul className="rounded-md bg-red-50 p-3 text-sm text-red-700">{reglas.map((r) => <li key={r}>• {r}</li>)}</ul> : <AlertaError error={convertir.error} />}
-      <PieFormulario><Boton type="button" variante="secundario" onClick={() => alCerrar()}>Cancelar</Boton><Boton type="submit" cargando={convertir.isPending}><UserCheck className="size-4" /> Contratar</Boton></PieFormulario>
+      <PieFormulario><Boton type="button" variante="secundario" onClick={() => alCerrar()}>Cancelar</Boton><Boton type="submit" cargando={convertir.isPending}><PersonAvailableRegular className="size-4" /> Contratar</Boton></PieFormulario>
     </form>
   );
 }
 
 function Estrellas({ valor }: { valor: number | null }) {
   if (!valor) return null;
-  return <span className="inline-flex items-center gap-0.5 text-xs text-amber-600" aria-label={`Calificación ${valor} de 5`}><Star className="size-3 fill-current" />{valor}</span>;
+  return <span className="inline-flex items-center gap-0.5 text-xs text-amber-600" aria-label={`Calificación ${valor} de 5`}><StarFilled className="size-3" />{valor}</span>;
 }
 
 function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerrar: () => void }) {
@@ -212,7 +212,7 @@ function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerra
       </div>
       {p.presentacion && <p className="rounded-md bg-slate-50 p-3 italic text-slate-700">«{p.presentacion}»</p>}
       {p.motivo_descarte && <p className="rounded-md bg-red-50 p-3 text-red-800">Descartado: {p.motivo_descarte}</p>}
-      {p.tiene_hoja_vida && <Boton variante="secundario" tamano="sm" onClick={() => void abrirArchivo(`/seleccion/postulaciones/${id}/hoja-vida`)}><FileText className="size-4" /> Ver hoja de vida</Boton>}
+      {p.tiene_hoja_vida && <Boton variante="secundario" tamano="sm" onClick={() => void abrirArchivo(`/seleccion/postulaciones/${id}/hoja-vida`)}><DocumentRegular className="size-4" /> Ver hoja de vida</Boton>}
 
       <div>
         <h3 className="mb-2 font-semibold">Notas y entrevistas</h3>
@@ -247,10 +247,10 @@ function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerra
             {ETAPAS.filter((e) => e.estado !== p.estado && e.estado !== "contratada").map((e) => <option key={e.estado} value={e.estado}>{e.titulo}</option>)}
           </Select>
           <Boton tamano="sm" variante="secundario" onClick={() => void mover("descartada")}>Descartar</Boton>
-          <Boton tamano="sm" onClick={() => setConvirtiendo(true)}><UserCheck className="size-4" /> Convertir en colaborador</Boton>
+          <Boton tamano="sm" onClick={() => setConvirtiendo(true)}><PersonAvailableRegular className="size-4" /> Convertir en colaborador</Boton>
         </div>
       )}
-      {p.colaborador_id && <Link to={`/colaboradores/${p.colaborador_id}`} className="inline-flex items-center gap-1 font-medium text-marca-700 hover:underline"><UserCheck className="size-4" /> Ver la ficha del colaborador</Link>}
+      {p.colaborador_id && <Link to={`/colaboradores/${p.colaborador_id}`} className="inline-flex items-center gap-1 font-medium text-marca-700 hover:underline"><PersonAvailableRegular className="size-4" /> Ver la ficha del colaborador</Link>}
       {gestiona && p.estado !== "contratada" && p.documento && <button onClick={() => void suprimir()} className="block text-xs text-slate-500 hover:text-red-700">Eliminar los datos del candidato (solicitud de supresión)</button>}
     </div>
   );
@@ -280,7 +280,7 @@ export function DetalleVacante() {
   const descartados = (lista.data ?? []).filter((p) => p.estado === "descartada" || p.estado === "retirada");
   return (
     <>
-      <Link to="/seleccion" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="size-4" /> Selección</Link>
+      <Link to="/seleccion" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeftRegular className="size-4" /> Selección</Link>
       <EncabezadoPagina
         titulo={vac.titulo}
         descripcion={`${vac.cargo} · ${TIPOS[vac.tipo_contrato as keyof typeof TIPOS] ?? vac.tipo_contrato} · ${MODALIDADES[vac.modalidad as keyof typeof MODALIDADES] ?? vac.modalidad}${vac.salario_min ? ` · desde ${cop(vac.salario_min)}` : ""} · ${vac.embudo.contratada ?? 0} de ${vac.cupos} cupos`}
@@ -288,7 +288,7 @@ export function DetalleVacante() {
           <div className="flex flex-wrap items-center gap-2">
             <Insignia tono={ESTADO_VACANTE[vac.estado].tono}>{ESTADO_VACANTE[vac.estado].texto}</Insignia>
             {vac.estado === "publicada" && (
-              <Boton tamano="sm" variante="secundario" onClick={() => void navigator.clipboard.writeText(enlacePublico(vac.codigo)).then(() => toast.success("Enlace copiado"))}><Copy className="size-4" /> Copiar enlace</Boton>
+              <Boton tamano="sm" variante="secundario" onClick={() => void navigator.clipboard.writeText(enlacePublico(vac.codigo)).then(() => toast.success("Enlace copiado"))}><CopyRegular className="size-4" /> Copiar enlace</Boton>
             )}
             {gestiona && vac.estado !== "publicada" && vac.estado !== "cubierta" && <Boton tamano="sm" onClick={() => void accion("publicar")}>Publicar</Boton>}
             {gestiona && vac.estado === "publicada" && <Boton tamano="sm" variante="secundario" onClick={() => void confirmar({ titulo: "¿Cerrar la vacante?", mensaje: "Deja de recibir postulaciones; puede seguir con los candidatos actuales.", accion: "Cerrar" }).then((ok) => { if (ok) void accion("cerrar"); })}>Cerrar</Boton>}

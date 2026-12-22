@@ -1,6 +1,8 @@
 import { Button, Dialog, DialogBody, DialogContent, DialogSurface, DialogTitle, makeStyles, Tab, TabList, Text, tokens } from "@fluentui/react-components";
 import { DismissRegular } from "@fluentui/react-icons";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Seleccion } from "./campos";
 
 const useEstilos = makeStyles({
   superficie: { "@media (max-width: 479px)": { padding: "16px" } },
@@ -49,26 +51,73 @@ export function Dialogo({
   );
 }
 
-export function Pestanas({ pestanas, inicial }: { pestanas: { id: string; titulo: string; contenido: ReactNode }[]; inicial?: string }) {
+interface Pestana {
+  id: string;
+  titulo: string;
+  contenido: ReactNode;
+}
+
+/**
+ * `lateral`: para muchas secciones; menú vertical en escritorio y lista desplegable en el celular.
+ * `parametro`: guarda la pestaña en la dirección, para volver a ella con «Atrás» o compartir el enlace.
+ */
+export function Pestanas({ pestanas, inicial, lateral = false, parametro }: { pestanas: Pestana[]; inicial?: string; lateral?: boolean; parametro?: string }) {
   const e = useEstilos();
   const base = useId();
-  const [elegida, setElegida] = useState(inicial ?? pestanas[0]?.id);
+  const [parametros, setParametros] = useSearchParams();
+  const [local, setLocal] = useState(inicial ?? pestanas[0]?.id);
+  const elegida = (parametro && parametros.get(parametro)) || local;
   const actual = pestanas.find((p) => p.id === elegida) ?? pestanas[0];
   if (!actual) return null;
+  const elegir = (id: string) => {
+    setLocal(id);
+    if (!parametro) return;
+    setParametros(
+      (previos) => {
+        const nuevos = new URLSearchParams(previos);
+        nuevos.set(parametro, id);
+        return nuevos;
+      },
+      { replace: true },
+    );
+  };
+  const lista = (
+    <TabList vertical={lateral} selectedValue={actual.id} onTabSelect={(_, d) => elegir(String(d.value))}>
+      {pestanas.map((p) => (
+        <Tab key={p.id} id={`${base}-${p.id}`} value={p.id} className={e.pestana} aria-controls={p.id === actual.id ? `${base}-panel` : undefined}>
+          {p.titulo}
+        </Tab>
+      ))}
+    </TabList>
+  );
+  const panel = (
+    <div key={actual.id} role="tabpanel" id={`${base}-panel`} aria-label={actual.titulo} className="min-w-0 flex-1">
+      {actual.contenido}
+    </div>
+  );
+  if (lateral) {
+    return (
+      <div className="lg:flex lg:gap-6">
+        <div className="hidden w-44 shrink-0 lg:block">
+          <div className="sticky top-16">{lista}</div>
+        </div>
+        <div className="mb-4 lg:hidden">
+          <Seleccion value={actual.id} onChange={(ev) => elegir(ev.target.value)} aria-label="Sección">
+            {pestanas.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.titulo}
+              </option>
+            ))}
+          </Seleccion>
+        </div>
+        {panel}
+      </div>
+    );
+  }
   return (
     <>
-      <div className="mb-4 overflow-x-auto border-b border-[#e0e0e0]">
-        <TabList selectedValue={actual.id} onTabSelect={(_, d) => setElegida(String(d.value))}>
-          {pestanas.map((p) => (
-            <Tab key={p.id} id={`${base}-${p.id}`} value={p.id} className={e.pestana} aria-controls={p.id === actual.id ? `${base}-panel` : undefined}>
-              {p.titulo}
-            </Tab>
-          ))}
-        </TabList>
-      </div>
-      <div key={actual.id} role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-${actual.id}`}>
-        {actual.contenido}
-      </div>
+      <div className="mb-4 overflow-x-auto border-b border-[#e0e0e0]">{lista}</div>
+      {panel}
     </>
   );
 }

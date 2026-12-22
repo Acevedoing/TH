@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Lock, Plus, Vote } from "lucide-react";
+import { AddRegular, CheckmarkCircleRegular, LockClosedRegular, VoteRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
 import { AlertaError, AreaTexto, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -130,7 +130,7 @@ function NuevaReunion({ comite, alCerrar }: { comite: Comite; alCerrar: () => vo
             <Entrada type="date" value={c.fecha_compromiso} onChange={(e) => setCompromisos(compromisos.map((x, j) => (j === i ? { ...x, fecha_compromiso: e.target.value } : x)))} aria-label="Fecha" />
           </div>
         ))}
-        <Boton tamano="sm" variante="secundario" onClick={() => setCompromisos([...compromisos, { descripcion: "", responsable_id: "", fecha_compromiso: hoyISO() }])}><Plus className="size-4" /> Compromiso</Boton>
+        <Boton tamano="sm" variante="secundario" onClick={() => setCompromisos([...compromisos, { descripcion: "", responsable_id: "", fecha_compromiso: hoyISO() }])}><AddRegular className="size-4" /> Compromiso</Boton>
       </div>
       <AlertaError error={guardar.error} />
       <PieFormulario><Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton><Boton disabled={f.acta.length < 10} cargando={guardar.isPending} onClick={() => guardar.mutate(undefined, { onSuccess: alCerrar })}>Registrar</Boton></PieFormulario>
@@ -147,7 +147,7 @@ function Reuniones({ comite }: { comite: Comite }) {
   }, { invalidar: INVALIDAR });
   return (
     <div className="space-y-3">
-      <Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}><Plus className="size-4" /> Registrar reunión</Boton>
+      <Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}><AddRegular className="size-4" /> Registrar reunión</Boton>
       <AlertaError error={cumplir.error} />
       {lista.data?.map((r) => (
         <details key={r.id} className="rounded-md border border-slate-200 p-3">
@@ -199,7 +199,7 @@ function TarjetaComite({ comite }: { comite: Comite }) {
       {c && !c.completo && <ul className="border-b border-slate-100 bg-amber-50 px-4 py-2 text-xs text-amber-900">{c.faltantes.map((f) => <li key={f}>{f}</li>)}</ul>}
       <div className="flex gap-1 border-b border-slate-100 px-3">
         {pestanas.map(([id, titulo]) => <button key={id} onClick={() => setVista(id)} className={cn("-mb-px border-b-2 px-2 py-2 text-sm", vista === id ? "border-marca-700 text-marca-800" : "border-transparent text-slate-500")}>{titulo}</button>)}
-        {!veActas && <span className="ml-auto flex items-center gap-1 py-2 text-xs text-slate-500"><Lock className="size-3" /> Actas confidenciales del comité</span>}
+        {!veActas && <span className="ml-auto flex items-center gap-1 py-2 text-xs text-slate-500"><LockClosedRegular className="size-3" /> Actas confidenciales del comité</span>}
       </div>
       <div className="p-3">
         {vista === "miembros" && (
@@ -216,7 +216,7 @@ function TarjetaComite({ comite }: { comite: Comite }) {
                 { titulo: "", celda: (m) => gestiona && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar a ${m.colaborador_nombre} del comité?`, peligro: true }).then((ok) => ok && retirar.mutate(m.id))}>Retirar</Boton> },
               ]}
             />
-            {gestiona && <Boton className="mt-2!" tamano="sm" variante="secundario" onClick={() => setNuevo(true)}><Plus className="size-4" /> Miembro</Boton>}
+            {gestiona && <Boton className="mt-2!" tamano="sm" variante="secundario" onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Miembro</Boton>}
             <AlertaError error={retirar.error} />
           </>
         )}
@@ -238,7 +238,7 @@ export function Comites() {
       <EncabezadoPagina
         titulo="Comités"
         descripcion="COPASST o vigía de SST, Comité de Convivencia Laboral, brigada y otros: conformación, elecciones, reuniones y compromisos."
-        acciones={puede("comites:gestionar", "empresa") && <Boton onClick={() => setNuevo(true)}><Plus className="size-4" /> Nuevo comité</Boton>}
+        acciones={puede("comites:gestionar", "empresa") && <Boton onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Nuevo comité</Boton>}
       />
       <div className="space-y-4">
         {lista.data?.map((c) => <TarjetaComite key={c.id} comite={c} />)}
@@ -258,13 +258,13 @@ export function Votaciones() {
   return (
     <>
       <EncabezadoPagina titulo="Votaciones" descripcion="Elección de los representantes de los trabajadores a los comités. El voto es secreto." />
-      {hecho && <p className="mb-4 flex items-center gap-2 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 className="size-4" /> Su voto quedó registrado.</p>}
+      {hecho && <p className="mb-4 flex items-center gap-2 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800"><CheckmarkCircleRegular className="size-4" /> Su voto quedó registrado.</p>}
       <div className="grid gap-3 md:grid-cols-2">
         {mias.data?.map((e) => (
           <Tarjeta key={e.eleccion_id} className="p-4">
             <p className="font-medium">{e.comite_nombre}</p>
             <p className="text-sm text-slate-500">{e.candidatos.length} candidatos · cierra el {fecha(e.votacion_hasta)}</p>
-            {e.ya_voto ? <Insignia className="mt-3!" tono="exito">Ya votó</Insignia> : <Boton className="mt-3!" onClick={() => { setHecho(false); setVoto(""); setEleccion(e); }}><Vote className="size-4" /> Votar</Boton>}
+            {e.ya_voto ? <Insignia className="mt-3!" tono="exito">Ya votó</Insignia> : <Boton className="mt-3!" onClick={() => { setHecho(false); setVoto(""); setEleccion(e); }}><VoteRegular className="size-4" /> Votar</Boton>}
           </Tarjeta>
         ))}
       </div>

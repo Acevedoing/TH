@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { CheckmarkCircleRegular, DismissCircleRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AlertaError, Boton, Cargando, Insignia, PieFormulario } from "@/components/ui";
@@ -64,7 +64,7 @@ export function Evaluacion({ sesionId, momento, alTerminar }: { sesionId: string
   if (resultado) {
     return (
       <div className="space-y-4 text-center">
-        {resultado.aprobado ? <CheckCircle2 className="mx-auto size-12 text-emerald-600" /> : <XCircle className="mx-auto size-12 text-red-500" />}
+        {resultado.aprobado ? <CheckmarkCircleRegular className="mx-auto size-12 text-emerald-600" /> : <DismissCircleRegular className="mx-auto size-12 text-red-500" />}
         <p className="text-3xl font-semibold">{Number(resultado.puntaje)}/100</p>
         <p className="text-sm text-slate-600">
           {resultado.correctas} de {resultado.total} respuestas correctas.{" "}

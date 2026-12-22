@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { AddRegular, DeleteRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertaError, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -122,11 +122,11 @@ function NuevaPlantilla({ alCerrar }: { alCerrar: () => void }) {
             </Seleccion>
             <Entrada type="number" min={0} value={t.dias_desde_evento} onChange={(e) => cambiar(i, { dias_desde_evento: Number(e.target.value) })} aria-label="Días" />
             <Casilla etiqueta="Oblig." checked={t.obligatoria} onChange={(e) => cambiar(i, { obligatoria: e.target.checked })} />
-            <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600" onClick={() => setTareas(lista.filter((_, j) => j !== i))} aria-label="Quitar tarea"><Trash2 className="size-4" /></button>
+            <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600" onClick={() => setTareas(lista.filter((_, j) => j !== i))} aria-label="Quitar tarea"><DeleteRegular className="size-4" /></button>
           </div>
         ))}
       </div>
-      <Boton variante="secundario" tamano="sm" onClick={() => setTareas([...lista, { nombre: "", area_responsable: "TH", dias_desde_evento: 0, obligatoria: true }])}><Plus className="size-4" /> Agregar tarea</Boton>
+      <Boton variante="secundario" tamano="sm" onClick={() => setTareas([...lista, { nombre: "", area_responsable: "TH", dias_desde_evento: 0, obligatoria: true }])}><AddRegular className="size-4" /> Agregar tarea</Boton>
       <AlertaError error={crear.error} />
       <PieFormulario>
         <Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton>
@@ -149,7 +149,7 @@ function Plantillas() {
     <>
       <div className="mb-3 flex items-center gap-3">
         <p className="text-sm text-slate-600">Sin plantilla propia se usa la lista por defecto de la plataforma. La plantilla de un cargo prevalece sobre la general.</p>
-        <Boton className="ml-auto!" onClick={() => setNueva(true)}><Plus className="size-4" /> Nueva plantilla</Boton>
+        <Boton className="ml-auto!" onClick={() => setNueva(true)}><AddRegular className="size-4" /> Nueva plantilla</Boton>
       </div>
       <AlertaError error={retirar.error} />
       <div className="grid gap-3 lg:grid-cols-2">

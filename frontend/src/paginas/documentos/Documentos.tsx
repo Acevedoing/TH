@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { Eye, FileSignature, Lock, Plus, Trash2, Upload, Users } from "lucide-react";
+import { AddRegular, ArrowUploadRegular, DeleteRegular, DocumentSignatureRegular, EyeRegular, LockClosedRegular, PeopleRegular } from "@fluentui/react-icons";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AlertaError, AreaTexto, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { abrirArchivo, api, subirArchivo } from "@/lib/api";
 import { mensajeError, useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { fecha, fechaHora } from "@/lib/formato";
+import { etiqueta, fecha, fechaHora } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Archivo, Colaborador, EstadoFirma, Pagina, PorVencer, SolicitudFirma, TipoDocumento } from "@/lib/tipos";
 import { confirmar, pedir } from "@/components/Dialogos";
@@ -80,7 +80,7 @@ function SubirDocumento({ colaboradorId, soloTitular, alCerrar }: { colaboradorI
       <AlertaError error={subir.error} />
       <PieFormulario>
         <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
-        <Boton type="submit" cargando={subir.isPending} disabled={!archivo || !tipoId}><Upload /> Cargar</Boton>
+        <Boton type="submit" cargando={subir.isPending} disabled={!archivo || !tipoId}><ArrowUploadRegular /> Cargar</Boton>
       </PieFormulario>
     </form>
   );
@@ -138,7 +138,7 @@ function SolicitarFirmas({ archivo, colaboradorFijo, alCerrar }: { archivo: Arch
             })
           }
         >
-          <FileSignature /> Enviar a firma
+          <DocumentSignatureRegular /> Enviar a firma
         </Boton>
       </PieFormulario>
     </div>
@@ -162,7 +162,7 @@ function FirmasDeArchivo({ archivo }: { archivo: Archivo }) {
         vacio="Aún no se ha enviado a firma."
         columnas={[
           { titulo: "Firmante", celda: (f) => f.colaborador_nombre },
-          { titulo: "Estado", celda: (f) => <Insignia tono={TONO_FIRMA[f.estado]}>{f.estado}</Insignia> },
+          { titulo: "Estado", celda: (f) => <Insignia tono={TONO_FIRMA[f.estado]}>{etiqueta(f.estado)}</Insignia> },
           { titulo: "Leído", celda: (f) => (f.visto_at ? fechaHora(f.visto_at) : "No") },
           { titulo: "Firmado", celda: (f) => fechaHora(f.firmado_at) },
           { titulo: "", className: "text-right", celda: (f) => f.estado === "pendiente" && <Boton tamano="sm" variante="fantasma" onClick={() => anular.mutate(f)}>Anular</Boton> },
@@ -187,8 +187,8 @@ export function PanelDocumentos({ colaboradorId }: { colaboradorId: string }) {
     <Tarjeta>
       {(gestiona || esTitular) && (
         <div className="flex items-center justify-between border-b border-slate-100 p-3">
-          <p className="flex items-center gap-1.5 text-xs text-slate-500"><Lock className="size-3" /> Los archivos se guardan cifrados; cada uno conserva su huella SHA-256.</p>
-          <Boton tamano="sm" onClick={() => setSubir(true)}><Plus /> Cargar documento</Boton>
+          <p className="flex items-center gap-1.5 text-xs text-slate-500"><LockClosedRegular className="size-3.5 shrink-0" /> Los archivos se guardan cifrados; cada uno conserva su huella SHA-256.</p>
+          <Boton tamano="sm" onClick={() => setSubir(true)}><AddRegular /> Cargar documento</Boton>
         </div>
       )}
       <AlertaError error={eliminar.error} />
@@ -206,14 +206,14 @@ export function PanelDocumentos({ colaboradorId }: { colaboradorId: string }) {
             className: "text-right whitespace-nowrap",
             celda: (a) => (
               <div className="flex justify-end gap-1">
-                <Boton tamano="sm" variante="secundario" onClick={() => verDocumento(a, esTitular)}><Eye /> Ver</Boton>
+                <Boton tamano="sm" variante="secundario" onClick={() => verDocumento(a, esTitular)}><EyeRegular /> Ver</Boton>
                 {puede("colaboradores:gestionar", "empresa") && (
                   <>
-                    <Boton tamano="sm" variante="secundario" onClick={() => setAFirma(a)}><FileSignature /> Firma</Boton>
+                    <Boton tamano="sm" variante="secundario" onClick={() => setAFirma(a)}><DocumentSignatureRegular /> Firma</Boton>
                     <Boton tamano="sm" variante="fantasma" onClick={() => setVerFirmas(a)}>Estado</Boton>
                   </>
                 )}
-                {gestiona && <Boton tamano="icono" variante="fantasma" aria-label="Eliminar" onClick={() => void confirmar({ titulo: "¿Eliminar este documento?", peligro: true }).then((ok) => ok && eliminar.mutate(a))}><Trash2 /></Boton>}
+                {gestiona && <Boton tamano="icono" variante="fantasma" aria-label="Eliminar" onClick={() => void confirmar({ titulo: "¿Eliminar este documento?", peligro: true }).then((ok) => ok && eliminar.mutate(a))}><DeleteRegular /></Boton>}
               </div>
             ),
           },
@@ -261,7 +261,7 @@ export function Documentos() {
             contenido: (
               <Tarjeta>
                 <div className="flex justify-end border-b border-slate-100 p-3">
-                  <Boton tamano="sm" onClick={() => setSubir(true)}><Plus /> Cargar documento</Boton>
+                  <Boton tamano="sm" onClick={() => setSubir(true)}><AddRegular /> Cargar documento</Boton>
                 </div>
                 <Tabla
                   filas={empresariales.data}
@@ -276,8 +276,8 @@ export function Documentos() {
                       className: "text-right whitespace-nowrap",
                       celda: (a) => (
                         <div className="flex justify-end gap-1">
-                          <Boton tamano="sm" variante="secundario" onClick={() => verDocumento(a, false)}><Eye /> Ver</Boton>
-                          <Boton tamano="sm" onClick={() => setAFirma(a)}><Users /> Enviar a firma</Boton>
+                          <Boton tamano="sm" variante="secundario" onClick={() => verDocumento(a, false)}><EyeRegular /> Ver</Boton>
+                          <Boton tamano="sm" onClick={() => setAFirma(a)}><PeopleRegular /> Enviar a firma</Boton>
                           <Boton tamano="sm" variante="fantasma" onClick={() => setVerFirmas(a)}>Seguimiento</Boton>
                         </div>
                       ),

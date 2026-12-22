@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { AddRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Tabla, Tarjeta } from "@/components/ui";
@@ -161,7 +161,7 @@ export function Parametros() {
               <Tarjeta>
                 {gestiona && (
                   <div className="flex justify-end border-b border-slate-100 p-3">
-                    <Boton tamano="sm" onClick={() => setNuevaVigencia("")}><Plus /> Nuevo parámetro</Boton>
+                    <Boton tamano="sm" onClick={() => setNuevaVigencia("")}><AddRegular /> Nuevo parámetro</Boton>
                   </div>
                 )}
                 <Tabla
@@ -187,7 +187,7 @@ export function Parametros() {
               <Tarjeta>
                 {gestiona && (
                   <div className="flex justify-end border-b border-slate-100 p-3">
-                    <Boton tamano="sm" onClick={() => setNuevoSmlmv(true)}><Plus /> Registrar año</Boton>
+                    <Boton tamano="sm" onClick={() => setNuevoSmlmv(true)}><AddRegular /> Registrar año</Boton>
                   </div>
                 )}
                 <Tabla

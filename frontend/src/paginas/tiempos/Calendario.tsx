@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeftRegular, ChevronRightRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { Boton, Cargando, EncabezadoPagina, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -52,9 +52,9 @@ export function Calendario() {
         descripcion="Vacaciones, licencias y permisos de las personas a su cargo. Las incapacidades y suspensiones aparecen como «No disponible», sin el motivo."
         acciones={
           <div className="flex items-center gap-1">
-            <Boton variante="secundario" tamano="icono" onClick={() => mover(-1)} aria-label="Mes anterior"><ChevronLeft className="size-4" /></Boton>
+            <Boton variante="secundario" tamano="icono" onClick={() => mover(-1)} aria-label="Mes anterior"><ChevronLeftRegular className="size-4" /></Boton>
             <span className="w-36 text-center text-sm font-medium">{MESES[mes.getMonth()]} {mes.getFullYear()}</span>
-            <Boton variante="secundario" tamano="icono" onClick={() => mover(1)} aria-label="Mes siguiente"><ChevronRight className="size-4" /></Boton>
+            <Boton variante="secundario" tamano="icono" onClick={() => mover(1)} aria-label="Mes siguiente"><ChevronRightRegular className="size-4" /></Boton>
           </div>
         }
       />

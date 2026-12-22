@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Briefcase, CheckCircle2, MapPin, Search, Upload } from "lucide-react";
+import { ArrowLeftRegular, ArrowUploadRegular, BriefcaseRegular, CheckmarkCircleRegular, LocationRegular, SearchRegular } from "@fluentui/react-icons";
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { LogoEccosis } from "@/components/Marca";
@@ -30,7 +30,7 @@ function Cabecera() {
 function Etiquetas({ e }: { e: EmpleoPublico }) {
   return (
     <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
-      {e.ciudad && <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{e.ciudad}</span>}
+      {e.ciudad && <span className="inline-flex items-center gap-1"><LocationRegular className="size-3.5" />{e.ciudad}</span>}
       <span>{e.modalidad}</span>
       <span>{e.tipo_contrato}</span>
       {e.salario && <span className="font-medium text-slate-800">{e.salario}</span>}
@@ -50,7 +50,7 @@ export function Empleos() {
         <h1 className="text-2xl font-semibold">Vacantes abiertas</h1>
         <p className="mb-5 text-slate-600">Conozca las oportunidades disponibles y postúlese en línea.</p>
         <div className="relative mb-4">
-          <Entrada antes={<Search className="size-4 text-slate-400" />} placeholder="Buscar por cargo, área o ciudad" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar vacantes" />
+          <Entrada antes={<SearchRegular className="size-4 text-slate-400" />} placeholder="Buscar por cargo, área o ciudad" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar vacantes" />
         </div>
         {lista.isLoading ? <Cargando /> : lista.error ? <p className="text-sm text-red-700">{(lista.error as Error).message}</p> : filtrados.length === 0 ? (
           <Tarjeta className="p-8 text-center text-slate-500">En este momento no hay vacantes abiertas{t ? " con esa búsqueda" : ""}.</Tarjeta>
@@ -109,7 +109,7 @@ function Formulario({ e }: { e: EmpleoPublico }) {
   if (hecho) {
     return (
       <Tarjeta className="flex items-start gap-3 border-emerald-200 bg-emerald-50 p-5">
-        <CheckCircle2 className="size-6 shrink-0 text-emerald-600" />
+        <CheckmarkCircleRegular className="size-6 shrink-0 text-emerald-600" />
         <div><p className="font-semibold text-emerald-900">¡Postulación enviada!</p><p className="text-sm text-emerald-800">{hecho}</p></div>
       </Tarjeta>
     );
@@ -136,7 +136,7 @@ function Formulario({ e }: { e: EmpleoPublico }) {
         <div>
           <p className="mb-1 text-sm font-medium text-slate-700">Hoja de vida (PDF, máximo 5 MB)</p>
           <input ref={archivo} name="hoja_vida" type="file" accept="application/pdf,.pdf" className="hidden" onChange={(ev) => setNombreArchivo(ev.target.files?.[0]?.name ?? "")} />
-          <Boton type="button" variante="secundario" onClick={() => archivo.current?.click()}><Upload className="size-4" /> {nombreArchivo || "Adjuntar PDF"}</Boton>
+          <Boton type="button" variante="secundario" onClick={() => archivo.current?.click()}><ArrowUploadRegular className="size-4" /> {nombreArchivo || "Adjuntar PDF"}</Boton>
         </div>
         {/* Campo trampa: invisible para las personas, los robots lo llenan */}
         <input name="sitio_web" tabIndex={-1} autoComplete="off" className="absolute -left-[9999px]" aria-hidden />
@@ -162,13 +162,13 @@ export function Empleo() {
     <div className="min-h-screen bg-slate-50">
       <Cabecera />
       <main className="mx-auto max-w-4xl px-4 py-8">
-        <Link to="/empleos" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="size-4" /> Todas las vacantes</Link>
+        <Link to="/empleos" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeftRegular className="size-4" /> Todas las vacantes</Link>
         {e.isLoading ? <Cargando /> : e.error || !e.data ? (
           <Tarjeta className="p-8 text-center text-slate-600">{(e.error as Error)?.message ?? "Vacante no encontrada"}</Tarjeta>
         ) : (
           <div className="grid gap-5 lg:grid-cols-[1fr_22rem]">
             <div>
-              <p className="mb-1 inline-flex items-center gap-1.5 text-sm text-slate-500"><Briefcase className="size-4" /> {e.data.empresa}</p>
+              <p className="mb-1 inline-flex items-center gap-1.5 text-sm text-slate-500"><BriefcaseRegular className="size-4" /> {e.data.empresa}</p>
               <h1 className="text-2xl font-semibold">{e.data.titulo}</h1>
               <div className="mb-5 mt-2"><Etiquetas e={e.data} /></div>
               <h2 className="mb-1 font-semibold">Descripción</h2>

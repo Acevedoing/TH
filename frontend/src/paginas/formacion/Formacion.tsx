@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { AddRegular, DeleteRegular, EditRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
@@ -7,7 +7,7 @@ import { AlertaError, AreaTexto, Boton, Campo, Dialogo, EncabezadoPagina, Entrad
 import { api } from "@/lib/api";
 import { nombrePor, useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { fecha } from "@/lib/formato";
+import { etiqueta, fecha } from "@/lib/formato";
 import type { CategoriaCurso, CumplimientoItem, Curso, Pregunta, Requisito, SesionFormacion } from "@/lib/tipos";
 import { aIsoBogota, CATEGORIAS, horaBogota, Semaforo } from "./comun";
 
@@ -73,7 +73,7 @@ function EditorCurso({ curso, alCerrar }: { curso: Curso | null; alCerrar: () =>
       <div>
         <div className="mb-2 flex items-center justify-between">
           <p className="text-sm font-medium text-slate-700">Evaluación ({f.evaluacion.length} preguntas)</p>
-          <Boton tamano="sm" variante="secundario" onClick={() => setF({ ...f, evaluacion: [...f.evaluacion, { texto: "", opciones: ["", ""], correcta: 0 }] })}><Plus /> Pregunta</Boton>
+          <Boton tamano="sm" variante="secundario" onClick={() => setF({ ...f, evaluacion: [...f.evaluacion, { texto: "", opciones: ["", ""], correcta: 0 }] })}><AddRegular /> Pregunta</Boton>
         </div>
         <p className="mb-2 text-xs text-slate-500">Se usa como pre-test y post-test para medir la eficacia. Sin preguntas, el certificado se emite solo con la asistencia.</p>
         <div className="space-y-3">
@@ -81,7 +81,7 @@ function EditorCurso({ curso, alCerrar }: { curso: Curso | null; alCerrar: () =>
             <div key={i} className="rounded-md border border-slate-200 p-3">
               <div className="flex gap-2">
                 <Entrada placeholder={`Pregunta ${i + 1}`} value={p.texto} onChange={(e) => pregunta(i, { texto: e.target.value })} />
-                <Boton tamano="icono" variante="fantasma" aria-label="Quitar pregunta" onClick={() => setF({ ...f, evaluacion: f.evaluacion.filter((_, j) => j !== i) })}><Trash2 /></Boton>
+                <Boton tamano="icono" variante="fantasma" aria-label="Quitar pregunta" onClick={() => setF({ ...f, evaluacion: f.evaluacion.filter((_, j) => j !== i) })}><DeleteRegular /></Boton>
               </div>
               <div className="mt-2 space-y-1">
                 {p.opciones.map((o, j) => (
@@ -109,7 +109,7 @@ function Cursos({ cursos }: { cursos: Curso[] | undefined }) {
   const [editando, setEditando] = useState<Curso | null | "nuevo">(null);
   return (
     <Tarjeta>
-      <div className="flex justify-end border-b border-slate-100 p-3"><Boton tamano="sm" onClick={() => setEditando("nuevo")}><Plus /> Nuevo curso</Boton></div>
+      <div className="flex justify-end border-b border-slate-100 p-3"><Boton tamano="sm" onClick={() => setEditando("nuevo")}><AddRegular /> Nuevo curso</Boton></div>
       <Tabla
         filas={cursos}
         clave={(c) => c.id}
@@ -120,7 +120,7 @@ function Cursos({ cursos }: { cursos: Curso[] | undefined }) {
           { titulo: "Horas", celda: (c) => Number(c.horas) },
           { titulo: "Vigencia", celda: (c) => (c.vigencia_meses ? `${c.vigencia_meses} meses` : "No vence") },
           { titulo: "Evaluación", celda: (c) => (c.evaluacion.length ? `${c.evaluacion.length} preguntas · mín. ${c.puntaje_minimo}` : "Sin evaluación") },
-          { titulo: "", className: "text-right", celda: (c) => <Boton tamano="icono" variante="fantasma" aria-label="Editar" onClick={() => setEditando(c)}><Pencil /></Boton> },
+          { titulo: "", className: "text-right", celda: (c) => <Boton tamano="icono" variante="fantasma" aria-label="Editar" onClick={() => setEditando(c)}><EditRegular /></Boton> },
         ]}
       />
       <Dialogo abierto={editando !== null} alCambiar={() => setEditando(null)} titulo={editando === "nuevo" ? "Nuevo curso" : "Editar curso"} ancho="2xl">
@@ -146,7 +146,7 @@ function Matriz({ cursos }: { cursos: Curso[] | undefined }) {
         <Campo etiqueta="Cargo"><Seleccion value={nuevo.cargo_id} onChange={(e) => setNuevo({ ...nuevo, cargo_id: e.target.value })}><option value="">Seleccione…</option>{cargos.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Seleccion></Campo>
         <Campo etiqueta="Curso obligatorio"><Seleccion value={nuevo.curso_id} onChange={(e) => setNuevo({ ...nuevo, curso_id: e.target.value })}><option value="">Seleccione…</option>{cursos?.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Seleccion></Campo>
         <Campo etiqueta="Plazo (días)"><Entrada type="number" min={0} value={nuevo.plazo_dias_ingreso} onChange={(e) => setNuevo({ ...nuevo, plazo_dias_ingreso: e.target.value })} /></Campo>
-        <Boton disabled={!nuevo.cargo_id || !nuevo.curso_id} cargando={crear.isPending} onClick={() => crear.mutate(undefined)}><Plus /> Agregar</Boton>
+        <Boton disabled={!nuevo.cargo_id || !nuevo.curso_id} cargando={crear.isPending} onClick={() => crear.mutate(undefined)}><AddRegular /> Agregar</Boton>
       </div>
       <AlertaError error={crear.error ?? eliminar.error} />
       <Tabla
@@ -158,7 +158,7 @@ function Matriz({ cursos }: { cursos: Curso[] | undefined }) {
           { titulo: "Cargo", celda: (r) => <span className="font-medium">{nombrePor(cargos, r.cargo_id, "nombre")}</span> },
           { titulo: "Curso", celda: (r) => r.curso_nombre },
           { titulo: "Plazo desde el ingreso", celda: (r) => `${r.plazo_dias_ingreso} días` },
-          { titulo: "", className: "text-right", celda: (r) => <Boton tamano="icono" variante="fantasma" aria-label="Eliminar" onClick={() => eliminar.mutate(r)}><Trash2 /></Boton> },
+          { titulo: "", className: "text-right", celda: (r) => <Boton tamano="icono" variante="fantasma" aria-label="Eliminar" onClick={() => eliminar.mutate(r)}><DeleteRegular /></Boton> },
         ]}
       />
     </Tarjeta>
@@ -201,7 +201,7 @@ function Sesiones({ cursos }: { cursos: Curso[] | undefined }) {
   const sesiones = useQuery({ queryKey: ["sesiones", empresa?.id], queryFn: () => api<SesionFormacion[]>("/formacion/sesiones", { query: { empresa_id: empresa!.id } }), enabled: !!empresa });
   return (
     <Tarjeta>
-      <div className="flex justify-end border-b border-slate-100 p-3"><Boton tamano="sm" disabled={!cursos?.length} onClick={() => setNueva(true)}><Plus /> Programar sesión</Boton></div>
+      <div className="flex justify-end border-b border-slate-100 p-3"><Boton tamano="sm" disabled={!cursos?.length} onClick={() => setNueva(true)}><AddRegular /> Programar sesión</Boton></div>
       <Tabla
         filas={sesiones.data}
         cargando={sesiones.isLoading}
@@ -213,7 +213,7 @@ function Sesiones({ cursos }: { cursos: Curso[] | undefined }) {
           { titulo: "Inicio", celda: (s) => horaBogota(s.inicio) },
           { titulo: "Lugar", celda: (s) => s.lugar },
           { titulo: "Asistencia", celda: (s) => `${s.asistentes} / ${s.convocados}` },
-          { titulo: "Estado", celda: (s) => <Insignia tono={s.estado === "realizada" ? "exito" : s.estado === "cancelada" ? "neutro" : "info"}>{s.estado}</Insignia> },
+          { titulo: "Estado", celda: (s) => <Insignia tono={s.estado === "realizada" ? "exito" : s.estado === "cancelada" ? "neutro" : "info"}>{etiqueta(s.estado)}</Insignia> },
         ]}
       />
       <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Programar sesión">
@@ -246,7 +246,7 @@ function Cumplimiento({ cursos }: { cursos: Curso[] | undefined }) {
             <Semaforo estado={e} /> <span className="text-xs text-slate-500">{conteo(e)}</span>
           </button>
         ))}
-        <Boton tamano="sm" variante="secundario" className="ml-auto!" onClick={() => setExterno(true)}><Plus /> Certificado externo</Boton>
+        <Boton tamano="sm" variante="secundario" className="ml-auto!" onClick={() => setExterno(true)}><AddRegular /> Certificado externo</Boton>
       </div>
       <Tabla
         filas={filas}

@@ -1,13 +1,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckSquare, Lock, MessageSquarePlus, Plus, Send, Square, ThumbsUp, TrendingUp } from "lucide-react";
+import { AddRegular, ArrowTrendingRegular, CheckboxCheckedRegular, CheckboxUncheckedRegular, CommentAddRegular, LockClosedRegular, SendRegular, ThumbLikeRegular } from "@fluentui/react-icons";
 import { useEffect, useMemo, useState } from "react";
 import { AlertaError, AreaTexto, Boton, Campo, Cargando, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
-import { cn, fecha, hoyISO } from "@/lib/formato";
+import { etiqueta, cn, fecha, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { ReunionUnoAUno, Retroalimentacion as Feedback, SolicitudRetroalimentacion } from "@/lib/tipos";
-import { Iniciales, useDirectorio } from "../personas/Personas";
+import { Iniciales } from "@/components/Iniciales";
+import { useDirectorio } from "../personas/Personas";
 
 // ---------- 1:1 ----------
 
@@ -49,7 +50,7 @@ function DetalleReunion({ r }: { r: ReunionUnoAUno }) {
       {r.soy_jefe && (
         <Campo etiqueta="Notas privadas" ayuda="Solo usted las ve. Se guardan cifradas.">
           <div className="relative">
-            <Lock className="absolute right-2 top-2 size-3.5 text-slate-400" />
+            <LockClosedRegular className="absolute right-2 top-2 size-3.5 text-slate-400" />
             <AreaTexto rows={3} value={privadas} onChange={(e) => setPrivadas(e.target.value)} />
           </div>
         </Campo>
@@ -60,7 +61,7 @@ function DetalleReunion({ r }: { r: ReunionUnoAUno }) {
       <div>
         <div className="mb-2 flex items-center justify-between">
           <h3 className="text-sm font-semibold">Acuerdos</h3>
-          <Boton tamano="sm" variante="secundario" onClick={() => setAgregando(true)}><Plus className="size-4" /> Acuerdo</Boton>
+          <Boton tamano="sm" variante="secundario" onClick={() => setAgregando(true)}><AddRegular className="size-4" /> Acuerdo</Boton>
         </div>
         {r.acuerdos.length === 0 ? <p className="text-sm text-slate-500">Sin acuerdos.</p> : (
           <ul className="space-y-1.5">
@@ -69,7 +70,7 @@ function DetalleReunion({ r }: { r: ReunionUnoAUno }) {
               return (
                 <li key={a.id} className="flex items-start gap-2 text-sm">
                   <button onClick={() => cumplir.mutate(a.id)} aria-label={a.cumplido_el ? "Marcar como pendiente" : "Marcar como cumplido"} className="mt-0.5 text-marca-700">
-                    {a.cumplido_el ? <CheckSquare className="size-4" /> : <Square className="size-4" />}
+                    {a.cumplido_el ? <CheckboxCheckedRegular className="size-4" /> : <CheckboxUncheckedRegular className="size-4" />}
                   </button>
                   <span className="flex-1">
                     <span className={cn(a.cumplido_el && "text-slate-400 line-through")}>{a.descripcion}</span>
@@ -137,7 +138,7 @@ export function UnoAUno() {
       <EncabezadoPagina
         titulo="Conversaciones 1:1"
         descripcion="Encuentros periódicos con su jefe o su equipo: agenda compartida, notas y acuerdos."
-        acciones={equipo.length > 0 && <Boton onClick={() => setNueva(true)}><Plus className="size-4" /> Agendar 1:1</Boton>}
+        acciones={equipo.length > 0 && <Boton onClick={() => setNueva(true)}><AddRegular className="size-4" /> Agendar 1:1</Boton>}
       />
       {reuniones.isLoading ? <Cargando /> : reuniones.error ? <AlertaError error={reuniones.error} /> : lista.length === 0 ? (
         <Tarjeta className="p-6 text-center text-sm text-slate-500">{equipo.length ? "Agende su primer 1:1 con una persona de su equipo." : "Cuando su jefe agende un 1:1 con usted, aparecerá aquí."}</Tarjeta>
@@ -149,7 +150,7 @@ export function UnoAUno() {
               const abiertos = r.acuerdos.filter((a) => !a.cumplido_el).length;
               return (
                 <button key={r.id} onClick={() => setSel(r.id)} className={cn("flex w-full items-center gap-2 px-3 py-2.5 text-left hover:bg-slate-50", actual?.id === r.id && "bg-marca-50")}>
-                  <Iniciales nombre={otro} className="size-8 text-xs" />
+                  <Iniciales nombre={otro} tamano={32} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{otro}</span>
                     <span className="text-xs text-slate-500">{fecha(r.fecha)}{abiertos ? ` · ${abiertos} acuerdos abiertos` : ""}</span>
@@ -180,7 +181,7 @@ function TarjetaFeedback({ f, recibido }: { f: Feedback; recibido: boolean }) {
     <Tarjeta className="p-4">
       <div className="flex items-start gap-3">
         <span className={cn("grid size-8 shrink-0 place-items-center rounded-full", f.tipo === "reconocer" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700")}>
-          {f.tipo === "reconocer" ? <ThumbsUp className="size-4" /> : <TrendingUp className="size-4" />}
+          {f.tipo === "reconocer" ? <ThumbLikeRegular className="size-4" /> : <ArrowTrendingRegular className="size-4" />}
         </span>
         <div className="min-w-0 flex-1 text-sm">
           <p><span className="font-medium">{recibido ? f.de_nombre : `Para ${f.para_nombre}`}</span> <span className="text-xs text-slate-500">· {fecha(f.fecha)} · {f.tipo === "reconocer" ? "Fortaleza" : "Oportunidad de mejora"}</span></p>
@@ -226,7 +227,7 @@ function Dar({ para: inicial, solicitud, alTerminar }: { para?: string; solicitu
       </Campo>
       <Casilla etiqueta="Compartirla también con su jefe inmediato (puede tenerse en cuenta en su evaluación)" checked={compartir} onChange={(e) => setCompartir(e.target.checked)} />
       <AlertaError error={enviar.error} />
-      <div className="flex justify-end"><Boton type="submit" cargando={enviar.isPending}><Send className="size-4" /> Enviar</Boton></div>
+      <div className="flex justify-end"><Boton type="submit" cargando={enviar.isPending}><SendRegular className="size-4" /> Enviar</Boton></div>
     </form>
   );
 }
@@ -290,7 +291,7 @@ function Pedir() {
             ))}
           </div>
           <AlertaError error={pedirla.error} />
-          <div className="flex justify-end"><Boton type="submit" disabled={!elegidos.length} cargando={pedirla.isPending}><MessageSquarePlus className="size-4" /> Pedir</Boton></div>
+          <div className="flex justify-end"><Boton type="submit" disabled={!elegidos.length} cargando={pedirla.isPending}><CommentAddRegular className="size-4" /> Pedir</Boton></div>
         </form>
       </Tarjeta>
       <Tarjeta className="p-5">
@@ -299,7 +300,7 @@ function Pedir() {
           {enviadas.data?.map((x) => (
             <li key={x.id} className="flex items-center justify-between gap-2 py-2">
               <span className="min-w-0"><span className="block truncate">{x.evaluador_nombre}</span><span className="block truncate text-xs text-slate-500">{x.pregunta}</span></span>
-              <Insignia tono={x.estado === "respondida" ? "exito" : x.estado === "declinada" ? "neutro" : "aviso"}>{x.estado}</Insignia>
+              <Insignia tono={x.estado === "respondida" ? "exito" : x.estado === "declinada" ? "neutro" : "aviso"}>{etiqueta(x.estado)}</Insignia>
             </li>
           ))}
           {enviadas.data?.length === 0 && <li className="py-2 text-slate-500">Aún no ha pedido retroalimentación.</li>}

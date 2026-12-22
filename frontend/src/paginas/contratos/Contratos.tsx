@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Files, Plus } from "lucide-react";
+import { AddRegular, DocumentMultipleRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Boton, Dialogo, EncabezadoPagina, Insignia, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -35,8 +35,8 @@ export function Contratos() {
         acciones={
           puede("contratos:gestionar", "empresa") && (
             <>
-              <Boton variante="secundario" onClick={() => setLote(true)}><Files /> Generar documentos</Boton>
-              <Boton onClick={() => setNuevo(true)}><Plus /> Nuevo contrato</Boton>
+              <Boton variante="secundario" onClick={() => setLote(true)}><DocumentMultipleRegular /> Generar documentos</Boton>
+              <Boton onClick={() => setNuevo(true)}><AddRegular /> Nuevo contrato</Boton>
             </>
           )
         }

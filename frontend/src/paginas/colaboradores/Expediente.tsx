@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { AddRegular, DeleteRegular, EditRegular, StarFilled, WarningRegular } from "@fluentui/react-icons";
 import { useState, type ReactNode } from "react";
 import { AlertaError, AreaTexto, Boton, Campo, Casilla, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -140,7 +140,7 @@ function Seccion({ titulo, descripcion, c, ruta, campos, columnas, editable, vac
           <h2 className="text-sm font-semibold">{titulo}</h2>
           {descripcion && <p className="text-xs text-slate-500">{descripcion}</p>}
         </div>
-        {editable && <Boton tamano="sm" variante="secundario" onClick={() => setEditando("nuevo")}><Plus className="size-4" /> Agregar</Boton>}
+        {editable && <Boton tamano="sm" variante="secundario" onClick={() => setEditando("nuevo")}><AddRegular className="size-4" /> Agregar</Boton>}
       </div>
       <AlertaError error={lista.error ?? retirar.error} />
       <Tabla
@@ -154,8 +154,8 @@ function Seccion({ titulo, descripcion, c, ruta, campos, columnas, editable, vac
             titulo: "",
             celda: (r) => editable && (
               <div className="flex gap-1">
-                <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" onClick={() => setEditando(r)} aria-label="Editar"><Pencil className="size-4" /></button>
-                <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600" onClick={() => void confirmar({ titulo: "¿Retirar el registro?", mensaje: "Deja de mostrarse en el expediente; queda en el historial de auditoría.", peligro: true, accion: "Retirar" }).then((ok) => ok && retirar.mutate(r.id))} aria-label="Retirar"><Trash2 className="size-4" /></button>
+                <Boton type="button" tamano="icono" variante="fantasma" onClick={() => setEditando(r)} aria-label="Editar"><EditRegular /></Boton>
+                <Boton type="button" tamano="icono" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Retirar el registro?", mensaje: "Deja de mostrarse en el expediente; queda en el historial de auditoría.", peligro: true, accion: "Retirar" }).then((ok) => ok && retirar.mutate(r.id))} aria-label="Retirar"><DeleteRegular /></Boton>
               </div>
             ),
           },
@@ -202,7 +202,7 @@ export function FamiliaYContactos({ c }: { c: Colaborador }) {
           { nombre: "principal", etiqueta: "Contacto principal", tipo: "casilla" },
         ]}
         columnas={[
-          { titulo: "Nombre", celda: (r) => <span className="inline-flex items-center gap-1">{r.principal ? <Star className="size-3.5 fill-amber-400 text-amber-400" aria-label="Principal" /> : null}{String(r.nombre)}</span> },
+          { titulo: "Nombre", celda: (r) => <span className="inline-flex items-center gap-1">{r.principal ? <StarFilled className="size-3.5 text-amber-500" aria-label="Principal" /> : null}{String(r.nombre)}</span> },
           { titulo: "Parentesco", celda: (r) => PARENTESCOS[String(r.parentesco)] },
           { titulo: "Teléfono", celda: (r) => <span className="tabular-nums">{String(r.telefono)}</span> },
         ]}
@@ -227,7 +227,7 @@ export function FamiliaYContactos({ c }: { c: Colaborador }) {
         columnas={[
           { titulo: "Familiar", celda: (r) => <><p>{String(r.nombres)}</p><p className="text-xs text-slate-500">{PARENTESCOS[String(r.parentesco)]}{r.edad !== null && r.edad !== undefined && ` · ${r.edad} años`}</p></> },
           { titulo: "Beneficiario", celda: (r) => <div className="flex flex-wrap gap-1">{r.beneficiario_eps ? <Insignia tono="info">EPS</Insignia> : null}{r.beneficiario_ccf ? <Insignia tono="info">Caja</Insignia> : null}{!r.beneficiario_eps && !r.beneficiario_ccf && <span className="text-xs text-slate-400">No</span>}</div> },
-          { titulo: "Revisar", celda: (r) => (r.advertencias as string[]).length ? <ul className="text-xs text-amber-800">{(r.advertencias as string[]).map((a) => <li key={a} className="flex gap-1"><AlertTriangle className="mt-0.5 size-3 shrink-0" />{a}</li>)}</ul> : null },
+          { titulo: "Revisar", celda: (r) => (r.advertencias as string[]).length ? <ul className="text-xs text-amber-800">{(r.advertencias as string[]).map((a) => <li key={a} className="flex gap-1"><WarningRegular className="mt-0.5 size-3 shrink-0" />{a}</li>)}</ul> : null },
         ]}
       />
     </div>

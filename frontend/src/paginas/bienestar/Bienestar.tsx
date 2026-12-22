@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { MessageSquareHeart, Plus, Users } from "lucide-react";
+import { AddRegular, PeopleRegular, PollRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { SelectorColaborador, useColaboradoresActivos } from "@/components/SelectorColaborador";
@@ -105,7 +105,7 @@ function PlanAnual() {
     <>
       <div className="mb-3 flex items-center gap-2">
         <Seleccion className="w-28!" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">{[actual + 1, actual, actual - 1].map((a) => <option key={a} value={a}>{a}</option>)}</Seleccion>
-        {plan && <Boton className="ml-auto!" onClick={() => setNueva(true)}><Plus className="size-4" /> Programar actividad</Boton>}
+        {plan && <Boton className="ml-auto!" onClick={() => setNueva(true)}><AddRegular className="size-4" /> Programar actividad</Boton>}
       </div>
       {!plan ? (
         <Tarjeta className="flex flex-wrap items-end gap-3 p-4">
@@ -139,10 +139,10 @@ function PlanAnual() {
                   titulo: "",
                   celda: (a) => (
                     <div className="flex flex-wrap gap-1">
-                      {a.estado !== "cancelada" && <Boton tamano="sm" variante="secundario" onClick={() => setAsistencia(a)}><Users className="size-4" /> Asistencia</Boton>}
+                      {a.estado !== "cancelada" && <Boton tamano="sm" variante="secundario" onClick={() => setAsistencia(a)}><PeopleRegular className="size-4" /> Asistencia</Boton>}
                       {a.estado === "programada" && <Boton tamano="sm" onClick={() => cambiar.mutate({ id: a.id, estado: "realizada" })}>Realizada</Boton>}
                       {a.estado === "programada" && <Boton tamano="sm" variante="fantasma" onClick={() => cambiar.mutate({ id: a.id, estado: "cancelada" })}>Cancelar</Boton>}
-                      {a.estado === "realizada" && !a.aplicacion_encuesta_id && <Boton tamano="sm" variante="secundario" title="Encuesta anónima a los asistentes (mínimo 5)" onClick={() => satisfaccion.mutate(a.id)}><MessageSquareHeart className="size-4" /> Satisfacción</Boton>}
+                      {a.estado === "realizada" && !a.aplicacion_encuesta_id && <Boton tamano="sm" variante="secundario" title="Encuesta anónima a los asistentes (mínimo 5)" onClick={() => satisfaccion.mutate(a.id)}><PollRegular className="size-4" /> Satisfacción</Boton>}
                       {a.aplicacion_encuesta_id && <Link className="text-xs text-marca-800 hover:underline" to={`/encuestas/aplicaciones/${a.aplicacion_encuesta_id}`}>Ver satisfacción</Link>}
                     </div>
                   ),
@@ -195,7 +195,7 @@ function Beneficios() {
       <Tarjeta>
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
           <h2 className="text-sm font-semibold">Otorgados en {anio}</h2>
-          <Boton tamano="sm" onClick={() => setAbierto(true)}><Plus className="size-4" /> Otorgar</Boton>
+          <Boton tamano="sm" onClick={() => setAbierto(true)}><AddRegular className="size-4" /> Otorgar</Boton>
         </div>
         <AlertaError error={anular.error} />
         <Tabla

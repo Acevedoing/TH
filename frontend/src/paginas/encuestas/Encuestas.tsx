@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { Lock, Plus, Rocket } from "lucide-react";
+import { AddRegular, LockClosedRegular, RocketRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertaError, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { fecha, hoyISO } from "@/lib/formato";
+import { etiqueta, fecha, hoyISO } from "@/lib/formato";
 import type { AplicacionEncuesta, Encuesta, Plantilla, TipoEncuesta } from "@/lib/tipos";
 
 export const TIPOS: Record<TipoEncuesta, string> = {
@@ -54,7 +54,7 @@ function NuevaEncuesta({ alCerrar }: { alCerrar: () => void }) {
           <ol className="max-h-56 list-decimal space-y-1 overflow-y-auto rounded-md border border-slate-200 p-3 pl-8 text-sm">
             {p.preguntas.map((q) => <li key={q.id}>{q.texto} <span className="text-xs text-slate-500">({TIPO_PREGUNTA[q.tipo]})</span></li>)}
           </ol>
-          {p.anonima && <p className="flex items-center gap-1.5 text-xs text-slate-600"><Lock className="size-3" /> Anónima: nadie, ni Talento Humano, puede ver quién respondió qué.</p>}
+          {p.anonima && <p className="flex items-center gap-1.5 text-xs text-slate-600"><LockClosedRegular className="size-3" /> Anónima: nadie, ni Talento Humano, puede ver quién respondió qué.</p>}
         </>
       )}
       <AlertaError error={crear.error} />
@@ -93,7 +93,7 @@ function Lanzar({ encuesta, alCerrar }: { encuesta: Encuesta; alCerrar: () => vo
       <AlertaError error={lanzar.error} />
       <PieFormulario>
         <Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton>
-        <Boton cargando={lanzar.isPending} onClick={() => lanzar.mutate(undefined, { onSuccess: alCerrar })}><Rocket /> Lanzar</Boton>
+        <Boton cargando={lanzar.isPending} onClick={() => lanzar.mutate(undefined, { onSuccess: alCerrar })}><RocketRegular /> Lanzar</Boton>
       </PieFormulario>
     </div>
   );
@@ -112,7 +112,7 @@ export function Encuestas() {
       <EncabezadoPagina
         titulo="Encuestas y clima"
         descripcion="Las encuestas anónimas guardan quién participó y qué respondió por separado, sin forma de unirlos."
-        acciones={<Boton onClick={() => setNueva(true)}><Plus /> Nueva encuesta</Boton>}
+        acciones={<Boton onClick={() => setNueva(true)}><AddRegular /> Nueva encuesta</Boton>}
       />
       <Pestanas
         pestanas={[
@@ -131,8 +131,8 @@ export function Encuestas() {
                     { titulo: "Encuesta", celda: (a) => (<><p className="font-medium">{a.encuesta_nombre}</p><p className="text-xs text-slate-500">{a.tipo ? TIPOS[a.tipo] : ""}</p></>) },
                     { titulo: "Periodo", celda: (a) => `${fecha(a.desde)} – ${fecha(a.hasta)}` },
                     { titulo: "Participación", celda: (a) => `${a.respondieron} / ${a.invitados} (${a.invitados ? Math.round((a.respondieron * 100) / a.invitados) : 0} %)` },
-                    { titulo: "Privacidad", celda: (a) => (a.anonima ? <Insignia tono="info"><Lock className="mr-1 size-3" />Anónima</Insignia> : <Insignia>Identificada</Insignia>) },
-                    { titulo: "Estado", celda: (a) => <Insignia tono={a.estado === "abierta" ? "exito" : "neutro"}>{a.estado}</Insignia> },
+                    { titulo: "Privacidad", celda: (a) => (a.anonima ? <Insignia tono="info"><LockClosedRegular className="mr-1 size-3" />Anónima</Insignia> : <Insignia>Identificada</Insignia>) },
+                    { titulo: "Estado", celda: (a) => <Insignia tono={a.estado === "abierta" ? "exito" : "neutro"}>{etiqueta(a.estado)}</Insignia> },
                   ]}
                 />
               </Tarjeta>
@@ -153,7 +153,7 @@ export function Encuestas() {
                     { titulo: "Tipo", celda: (e) => TIPOS[e.tipo] },
                     { titulo: "Preguntas", celda: (e) => e.preguntas.length },
                     { titulo: "Privacidad", celda: (e) => (e.anonima ? "Anónima" : "Identificada") },
-                    { titulo: "", className: "text-right", celda: (e) => e.tipo !== "retiro" && <Boton tamano="sm" onClick={() => setLanzando(e)}><Rocket /> Lanzar</Boton> },
+                    { titulo: "", className: "text-right", celda: (e) => e.tipo !== "retiro" && <Boton tamano="sm" onClick={() => setLanzando(e)}><RocketRegular /> Lanzar</Boton> },
                   ]}
                 />
                 <p className="border-t border-slate-100 p-3 text-xs text-slate-500">La entrevista de retiro se envía a cada persona al registrar su terminación de contrato (próximo módulo de rotación).</p>

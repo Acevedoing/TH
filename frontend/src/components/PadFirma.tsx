@@ -1,4 +1,4 @@
-import { Eraser } from "lucide-react";
+import { EraserRegular } from "@fluentui/react-icons";
 import { useEffect, useRef, useState } from "react";
 import { Boton } from "./ui";
 
@@ -75,7 +75,7 @@ export function PadFirma({ alCambiar }: { alCambiar: (png: string | null) => voi
         <div className="pointer-events-none absolute inset-x-6 bottom-8 border-b border-slate-300" />
       </div>
       <Boton type="button" tamano="sm" variante="fantasma" className="mt-1!" onClick={limpiar}>
-        <Eraser /> Borrar
+        <EraserRegular /> Borrar
       </Boton>
     </div>
   );

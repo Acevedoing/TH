@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Award, EyeOff, HandHeart, PartyPopper, Plus, Trash2 } from "lucide-react";
+import { AddRegular, BalloonRegular, DeleteRegular, EyeOffRegular, GiftRegular, RibbonRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { confirmar, pedir } from "@/components/Dialogos";
 import { AlertaError, AreaTexto, Boton, Campo, Cargando, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
@@ -9,7 +9,8 @@ import { useEmpresa } from "@/lib/empresa";
 import { cn, fecha, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Aplausos, Celebracion, Reconocimiento, ResumenReconocimientos, ValorEmpresa } from "@/lib/tipos";
-import { Iniciales, useDirectorio } from "../personas/Personas";
+import { Iniciales } from "@/components/Iniciales";
+import { useDirectorio } from "../personas/Personas";
 
 export function useValores() {
   const { empresa } = useEmpresa();
@@ -30,7 +31,7 @@ function Reconocer() {
   const companeros = (personas.data ?? []).filter((p) => p.id !== me?.colaborador_id);
   return (
     <Tarjeta className="p-5">
-      <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><HandHeart className="size-4 text-marca-700" /> Reconozca a un compañero</h2>
+      <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><GiftRegular className="size-4 text-marca-700" /> Reconozca a un compañero</h2>
       <form
         className="space-y-3"
         onSubmit={(e) => {
@@ -68,7 +69,7 @@ function Reconocer() {
           <AreaTexto required minLength={10} maxLength={1000} rows={3} value={mensaje} onChange={(e) => setMensaje(e.target.value)} />
         </Campo>
         <AlertaError error={enviar.error} />
-        <div className="flex justify-end"><Boton type="submit" cargando={enviar.isPending}><Award className="size-4" /> Reconocer</Boton></div>
+        <div className="flex justify-end"><Boton type="submit" cargando={enviar.isPending}><RibbonRegular className="size-4" /> Reconocer</Boton></div>
       </form>
     </Tarjeta>
   );
@@ -98,10 +99,10 @@ function TarjetaReconocimiento({ r, moderar }: { r: Reconocimiento; moderar: boo
               aria-pressed={r.aplaudido}
               className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs", r.aplaudido ? "border-marca-600 bg-marca-50 text-marca-800" : "border-slate-200 text-slate-600 hover:bg-slate-50")}
             >
-              <PartyPopper className="size-3.5" /> {r.aplausos > 0 ? r.aplausos : ""} {r.aplaudido ? "Aplaudido" : "Aplaudir"}
+              <BalloonRegular className="size-3.5" /> {r.aplausos > 0 ? r.aplausos : ""} {r.aplaudido ? "Aplaudido" : "Aplaudir"}
             </button>
             {moderar && !r.oculto && (
-              <button onClick={() => void ocultar()} className="ml-auto inline-flex items-center gap-1 text-xs text-slate-500 hover:text-red-700"><EyeOff className="size-3.5" /> Ocultar</button>
+              <button onClick={() => void ocultar()} className="ml-auto inline-flex items-center gap-1 text-xs text-slate-500 hover:text-red-700"><EyeOffRegular className="size-3.5" /> Ocultar</button>
             )}
           </div>
         </div>
@@ -126,12 +127,12 @@ function Muro() {
       <div className="space-y-4">
         <Reconocer />
         <Tarjeta className="p-5">
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><PartyPopper className="size-4 text-amber-600" /> Aniversarios del próximo mes</h2>
+          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><BalloonRegular className="size-4 text-amber-600" /> Aniversarios del próximo mes</h2>
           {fiestas.data?.length ? (
             <ul className="space-y-2 text-sm">
               {fiestas.data.map((f) => (
                 <li key={f.colaborador_id + f.fecha} className="flex items-center gap-2">
-                  <Iniciales nombre={f.nombre} className="size-7 text-xs" />
+                  <Iniciales nombre={f.nombre} tamano={28} />
                   <span className="min-w-0 flex-1"><span className="block truncate font-medium">{f.nombre}</span><span className="text-xs text-slate-500">{f.anios} {f.anios === 1 ? "año" : "años"} · {fecha(f.fecha)}</span></span>
                 </li>
               ))}
@@ -163,7 +164,7 @@ function Valores() {
           {valores.data?.map((v) => (
             <li key={v.id} className="flex items-start gap-2 py-2 text-sm">
               <span className="flex-1"><span className="font-medium">{v.nombre}</span>{v.descripcion && <span className="block text-xs text-slate-500">{v.descripcion}</span>}</span>
-              <button aria-label={`Retirar ${v.nombre}`} className="rounded p-1 text-slate-400 hover:text-red-700" onClick={() => void confirmar({ titulo: `¿Retirar el valor «${v.nombre}»?`, peligro: true, accion: "Retirar" }).then((ok) => ok && retirar.mutate(v.id))}><Trash2 className="size-4" /></button>
+              <button aria-label={`Retirar ${v.nombre}`} className="rounded p-1 text-slate-400 hover:text-red-700" onClick={() => void confirmar({ titulo: `¿Retirar el valor «${v.nombre}»?`, peligro: true, accion: "Retirar" }).then((ok) => ok && retirar.mutate(v.id))}><DeleteRegular className="size-4" /></button>
             </li>
           ))}
         </ul>
@@ -171,7 +172,7 @@ function Valores() {
           <Campo etiqueta="Nuevo valor"><Entrada required minLength={2} maxLength={80} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej.: Servicio, Integridad, Trabajo en equipo" /></Campo>
           <Campo etiqueta="Descripción (opcional)"><Entrada maxLength={500} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} /></Campo>
           <AlertaError error={crear.error} />
-          <PieFormulario><Boton type="submit" cargando={crear.isPending}><Plus className="size-4" /> Agregar</Boton></PieFormulario>
+          <PieFormulario><Boton type="submit" cargando={crear.isPending}><AddRegular className="size-4" /> Agregar</Boton></PieFormulario>
         </form>
       </Tarjeta>
       <Tarjeta className="p-5">

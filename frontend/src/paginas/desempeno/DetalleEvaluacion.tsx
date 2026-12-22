@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { AddRegular, ArrowLeftRegular, DeleteRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AlertaError, AreaTexto, Boton, Campo, Cargando, Casilla, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -38,11 +38,11 @@ function Objetivos({ e }: { e: EvaluacionDetalle }) {
               <Entrada placeholder="Indicador" value={o.indicador} onChange={(x) => setLista(lista.map((y, j) => (j === i ? { ...y, indicador: x.target.value } : y)))} aria-label="Indicador" />
               <Entrada placeholder="Meta" value={o.meta} onChange={(x) => setLista(lista.map((y, j) => (j === i ? { ...y, meta: x.target.value } : y)))} aria-label="Meta" />
               <Entrada type="number" min={1} max={100} value={o.peso} onChange={(x) => setLista(lista.map((y, j) => (j === i ? { ...y, peso: Number(x.target.value) } : y)))} aria-label="Peso" />
-              <button className="rounded p-1 text-slate-400 hover:text-red-600" onClick={() => setLista(lista.filter((_, j) => j !== i))} aria-label="Quitar"><Trash2 className="size-4" /></button>
+              <button className="rounded p-1 text-slate-400 hover:text-red-600" onClick={() => setLista(lista.filter((_, j) => j !== i))} aria-label="Quitar"><DeleteRegular className="size-4" /></button>
             </div>
           ))}
           <div className="flex items-center gap-2">
-            <Boton tamano="sm" variante="secundario" onClick={() => setLista([...lista, { descripcion: "", indicador: "", meta: "", peso: 0 }])}><Plus className="size-4" /> Objetivo</Boton>
+            <Boton tamano="sm" variante="secundario" onClick={() => setLista([...lista, { descripcion: "", indicador: "", meta: "", peso: 0 }])}><AddRegular className="size-4" /> Objetivo</Boton>
             <span className={`text-xs ${total === 100 ? "text-emerald-700" : "text-amber-700"}`}>Pesos: {total} % (deben sumar 100)</span>
             <Boton tamano="sm" className="ml-auto!" variante="secundario" onClick={() => setEditando(false)}>Cancelar</Boton>
             <Boton tamano="sm" disabled={lista.length > 0 && total !== 100} cargando={guardar.isPending} onClick={() => guardar.mutate(undefined, { onSuccess: () => setEditando(false) })}>Guardar</Boton>
@@ -184,7 +184,7 @@ export function DetalleEvaluacion() {
   const relaciones = [...new Set(e.competencias.flatMap((c) => Object.keys(c.por_relacion)))];
   return (
     <>
-      <Link to={gestiona ? "/desempeno" : "/mis-evaluaciones"} className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="size-4" /> {gestiona ? "Desempeño" : "Mis evaluaciones"}</Link>
+      <Link to={gestiona ? "/desempeno" : "/mis-evaluaciones"} className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeftRegular className="size-4" /> {gestiona ? "Desempeño" : "Mis evaluaciones"}</Link>
       <EncabezadoPagina
         titulo={e.evaluado_nombre}
         descripcion={`${e.ciclo_nombre} · ${e.cargo_nombre ?? ""} · jefe ${e.jefe_nombre ?? "—"} · ${e.metodologia}°`}

@@ -1,5 +1,6 @@
 import { Button, makeStyles, mergeClasses, Spinner, tokens } from "@fluentui/react-components";
-import { forwardRef, type ComponentProps } from "react";
+import { forwardRef, type ComponentProps, type ReactNode } from "react";
+import { useHref, useLinkClickHandler } from "react-router-dom";
 
 const MOVIL = "@media (max-width: 1023px)";
 
@@ -73,3 +74,31 @@ export const Boton = forwardRef<HTMLButtonElement, BotonProps>(
 
 /** Botón verde para aprobar permisos, vacaciones, jornadas o nómina. */
 export const BotonAprobar = forwardRef<HTMLButtonElement, Omit<BotonProps, "variante">>((props, ref) => <Boton ref={ref} variante="aprobar" {...props} />);
+
+interface BotonEnlaceProps {
+  a: string;
+  variante?: "primario" | "secundario" | "fantasma";
+  tamano?: "md" | "sm";
+  children: ReactNode;
+  className?: string;
+}
+
+/** Enlace con aspecto de botón: navega dentro de la aplicación, o abre `mailto:` y direcciones externas. */
+export function BotonEnlace({ a, variante = "primario", tamano = "md", children, className }: BotonEnlaceProps) {
+  const e = useEstilos();
+  const externo = /^[a-z]+:/i.test(a);
+  const interno = useHref(externo ? "/" : a);
+  const navegar = useLinkClickHandler<HTMLAnchorElement>(externo ? "/" : a);
+  return (
+    <Button
+      as="a"
+      href={externo ? a : interno}
+      onClick={externo ? undefined : (navegar as unknown as ComponentProps<"a">["onClick"])}
+      appearance={APARIENCIA[variante]}
+      size={tamano === "sm" ? "small" : "medium"}
+      className={mergeClasses(e.md, e.base, tamano === "sm" && e.sm, className)}
+    >
+      {children}
+    </Button>
+  );
+}

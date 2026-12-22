@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Lock, Table2 } from "lucide-react";
+import { LockClosedRegular, TableRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { AlertaError, Cargando, EncabezadoPagina, Entrada, Seleccion, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -142,7 +142,7 @@ export function TableroAnaliticaPagina() {
             <Indicador titulo="Ausentismo (IA)" valor={num(d.ausentismo.ia, " %")} detalle={`${num(d.ausentismo.horas_ausencia)} h de ${num(d.ausentismo.horas_programadas)} h programadas`} nota={`${d.ausentismo.eventos} eventos · ${d.ausentismo.dias_incapacidad} días de incapacidad`} />
             <Indicador titulo="Formación obligatoria al día" valor={num(d.formacion.cumplimiento, " %")} detalle={`${d.formacion.al_dia} de ${d.formacion.requisitos} requisitos · ${d.formacion.vencidos} vencidos o atrasados`} />
             {d.clima.aviso ? (
-              <Tarjeta className="p-4"><p className="text-xs font-medium text-slate-500">Clima</p><p className="mt-2 flex items-start gap-1.5 text-sm text-slate-600"><Lock className="mt-0.5 size-4 shrink-0" />{d.clima.aviso}</p></Tarjeta>
+              <Tarjeta className="p-4"><p className="text-xs font-medium text-slate-500">Clima</p><p className="mt-2 flex items-start gap-1.5 text-sm text-slate-600"><LockClosedRegular className="mt-0.5 size-4 shrink-0" />{d.clima.aviso}</p></Tarjeta>
             ) : (
               <Indicador titulo="Clima: respuestas favorables" valor={num(d.clima.favorable, " %")} detalle={`eNPS ${num(d.clima.enps)} · ${d.clima.respuestas} respuestas`} nota={`${d.clima.encuesta} (hasta ${fecha(d.clima.hasta)})`} />
             )}
@@ -154,7 +154,7 @@ export function TableroAnaliticaPagina() {
             <Linea titulo="Ausentismo mensual" ayuda="Horas de ausencia ÷ horas programadas de cada mes (%)" puntos={d.tendencia.map((m) => ({ etiqueta: m.etiqueta, valor: m.ia === null ? null : Number(m.ia) }))} />
           </div>
           <div>
-            <button onClick={() => setTabla(!tabla)} aria-expanded={tabla} className="inline-flex items-center gap-1.5 text-sm font-medium text-marca-700 hover:underline"><Table2 className="size-4" /> {tabla ? "Ocultar" : "Ver"} la tendencia en tabla</button>
+            <button onClick={() => setTabla(!tabla)} aria-expanded={tabla} className="inline-flex items-center gap-1.5 text-sm font-medium text-marca-700 hover:underline"><TableRegular className="size-4" /> {tabla ? "Ocultar" : "Ver"} la tendencia en tabla</button>
             {tabla && (
               <Tarjeta className="mt-2 overflow-x-auto">
                 <table className="w-full text-sm">

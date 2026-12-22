@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
-import { ArrowLeft, QrCode, UserCheck, UserPlus } from "lucide-react";
+import { ArrowLeftRegular, PersonAddRegular, PersonAvailableRegular, QrCodeRegular } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AlertaError, Boton, Campo, Cargando, Casilla, Dialogo, EncabezadoPagina, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -50,15 +50,15 @@ export function DetalleSesion() {
 
   return (
     <>
-      <Link to="/formacion" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="size-4" /> Formación</Link>
+      <Link to="/formacion" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeftRegular className="size-4" /> Formación</Link>
       <EncabezadoPagina
         titulo={sesion.curso_nombre ?? "Sesión"}
         descripcion={`${horaBogota(sesion.inicio)} – ${horaBogota(sesion.fin)} · ${sesion.lugar} · ${sesion.facilitador}`}
         acciones={sesion.estado !== "cancelada" && (
           <>
-            <Link to={`/formacion/sesiones/${id}/qr`}><Boton><QrCode /> Proyectar QR</Boton></Link>
-            <Boton variante="secundario" onClick={() => abrir("convocar")}><UserPlus /> Convocar</Boton>
-            <Boton variante="secundario" onClick={() => abrir("manual")}><UserCheck /> Asistencia manual</Boton>
+            <Link to={`/formacion/sesiones/${id}/qr`}><Boton><QrCodeRegular /> Proyectar QR</Boton></Link>
+            <Boton variante="secundario" onClick={() => abrir("convocar")}><PersonAddRegular /> Convocar</Boton>
+            <Boton variante="secundario" onClick={() => abrir("manual")}><PersonAvailableRegular /> Asistencia manual</Boton>
             {sesion.estado === "programada" && <Boton variante="fantasma" onClick={() => estado.mutate("realizada")}>Marcar realizada</Boton>}
             {sesion.estado === "programada" && <Boton variante="fantasma" onClick={() => void confirmar({ titulo: "¿Cancelar la sesión?", peligro: true }).then((ok) => ok && estado.mutate("cancelada"))}>Cancelar</Boton>}
           </>

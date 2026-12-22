@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, CheckCircle2, Download, FileSpreadsheet, Upload, XCircle } from "lucide-react";
+import { ArrowDownloadRegular, ArrowLeftRegular, ArrowUploadRegular, CheckmarkCircleRegular, DismissCircleRegular, DocumentTableRegular, WarningRegular } from "@fluentui/react-icons";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertaError, Boton, EncabezadoPagina, Insignia, Tarjeta } from "@/components/ui";
@@ -73,14 +73,14 @@ export function ImportarColaboradores() {
   return (
     <>
       <Link to="/colaboradores" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
-        <ArrowLeft className="size-4" /> Colaboradores
+        <ArrowLeftRegular className="size-4" /> Colaboradores
       </Link>
       <EncabezadoPagina titulo="Carga masiva de colaboradores" descripcion={`Registre la planta de ${empresa.razon_social} desde Excel, con contrato y afiliaciones si las tiene.`} />
       <div className="space-y-4">
         <Paso n={1} titulo="Descargue la plantilla" activo>
           <p className="mb-3 text-sm text-slate-600">Trae las instrucciones de cada columna y las listas de cargos, áreas, sedes y entidades de seguridad social que ya existen en la plataforma.</p>
           <Boton variante="secundario" cargando={cargando === "plantilla"} onClick={() => ejecutar("plantilla", () => descargar("/importacion/colaboradores/plantilla", { empresa_id: empresa.id }))}>
-            <Download className="size-4" /> Descargar plantilla
+            <ArrowDownloadRegular className="size-4" /> Descargar plantilla
           </Boton>
         </Paso>
 
@@ -88,8 +88,8 @@ export function ImportarColaboradores() {
           <p className="mb-3 text-sm text-slate-600">Se revisa todo antes de guardar: verá los errores por fila. Si una sola fila tiene errores no se importa nada.</p>
           <input ref={entrada} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={(e) => { elegir(e.target.files?.[0] ?? null); e.target.value = ""; }} />
           <div className="flex flex-wrap items-center gap-3">
-            <Boton variante="secundario" cargando={cargando === "previa"} onClick={() => entrada.current?.click()}><Upload className="size-4" /> Elegir archivo .xlsx</Boton>
-            {archivo && <span className="flex items-center gap-1.5 text-sm text-slate-600"><FileSpreadsheet className="size-4 text-emerald-700" /> {archivo.name}</span>}
+            <Boton variante="secundario" cargando={cargando === "previa"} onClick={() => entrada.current?.click()}><ArrowUploadRegular className="size-4" /> Elegir archivo .xlsx</Boton>
+            {archivo && <span className="flex items-center gap-1.5 text-sm text-slate-600"><DocumentTableRegular className="size-4 text-emerald-700" /> {archivo.name}</span>}
           </div>
         </Paso>
 
@@ -117,14 +117,14 @@ export function ImportarColaboradores() {
                         <td className="px-3 py-2 tabular-nums text-slate-500">{f.fila}</td>
                         <td className="px-3 py-2 font-medium">
                           <span className="flex items-center gap-1.5">
-                            {f.errores.length ? <XCircle className="size-4 shrink-0 text-red-600" aria-label="Con errores" /> : <CheckCircle2 className="size-4 shrink-0 text-emerald-600" aria-label="Lista" />}
+                            {f.errores.length ? <DismissCircleRegular className="size-4 shrink-0 text-red-600" aria-label="Con errores" /> : <CheckmarkCircleRegular className="size-4 shrink-0 text-emerald-600" aria-label="Lista" />}
                             {f.nombre ?? "—"}
                           </span>
                         </td>
                         <td className="px-3 py-2 text-xs text-slate-600">{[f.con_contrato && "Contrato", f.afiliaciones && `${f.afiliaciones} afiliaciones`].filter(Boolean).join(" · ") || "Solo datos"}</td>
                         <td className="px-3 py-2 text-xs">
                           {f.errores.map((e) => <p key={e} className="text-red-700">{e}</p>)}
-                          {f.advertencias.map((a) => <p key={a} className="flex gap-1 text-amber-700"><AlertTriangle className="mt-0.5 size-3 shrink-0" />{a}</p>)}
+                          {f.advertencias.map((a) => <p key={a} className="flex gap-1 text-amber-700"><WarningRegular className="mt-0.5 size-3 shrink-0" />{a}</p>)}
                         </td>
                       </tr>
                     ))}
@@ -142,7 +142,7 @@ export function ImportarColaboradores() {
 
         {hecho && (
           <Tarjeta className="flex items-start gap-3 border-emerald-200 bg-emerald-50 p-5">
-            <CheckCircle2 className="size-6 shrink-0 text-emerald-600" />
+            <CheckmarkCircleRegular className="size-6 shrink-0 text-emerald-600" />
             <div className="text-sm">
               <p className="font-semibold text-emerald-900">Se importaron {hecho.importadas} colaboradores.</p>
               <p className="text-emerald-800">Los que tenían contrato quedaron activos y con su proceso de ingreso abierto en «Ingresos y retiros».</p>

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { AddRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
@@ -70,7 +70,7 @@ export function Horas() {
       <EncabezadoPagina
         titulo="Horas extra y recargos"
         descripcion="Los porcentajes salen de los parámetros legales vigentes en la fecha trabajada."
-        acciones={registra && <Boton onClick={() => setNuevo(true)}><Plus /> Registrar horas</Boton>}
+        acciones={registra && <Boton onClick={() => setNuevo(true)}><AddRegular /> Registrar horas</Boton>}
       />
       <Tarjeta>
         <div className="flex items-end gap-3 border-b border-slate-100 p-3">

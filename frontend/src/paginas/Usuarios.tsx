@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { AddRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -272,7 +272,7 @@ export function Usuarios() {
         descripcion="El alcance (propio, equipo, área, sede, empresa) se otorga al asignar cada rol."
         acciones={gestiona && roles.data && (
           <Boton onClick={() => setNuevo(true)}>
-            <Plus /> Nuevo usuario
+            <AddRegular /> Nuevo usuario
           </Boton>
         )}
       />

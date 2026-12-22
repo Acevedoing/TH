@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Briefcase, CalendarClock, Check, Clock, ChevronRight, CircleDot, ClipboardCheck, ClipboardList, FileSignature, Megaphone, MessageSquareHeart, MessagesSquare, Repeat2, Target, UserCheck, Vote, X } from "lucide-react";
+import { BriefcaseRegular, CalendarClockRegular, CheckmarkRegular, ChevronRightRegular, ClipboardCheckmarkRegular, ClipboardTaskRegular, ClockRegular, DismissRegular, DocumentSignatureRegular, MegaphoneRegular, PeopleChatRegular, PersonAvailableRegular, PersonFeedbackRegular, PollRegular, RadioButtonRegular, TargetArrowRegular, VoteRegular } from "@fluentui/react-icons";
 import type { ComponentType } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -12,21 +12,21 @@ import { cn, fecha } from "@/lib/formato";
 import type { Pendiente } from "@/lib/tipos";
 
 const ICONOS: Record<Pendiente["tipo"], ComponentType<{ className?: string }>> = {
-  aprobar_novedad: CalendarClock,
-  paz_salvo: ClipboardCheck,
-  firma: FileSignature,
-  encuesta: MessageSquareHeart,
-  evaluacion: Target,
-  consolidar: Target,
-  votacion: Vote,
-  proceso: UserCheck,
-  periodo_prueba: Target,
-  comunicado: Megaphone,
-  solicitud_feedback: MessagesSquare,
-  acuerdo_1a1: Repeat2,
-  accion_plan: ClipboardList,
-  jornada: Clock,
-  seleccion: Briefcase,
+  aprobar_novedad: CalendarClockRegular,
+  paz_salvo: ClipboardCheckmarkRegular,
+  firma: DocumentSignatureRegular,
+  encuesta: PollRegular,
+  evaluacion: TargetArrowRegular,
+  consolidar: TargetArrowRegular,
+  votacion: VoteRegular,
+  proceso: PersonAvailableRegular,
+  periodo_prueba: TargetArrowRegular,
+  comunicado: MegaphoneRegular,
+  solicitud_feedback: PersonFeedbackRegular,
+  acuerdo_1a1: PeopleChatRegular,
+  accion_plan: ClipboardTaskRegular,
+  jornada: ClockRegular,
+  seleccion: BriefcaseRegular,
 };
 
 export function usePendientes() {
@@ -39,7 +39,7 @@ export function usePendientes() {
 }
 
 function Fila({ p }: { p: Pendiente }) {
-  const Icono = ICONOS[p.tipo] ?? CircleDot; // un tipo nuevo del backend nunca debe romper la bandeja
+  const Icono = ICONOS[p.tipo] ?? RadioButtonRegular; // un tipo nuevo del backend nunca debe romper la bandeja
   const decidir = useAccion(
     async (aprobar: boolean) => {
       let comentario: string | undefined;
@@ -69,11 +69,11 @@ function Fila({ p }: { p: Pendiente }) {
       {p.urgente && <Insignia tono="peligro" className="hidden! sm:inline-flex!">Urgente</Insignia>}
       {p.acciones.includes("aprobar") ? (
         <div className="flex shrink-0 gap-1">
-          <BotonAprobar tamano="sm" title="Aprobar" aria-label={`Aprobar: ${p.titulo}`} cargando={decidir.isPending && decidir.variables === true} onClick={() => decidir.mutate(true)}><Check className="size-4" /><span className="hidden sm:inline">Aprobar</span></BotonAprobar>
-          <Boton tamano="sm" variante="secundario" title="Rechazar" aria-label={`Rechazar: ${p.titulo}`} onClick={() => decidir.mutate(false)}><X className="size-4" /></Boton>
+          <BotonAprobar tamano="sm" title="Aprobar" aria-label={`Aprobar: ${p.titulo}`} cargando={decidir.isPending && decidir.variables === true} onClick={() => decidir.mutate(true)}><CheckmarkRegular className="size-4" /><span className="hidden sm:inline">Aprobar</span></BotonAprobar>
+          <Boton tamano="sm" variante="secundario" title="Rechazar" aria-label={`Rechazar: ${p.titulo}`} onClick={() => decidir.mutate(false)}><DismissRegular className="size-4" /></Boton>
         </div>
       ) : (
-        <Link to={p.enlace} className="shrink-0 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={`Abrir: ${p.titulo}`}><ChevronRight className="size-4" /></Link>
+        <Link to={p.enlace} className="shrink-0 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={`Abrir: ${p.titulo}`}><ChevronRightRegular className="size-4" /></Link>
       )}
     </li>
   );
@@ -85,7 +85,7 @@ export function ListaPendientes({ limite, agrupar = false }: { limite?: number; 
   if (pendientes.isLoading) return <Cargando />;
   const todos = pendientes.data ?? [];
   if (!todos.length) {
-    return <p className="flex items-center gap-2 px-4 py-6 text-sm text-slate-500"><Check className="size-4 text-emerald-600" /> Está al día: no tiene nada pendiente.</p>;
+    return <p className="flex items-center gap-2 px-4 py-6 text-sm text-slate-500"><CheckmarkRegular className="size-4 text-emerald-600" /> Está al día: no tiene nada pendiente.</p>;
   }
   if (!agrupar) {
     return <ul className="divide-y divide-slate-100">{todos.slice(0, limite).map((p) => <Fila key={`${p.tipo}-${p.id}`} p={p} />)}</ul>;

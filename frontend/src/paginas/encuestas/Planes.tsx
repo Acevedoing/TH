@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Circle, ClipboardList, Lock, Plus } from "lucide-react";
+import { AddRegular, CheckmarkCircleRegular, CircleRegular, ClipboardTaskRegular, LockClosedRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { pedir } from "@/components/Dialogos";
 import { AlertaError, AreaTexto, Boton, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
@@ -89,7 +89,7 @@ function Diagnostico() {
         </Seleccion>
       </div>
       <Tarjeta className="p-5">
-        <p className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"><Lock className="size-3.5" /> Solo aparecen los grupos con el mínimo de respuestas que protege el anonimato.</p>
+        <p className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"><LockClosedRegular className="size-3.5" /> Solo aparecen los grupos con el mínimo de respuestas que protege el anonimato.</p>
         {dims.isLoading ? <Cargando /> : !dims.data?.length ? <p className="text-sm text-slate-500">Aún no hay resultados publicables para esta encuesta.</p> : (
           <ul className="space-y-2">
             {dims.data.map((d) => (
@@ -97,7 +97,7 @@ function Diagnostico() {
                 <span className="w-48 shrink-0 text-sm"><span className="font-medium">{d.dimension}</span>{segmentar && <span className="block text-xs text-slate-500">{d.segmento}</span>}</span>
                 <span className="h-2.5 flex-1 rounded bg-slate-100"><span className={cn("block h-2.5 rounded", d.bajo ? "bg-amber-500" : "bg-emerald-500")} style={{ width: `${Number(d.favorable ?? 0)}%` }} /></span>
                 <span className="w-14 text-right text-sm tabular-nums">{Number(d.favorable).toLocaleString("es-CO")}%</span>
-                <Boton tamano="sm" variante={d.bajo ? "primario" : "secundario"} onClick={() => setElegida(d)}><Plus className="size-4" /> Plan</Boton>
+                <Boton tamano="sm" variante={d.bajo ? "primario" : "secundario"} onClick={() => setElegida(d)}><AddRegular className="size-4" /> Plan</Boton>
               </li>
             ))}
           </ul>
@@ -176,7 +176,7 @@ function TarjetaPlan({ p }: { p: PlanAccion }) {
           const puedeCompletar = p.estado === "abierto" && !a.completada_el && (editable || a.responsable_id === me?.colaborador_id);
           return (
             <li key={a.id} className="flex items-start gap-2 text-sm">
-              {a.completada_el ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" /> : <Circle className="mt-0.5 size-4 shrink-0 text-slate-300" />}
+              {a.completada_el ? <CheckmarkCircleRegular className="mt-0.5 size-4 shrink-0 text-emerald-600" /> : <CircleRegular className="mt-0.5 size-4 shrink-0 text-slate-300" />}
               <span className="flex-1">
                 <span className={cn(a.completada_el && "text-slate-500")}>{a.descripcion}</span>
                 <span className="block text-xs text-slate-500">{a.responsable_nombre} · {a.completada_el ? `completada el ${fecha(a.completada_el)}` : `hasta ${fecha(a.fecha_limite)}`}</span>
@@ -191,7 +191,7 @@ function TarjetaPlan({ p }: { p: PlanAccion }) {
       <AlertaError error={error} />
       {editable && (
         <div className="mt-3 flex justify-end gap-2">
-          <Boton tamano="sm" variante="secundario" onClick={() => setAgregando(true)}><Plus className="size-4" /> Acción</Boton>
+          <Boton tamano="sm" variante="secundario" onClick={() => setAgregando(true)}><AddRegular className="size-4" /> Acción</Boton>
           <Boton tamano="sm" onClick={() => void cerrar()}>Cerrar plan</Boton>
         </div>
       )}
@@ -229,7 +229,7 @@ export function PlanesAccion() {
         />
       ) : (
         <>
-          <p className="mb-3 flex items-center gap-1.5 text-sm text-slate-600"><ClipboardList className="size-4" /> Planes y acciones a su cargo</p>
+          <p className="mb-3 flex items-center gap-1.5 text-sm text-slate-600"><ClipboardTaskRegular className="size-4" /> Planes y acciones a su cargo</p>
           <ListaPlanes propios />
         </>
       )}
