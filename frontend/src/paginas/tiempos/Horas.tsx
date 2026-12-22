@@ -6,7 +6,7 @@ import { SelectorColaborador } from "@/components/SelectorColaborador";
 import { AlertaError, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
-import { fecha, hoyISO } from "@/lib/formato";
+import { fecha, hoyISO, numero } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { RegistroHoras } from "@/lib/tipos";
 import { confirmar } from "@/components/Dialogos";
@@ -93,8 +93,8 @@ export function Horas() {
                 <ul className="text-xs">
                   {Object.entries(r.calculo.horas).map(([c, h]) => (
                     <li key={c}>
-                      <span className="font-mono">{c}</span> {Number(h)} h · {CONCEPTOS[c]}
-                      {Number(r.calculo.porcentajes[c]) > 0 && <span className="text-slate-500"> (+{(Number(r.calculo.porcentajes[c]) * 100).toFixed(0)} %)</span>}
+                      <span className="font-medium">{numero(h)} h</span> {CONCEPTOS[c]} <span className="text-slate-500">({c})</span>
+                      {Number(r.calculo.porcentajes[c]) > 0 && <span className="text-slate-500"> +{(Number(r.calculo.porcentajes[c]) * 100).toFixed(0)} %</span>}
                     </li>
                   ))}
                 </ul>

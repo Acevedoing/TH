@@ -7,8 +7,8 @@ import { AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia
 import { api, descargar } from "@/lib/api";
 import { mensajeError, useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { etiqueta, fecha, fechaHora } from "@/lib/formato";
-import type { Corte, ItemPrenomina } from "@/lib/tipos";
+import { conFechas, etiqueta, fecha, fechaHora } from "@/lib/formato";
+import type { Corte, ItemPrenomina, TipoNovedad } from "@/lib/tipos";
 import { CONCEPTOS } from "./Horas";
 import { confirmar } from "@/components/Dialogos";
 
@@ -20,6 +20,9 @@ const CONCEPTOS_FIJOS: Record<string, string> = {
   INC_EPS: "Incapacidad a cargo de la EPS",
   INC_AFP: "Incapacidad a cargo de la AFP",
   INC_ARL: "Incapacidad a cargo de la ARL",
+  BENEF_SALARIAL: "Beneficio salarial",
+  BENEF_NO_SALARIAL: "Beneficio no salarial",
+  AUX_CONECTIVIDAD: "Auxilio de conectividad",
 };
 
 const UNIDADES: Record<string, string> = { dias_habiles: "días hábiles", dias_calendario: "días", horas: "h", evento: "" };
@@ -60,6 +63,10 @@ export function Prenomina() {
   const exportar = (formato: "csv" | "xlsx" | "json") =>
     corte && descargar(`/tiempos/prenomina/cortes/${corte.id}/exportar`, { formato }).catch((e) => toast.error(mensajeError(e)));
 
+  // Las novedades llegan con el código de su tipo (VAC, LUTO…).
+  const tipos = useQuery({ queryKey: ["tipos-novedad"], queryFn: () => api<TipoNovedad[]>("/tiempos/tipos-novedad") });
+  const nombreConcepto = (codigo: string) => CONCEPTOS_FIJOS[codigo] ?? tipos.data?.find((t) => t.codigo === codigo)?.nombre;
+
   const colaboradores = new Set(items.data?.map((i) => i.colaborador_id)).size;
 
   return (
@@ -69,14 +76,14 @@ export function Prenomina() {
         descripcion="Consolidado de novedades del periodo para el software de nómina. No liquida valores ni transmite a la DIAN o la PILA."
         acciones={<Boton onClick={() => setNuevo(true)}><AddRegular /> Nuevo corte</Boton>}
       />
-      <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <Tarjeta className="h-fit">
           <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Cortes</h2>
           {cortes.data?.length ? (
             <ul className="divide-y divide-slate-100">
               {cortes.data.map((c) => (
                 <li key={c.id}>
-                  <button onClick={() => setSeleccionado(c.id)} className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-slate-50 ${c.id === corte?.id ? "bg-marca-50" : ""}`}>
+                  <button type="button" aria-current={c.id === corte?.id} onClick={() => setSeleccionado(c.id)} className={`gap-2 flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-slate-50 ${c.id === corte?.id ? "bg-marca-50" : ""}`}>
                     <span>{fecha(c.periodo_desde)} – {fecha(c.periodo_hasta)}</span>
                     <Insignia tono={c.estado === "cerrado" ? "neutro" : "aviso"}>{etiqueta(c.estado)}</Insignia>
                   </button>
@@ -90,8 +97,8 @@ export function Prenomina() {
 
         {corte && (
           <Tarjeta>
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3">
-              <div className="mr-auto">
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3 xl:flex-nowrap">
+              <div className="mr-auto min-w-0">
                 <p className="text-sm font-semibold">{fecha(corte.periodo_desde)} – {fecha(corte.periodo_hasta)}</p>
                 <p className="text-xs text-slate-500">
                   {corte.estado === "cerrado" ? `Cerrado ${fechaHora(corte.cerrado_at)} · fotografía congelada` : "Abierto · se recalcula con cada novedad aprobada"} · {colaboradores} colaboradores, {items.data?.length ?? 0} conceptos
@@ -101,7 +108,7 @@ export function Prenomina() {
               <Boton tamano="sm" variante="secundario" onClick={() => exportar("csv")}><ArrowDownloadRegular /> CSV</Boton>
               <Boton tamano="sm" variante="secundario" onClick={() => exportar("json")}><ArrowDownloadRegular /> JSON</Boton>
               {corte.estado === "abierto" && (
-                <Boton tamano="sm" cargando={cerrar.isPending} onClick={() => void confirmar({ titulo: "Al cerrar, el consolidado queda congelado y no se recalcula. ¿Cerrar el corte?" }).then((ok) => ok && cerrar.mutate(corte))}>
+                <Boton tamano="sm" cargando={cerrar.isPending} onClick={() => void confirmar({ titulo: "¿Cerrar el corte?", mensaje: "El consolidado queda congelado y ya no se recalcula.", accion: "Cerrar corte" }).then((ok) => ok && cerrar.mutate(corte))}>
                   <LockClosedRegular /> Cerrar corte
                 </Boton>
               )}
@@ -115,9 +122,9 @@ export function Prenomina() {
               columnas={[
                 { titulo: "Colaborador", celda: (i) => (<><p className="font-medium">{i.nombre}</p><p className="text-xs text-slate-500">{i.documento}</p></>) },
                 { titulo: "C. costo", celda: (i) => i.centro_costo ?? "—" },
-                { titulo: "Concepto", celda: (i) => (<><span className="font-mono text-xs font-semibold">{i.concepto}</span><p className="text-xs text-slate-500">{CONCEPTOS_FIJOS[i.concepto] ?? ""}</p></>) },
+                { titulo: "Concepto", celda: (i) => (<><p>{nombreConcepto(i.concepto) ?? i.concepto}</p>{nombreConcepto(i.concepto) && <p className="text-xs text-slate-500">{i.concepto}</p>}</>) },
                 { titulo: "Cantidad", className: "text-right", celda: (i) => <span className="tabular-nums">{Number(i.cantidad).toLocaleString("es-CO")} <span className="text-xs text-slate-500">{UNIDADES[i.unidad] ?? i.unidad}</span></span> },
-                { titulo: "Detalle", celda: (i) => <span className="text-xs">{i.detalle}</span> },
+                { titulo: "Detalle", celda: (i) => <span className="text-xs">{conFechas(i.detalle ?? "")}</span> },
               ]}
             />
           </Tarjeta>

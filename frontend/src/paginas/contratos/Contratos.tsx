@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { AddRegular, DocumentMultipleRegular } from "@fluentui/react-icons";
+import { AddRegular, DocumentMultipleRegular, SearchRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Boton, Dialogo, EncabezadoPagina, Insignia, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { Boton, Dialogo, EncabezadoPagina, Entrada, Insignia, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { nombrePor, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -19,6 +19,7 @@ export function Contratos() {
   const { cargos } = useCatalogoOrganizacion(empresa?.id);
   const [estado, setEstado] = useState("vigente");
   const [tipo, setTipo] = useState("");
+  const [buscar, setBuscar] = useState("");
   const [nuevo, setNuevo] = useState(false);
   const [lote, setLote] = useState(false);
 
@@ -26,7 +27,8 @@ export function Contratos() {
     queryKey: ["contratos", estado, tipo],
     queryFn: () => api<Contrato[]>("/contratos", { query: { estado, tipo } }),
   });
-  const filas = contratos.data?.filter((k) => !empresa || k.empresa_id === empresa.id);
+  const texto = buscar.trim().toLowerCase();
+  const filas = contratos.data?.filter((k) => (!empresa || k.empresa_id === empresa.id) && (!texto || `${k.colaborador_nombre ?? ""} ${k.numero}`.toLowerCase().includes(texto)));
 
   return (
     <>
@@ -43,6 +45,7 @@ export function Contratos() {
       />
       <Tarjeta>
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-3">
+          <Entrada className="max-w-xs!" antes={<SearchRegular />} placeholder="Nombre o número de contrato" value={buscar} onChange={(e) => setBuscar(e.target.value)} aria-label="Buscar contratos" />
           <Seleccion className="w-40!" value={estado} onChange={(e) => setEstado(e.target.value)} aria-label="Estado">
             <option value="">Todos</option>
             <option value="vigente">Vigentes</option>
@@ -53,7 +56,7 @@ export function Contratos() {
             <option value="">Todos los tipos</option>
             {TIPOS_CONTRATO.map((t) => <option key={t} value={t}>{ETIQUETAS[t]}</option>)}
           </Seleccion>
-          <span className="ml-auto text-xs text-slate-500">{filas?.length ?? 0} contratos</span>
+          <span className="ml-auto text-xs text-slate-500">{filas?.length ?? 0} {filas?.length === 1 ? "contrato" : "contratos"}</span>
         </div>
         <Tabla
           filas={filas}
@@ -61,8 +64,7 @@ export function Contratos() {
           clave={(k) => k.id}
           alSeleccionar={(k) => navegar(`/contratos/${k.id}`)}
           columnas={[
-            { titulo: "Número", celda: (k) => <span className="font-mono text-xs">{k.numero}</span> },
-            { titulo: "Colaborador", celda: (k) => <span className="font-medium">{k.colaborador_nombre ?? "—"}</span> },
+            { titulo: "Colaborador", celda: (k) => (<><p className="font-medium">{k.colaborador_nombre ?? "—"}</p><p className="text-xs whitespace-nowrap text-slate-500">{k.numero}</p></>) },
             { titulo: "Tipo", celda: (k) => etiqueta(k.tipo) },
             { titulo: "Cargo", celda: (k) => nombrePor(cargos, k.cargo_id, "nombre") },
             { titulo: "Inicio", celda: (k) => fecha(k.fecha_inicio) },

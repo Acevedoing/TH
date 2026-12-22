@@ -1,14 +1,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AddRegular, ArrowEnterRegular, CheckmarkCircleRegular, ClockRegular, DeleteRegular, DesktopRegular, LocationRegular, MyLocationRegular, QrCodeRegular, SignOutRegular, WarningRegular } from "@fluentui/react-icons";
+import { AddRegular, ArrowEnterRegular, CheckmarkCircleRegular, ClockRegular, DeleteRegular, DesktopRegular, LocationRegular, MyLocationRegular, QrCodeRegular, SignOutRegular } from "@fluentui/react-icons";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { confirmar } from "@/components/Dialogos";
-import { AlertaError, Boton, BotonAprobar, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, Aviso, Boton, BotonAprobar, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { cn, fecha, hoyISO } from "@/lib/formato";
+import { cn, fecha, hoyISO, numero } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { EstadoMarcacion, JornadaMarcada, Marcacion, PuntoMarcacion } from "@/lib/tipos";
 import { useDirectorio } from "../personas/Personas";
@@ -88,7 +88,7 @@ export function Marcar() {
           </>
         )}
         {hecha && (
-          <p className="mt-4 flex items-center justify-center gap-1.5 rounded-md bg-emerald-50 p-2 text-sm text-emerald-800">
+          <p role="status" className="mt-4 flex items-center justify-center gap-1.5 rounded-md bg-emerald-50 p-2 text-sm text-emerald-800">
             <CheckmarkCircleRegular className="size-4" /> {hecha.tipo === "entrada" ? "Entrada" : "Salida"} registrada: {hecha.hora_local.slice(11)}{hecha.punto && ` · ${hecha.punto}`}
           </p>
         )}
@@ -187,16 +187,16 @@ function ListaJornadas() {
           clave={(j) => j.colaborador_id + j.fecha}
           vacio="No hay marcas en el periodo."
           columnas={[
+            { titulo: "Colaborador", celda: (j) => <span className="font-medium">{j.colaborador_nombre}</span> },
             { titulo: "Fecha", celda: (j) => fecha(j.fecha) },
-            { titulo: "Colaborador", celda: (j) => j.colaborador_nombre },
-            { titulo: "Tramos", celda: (j) => <span className="tabular-nums">{j.intervalos.map(([a, b]) => `${a}–${b}`).join(", ") || "—"}</span> },
-            { titulo: "Horas", celda: (j) => <span className="tabular-nums">{Number(j.horas).toLocaleString("es-CO")}{j.ordinarias && <span className="text-xs text-slate-400"> / {Number(j.ordinarias).toLocaleString("es-CO")}</span>}</span> },
+            { titulo: "Tramos", celda: (j) => j.intervalos.length ? <div className="flex flex-wrap gap-x-3">{j.intervalos.map(([a, b]) => <span key={a} className="whitespace-nowrap">{a}–{b}</span>)}</div> : "—" },
+            { titulo: "Horas", className: "md:whitespace-nowrap", celda: (j) => <span className="tabular-nums">{Number(j.horas).toLocaleString("es-CO")}{j.ordinarias && <span className="text-xs text-slate-400"> / {Number(j.ordinarias).toLocaleString("es-CO")}</span>}</span> },
             { titulo: "Por encima", celda: (j) => (Number(j.extra) > 0 ? <span className="font-medium tabular-nums text-amber-700">{Number(j.extra).toLocaleString("es-CO")} h</span> : "—") },
             {
               titulo: "Estado",
               celda: (j) =>
                 j.incompleta || j.ordinarias === null ? (
-                  <span title={j.observaciones.join(" · ")} className="inline-flex items-center gap-1 text-xs text-red-700"><WarningRegular className="size-3.5" /> {j.incompleta ? "Incompleta" : "Sin contrato vigente"}</span>
+                  <><Insignia tono="peligro">{j.incompleta ? "Incompleta" : "Sin contrato vigente"}</Insignia>{j.observaciones.length > 0 && <p className="mt-1 text-xs text-slate-500">{j.observaciones.join(" · ")}</p>}</>
                 ) : j.aprobada ? (
                   <Insignia tono="exito">{j.extra_autorizada === false && Number(j.extra) > 0 ? "Aprobada sin extras" : "Aprobada"}</Insignia>
                 ) : <Insignia tono="aviso">Por aprobar</Insignia>,
@@ -215,7 +215,7 @@ function ListaJornadas() {
             <p><span className="font-medium">{aprobando.colaborador_nombre}</span> · {fecha(aprobando.fecha)}</p>
             <p>{aprobando.intervalos.map(([a, b]) => `${a}–${b}`).join(", ")}: {Number(aprobando.horas).toLocaleString("es-CO")} h trabajadas{aprobando.ordinarias && ` de ${Number(aprobando.ordinarias).toLocaleString("es-CO")} h pactadas`}.</p>
             {Number(aprobando.extra) > 0 && (
-              <p className="rounded-md bg-amber-50 p-3 text-amber-900">{Number(aprobando.extra).toLocaleString("es-CO")} h por encima de la jornada. Solo se pagan como horas extra si usted las autoriza; se validan los topes legales diarios y semanales.</p>
+              <Aviso>{numero(aprobando.extra)} h por encima de la jornada. Solo se pagan como horas extra si usted las autoriza; se validan los topes legales diarios y semanales.</Aviso>
             )}
             <AlertaError error={error} />
             <PieFormulario>
@@ -294,8 +294,8 @@ function Puntos() {
           columnas={[
             { titulo: "Punto", celda: (p) => <span className="font-medium">{p.nombre}</span> },
             { titulo: "Marcación", celda: (p) => (p.radio_m ? <span className="inline-flex items-center gap-1 text-sm"><LocationRegular className="size-3.5" /> QR y ubicación ({p.radio_m} m)</span> : "Solo QR") },
-            { titulo: "", celda: (p) => <Link to={`/puntos-marcacion/${p.id}/pantalla`} target="_blank" className="inline-flex items-center gap-1 text-sm font-medium text-marca-700 hover:underline"><DesktopRegular className="size-4" /> Abrir pantalla del QR</Link> },
-            { titulo: "", celda: (p) => <button aria-label={`Retirar ${p.nombre}`} className="rounded p-1 text-slate-400 hover:text-red-700" onClick={() => void confirmar({ titulo: `¿Retirar «${p.nombre}»?`, mensaje: "Las marcas ya registradas se conservan.", accion: "Retirar", peligro: true }).then((ok) => ok && retirar.mutate(p.id))}><DeleteRegular className="size-4" /></button> },
+            { titulo: "", className: "text-right", celda: (p) => <div className="flex items-center justify-end gap-2 max-md:justify-between"><Link to={`/puntos-marcacion/${p.id}/pantalla`} target="_blank" className="inline-flex items-center gap-1 text-sm font-medium text-marca-700 hover:underline"><DesktopRegular className="size-4" /> Abrir pantalla del QR</Link>
+              <Boton type="button" tamano="icono" variante="fantasma" aria-label={`Retirar ${p.nombre}`} onClick={() => void confirmar({ titulo: `¿Retirar «${p.nombre}»?`, mensaje: "Las marcas ya registradas se conservan.", accion: "Retirar", peligro: true }).then((ok) => ok && retirar.mutate(p.id))}><DeleteRegular /></Boton></div> },
           ]}
         />
       </Tarjeta>
@@ -310,7 +310,7 @@ export function Jornadas() {
     <>
       <EncabezadoPagina titulo="Asistencia" descripcion="Jornadas armadas con las marcas de entrada y salida, para aprobar y pasar a horas extra y recargos." />
       {puede("asistencia:gestionar", "empresa") ? (
-        <Pestanas pestanas={[{ id: "jornadas", titulo: "Jornadas", contenido: <ListaJornadas /> }, { id: "puntos", titulo: "Puntos de marcación", contenido: <Puntos /> }]} />
+        <Pestanas parametro="ver" pestanas={[{ id: "jornadas", titulo: "Jornadas", contenido: <ListaJornadas /> }, { id: "puntos", titulo: "Puntos de marcación", contenido: <Puntos /> }]} />
       ) : <ListaJornadas />}
     </>
   );

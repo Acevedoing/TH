@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeftRegular, ChevronRightRegular } from "@fluentui/react-icons";
 import { useState } from "react";
-import { Boton, Cargando, EncabezadoPagina, Tarjeta } from "@/components/ui";
+import { Boton, Cargando, EncabezadoPagina, Insignia, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useEmpresa } from "@/lib/empresa";
 import { cn, fecha } from "@/lib/formato";
@@ -34,6 +34,25 @@ export function useAusencias(desde: string, hasta: string) {
   });
 }
 
+/** En el celular el mes no cabe en columnas: se muestra como lista, en orden de fecha. */
+function Agenda({ ausencias, hoy }: { ausencias: Ausencia[]; hoy: string }) {
+  const orden = [...ausencias].sort((a, b) => a.desde.localeCompare(b.desde) || a.colaborador_nombre.localeCompare(b.colaborador_nombre));
+  return (
+    <ul className="divide-y divide-slate-100 md:hidden">
+      {orden.map((a) => (
+        <li key={`${a.colaborador_id}-${a.desde}-${a.nombre}`} className="flex gap-3 px-4 py-3 text-sm">
+          <span className={cn("mt-1 size-3 shrink-0 rounded-sm", COLORES[a.clase], a.pendiente && "opacity-40")} />
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">{a.colaborador_nombre}</p>
+            <p className="text-xs text-slate-500">{a.nombre} · {a.desde === a.hasta ? fecha(a.desde) : `${fecha(a.desde)} – ${fecha(a.hasta)}`}</p>
+          </div>
+          {a.pendiente ? <Insignia tono="aviso" className="self-start!">Por aprobar</Insignia> : a.desde <= hoy && a.hasta >= hoy && <Insignia tono="info" className="self-start!">Hoy</Insignia>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Calendario del equipo: quién no está cada día del mes, dentro del alcance del usuario. */
 export function Calendario() {
   const hoy = new Date();
@@ -62,10 +81,13 @@ export function Calendario() {
         {Object.entries(LEYENDA).map(([k, v]) => <span key={k} className="flex items-center gap-1.5"><span className={cn("size-3 rounded-sm", COLORES[k as Ausencia["clase"]])} />{v}</span>)}
         <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm bg-emerald-500 opacity-40" />Por aprobar</span>
       </div>
-      <Tarjeta className="overflow-x-auto">
+      <Tarjeta className="overflow-hidden">
         {ausencias.isLoading ? <Cargando /> : personas.length === 0 ? (
           <p className="p-6 text-center text-sm text-slate-500">Nadie de su equipo tiene ausencias registradas en {MESES[mes.getMonth()].toLowerCase()}.</p>
         ) : (
+          <>
+          <Agenda ausencias={ausencias.data ?? []} hoy={hoyIso} />
+          <div className="overflow-x-auto max-md:hidden">
           <table className="w-full min-w-[720px] border-collapse text-xs">
             <thead>
               <tr>
@@ -89,7 +111,7 @@ export function Calendario() {
                       const a = suyas.find((x) => x.desde <= dia && x.hasta >= dia);
                       return (
                         <td key={dia} className={cn("p-0.5", (d.getDay() === 0 || d.getDay() === 6) && "bg-slate-50")}>
-                          {a && <div title={`${a.nombre} · ${fecha(a.desde)} – ${fecha(a.hasta)}${a.pendiente ? " · por aprobar" : ""}`} className={cn("h-5 rounded-sm", COLORES[a.clase], a.pendiente && "opacity-40")} />}
+                          {a && <div title={`${a.nombre} · ${fecha(a.desde)} – ${fecha(a.hasta)}${a.pendiente ? " · por aprobar" : ""}`} className={cn("h-5 rounded-sm", COLORES[a.clase], a.pendiente && "opacity-40")}><span className="sr-only">{a.nombre}</span></div>}
                         </td>
                       );
                     })}
@@ -98,6 +120,8 @@ export function Calendario() {
               })}
             </tbody>
           </table>
+          </div>
+          </>
         )}
       </Tarjeta>
     </>

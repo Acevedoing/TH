@@ -199,7 +199,7 @@ export function Novedades() {
           </>
         }
       />
-      {pestanas.length ? <Pestanas pestanas={pestanas} /> : <p className="text-sm text-slate-500">Su usuario no está vinculado a un colaborador.</p>}
+      {pestanas.length ? <Pestanas parametro="ver" pestanas={pestanas} /> : <p className="text-sm text-slate-500">Su usuario no está vinculado a un colaborador.</p>}
       <Dialogo abierto={!!nueva} alCambiar={() => setNueva(null)} titulo={nueva === "propia" ? "Nueva solicitud" : "Registrar novedad"}>
         <SolicitarNovedad colaboradorFijo={nueva === "propia" ? me?.colaborador_id ?? undefined : undefined} alCerrar={() => setNueva(null)} />
       </Dialogo>

@@ -7,7 +7,7 @@ test("el jefe aprueba una jornada con horas de más y quedan como horas extra", 
   // Los datos de demostración traen jornadas de la última semana con tiempo por encima de lo pactado.
   const fila = page.getByRole("row").filter({ hasText: "Por aprobar" }).filter({ has: page.getByText(/\d h$/) }).first();
   await expect(fila).toBeVisible();
-  const colaborador = (await fila.getByRole("cell").nth(1).innerText()).trim();
+  const colaborador = (await fila.getByRole("cell").first().innerText()).trim();
   await fila.getByRole("button", { name: "Aprobar" }).click();
   const dialogo = page.getByRole("dialog", { name: "Aprobar jornada" });
   await expect(dialogo.getByText("por encima de la jornada")).toBeVisible();

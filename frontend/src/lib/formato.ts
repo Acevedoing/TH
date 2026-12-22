@@ -12,11 +12,20 @@ export function cop(valor: string | number | null | undefined) {
   return pesos.format(Number(valor));
 }
 
+const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+/** Cantidad con coma decimal: «9,17». */
+export const numero = (valor: string | number) => Number(valor).toLocaleString("es-CO");
+
+/** Cambia las fechas ISO dentro de un texto de la API por el formato de la aplicación. */
+export const conFechas = (texto: string) => texto.replace(/\d{4}-\d{2}-\d{2}/g, (f) => fecha(f));
+
 /** Fecha ISO (AAAA-MM-DD) a texto local sin desplazamiento de zona horaria. */
 export function fecha(valor: string | null | undefined) {
   if (!valor) return "—";
   const [a, m, d] = valor.slice(0, 10).split("-").map(Number);
-  return new Date(a, m - 1, d).toLocaleDateString("es-CO", { day: "2-digit", month: "short", year: "numeric" });
+  // Compacta («11 ene 2027») y con espacios duros: no se parte en las tablas.
+  return `${d}\u00a0${MESES_CORTOS[m - 1]}\u00a0${a}`;
 }
 
 export function fechaHora(valor: string | null | undefined) {

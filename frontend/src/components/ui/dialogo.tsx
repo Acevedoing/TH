@@ -69,6 +69,7 @@ export function Pestanas({ pestanas, inicial, lateral = false, parametro }: { pe
   const elegida = (parametro && parametros.get(parametro)) || local;
   const actual = pestanas.find((p) => p.id === elegida) ?? pestanas[0];
   if (!actual) return null;
+  if (pestanas.length === 1) return <>{actual.contenido}</>;
   const elegir = (id: string) => {
     setLocal(id);
     if (!parametro) return;

@@ -6,6 +6,7 @@ alcances (cada fuente se consulta solo si el usuario tiene el permiso correspond
 
 import uuid
 from datetime import date
+from decimal import Decimal
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -33,6 +34,11 @@ from app.modules.tiempos import service as tiempos
 
 AREAS = {"TH": "Talento Humano", "JEFE": "Jefe inmediato", "TI": "Tecnología", "HSEQ": "HSEQ / SST",
          "ALMACEN": "Almacén", "CONTABILIDAD": "Contabilidad"}  # fmt: skip
+
+
+def _horas(h: Decimal) -> str:
+    """Horas con coma decimal, como el resto de la aplicación."""
+    return f"{h.normalize():f}".replace(".", ",")
 
 
 def _f(d: date) -> str:
@@ -81,8 +87,8 @@ async def pendientes(
                     tipo="jornada",
                     grupo="Aprobaciones",
                     id=uuid.uuid5(uuid.NAMESPACE_OID, f"{j.colaborador_id}:{j.fecha}"),
-                    titulo=f"{j.colaborador_nombre}: {j.extra.normalize():f} h por encima de la jornada",
-                    detalle=f"{_f(j.fecha)} · {j.horas.normalize():f} h trabajadas",
+                    titulo=f"{j.colaborador_nombre}: {_horas(j.extra)} h por encima de la jornada",
+                    detalle=f"{_f(j.fecha)} · {_horas(j.horas)} h trabajadas",
                     fecha=j.fecha,
                     enlace="/jornadas",
                 )

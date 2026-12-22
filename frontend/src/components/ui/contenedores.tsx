@@ -33,12 +33,12 @@ export function Tarjeta({ className, ...props }: ComponentProps<"div">) {
 
 export function EncabezadoPagina({ titulo, descripcion, acciones }: { titulo: string; descripcion?: string; acciones?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 lg:flex-nowrap">
+      <div className="min-w-0">
         <h1 className="text-xl text-slate-900">{titulo}</h1>
         {descripcion && <p className="mt-0.5 text-sm text-slate-600">{descripcion}</p>}
       </div>
-      {acciones && <div className="flex flex-wrap gap-2">{acciones}</div>}
+      {acciones && <div className="flex shrink-0 flex-wrap gap-2">{acciones}</div>}
     </div>
   );
 }
@@ -67,6 +67,15 @@ export function AlertaError({ error }: { error: unknown }) {
           </ul>
         )}
       </MessageBarBody>
+    </MessageBar>
+  );
+}
+
+/** Mensaje fijo en la pantalla: advertencia o información (los errores van en AlertaError). */
+export function Aviso({ tono = "aviso", children }: { tono?: "aviso" | "info"; children: ReactNode }) {
+  return (
+    <MessageBar intent={tono === "aviso" ? "warning" : "info"} layout="multiline">
+      <MessageBarBody>{children}</MessageBarBody>
     </MessageBar>
   );
 }

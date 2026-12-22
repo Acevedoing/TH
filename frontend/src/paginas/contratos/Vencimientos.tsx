@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Campo, EncabezadoPagina, Entrada, Insignia, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
-import { fecha, hoyISO } from "@/lib/formato";
+import { conFechas, fecha, hoyISO } from "@/lib/formato";
 import type { AlertaVencimiento } from "@/lib/tipos";
 
 function semaforo(a: AlertaVencimiento, hoy: string) {
@@ -46,12 +46,12 @@ export function Vencimientos() {
           alSeleccionar={(a) => navegar(`/contratos/${a.contrato_id}`)}
           vacio="No hay contratos a término fijo que venzan en ese horizonte."
           columnas={[
-            { titulo: "Colaborador", celda: (a) => (<><p className="font-medium">{a.colaborador_nombre ?? "—"}</p><p className="font-mono text-xs text-slate-500">{a.numero}</p></>) },
+            { titulo: "Colaborador", celda: (a) => (<><p className="font-medium">{a.colaborador_nombre ?? "—"}</p><p className="text-xs whitespace-nowrap text-slate-500">{a.numero}</p></>) },
             { titulo: "Vence", celda: (a) => (<><p>{fecha(a.fecha_fin_vigente)}</p><p className="text-xs text-slate-500">{a.dias_para_vencer >= 0 ? `en ${a.dias_para_vencer} días` : `hace ${-a.dias_para_vencer} días`}</p></>) },
             { titulo: "Límite de preaviso", celda: (a) => fecha(a.fecha_limite_preaviso) },
             { titulo: "Prórrogas", className: "text-center", celda: (a) => a.prorrogas_realizadas },
             { titulo: "Estado", celda: (a) => semaforo(a, hoy) },
-            { titulo: "Acción sugerida", celda: (a) => (<><p className="text-xs">{a.accion_sugerida}</p>{a.sin_preaviso_pasaria_a_indefinido && <Insignia tono="aviso" className="mt-1!">Tope de 4 años</Insignia>}</>) },
+            { titulo: "Acción sugerida", celda: (a) => (<><p className="text-xs">{conFechas(a.accion_sugerida)}</p>{a.sin_preaviso_pasaria_a_indefinido && <Insignia tono="aviso" className="mt-1!">Tope de 4 años</Insignia>}</>) },
           ]}
         />
       </Tarjeta>

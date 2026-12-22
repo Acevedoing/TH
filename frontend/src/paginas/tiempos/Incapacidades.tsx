@@ -123,7 +123,7 @@ export function Incapacidades() {
           columnas={[
             { titulo: "Colaborador", celda: (i) => <span className={i.anulada ? "text-slate-400 line-through" : "font-medium"}>{i.colaborador_nombre}</span> },
             { titulo: "Periodo", celda: (i) => (<><p>{fecha(i.fecha_inicio)} – {fecha(i.fecha_fin)}</p><p className="text-xs text-slate-500">{i.dias} días{i.prorroga_de_id ? ` · prórroga (acumula ${i.dias_previos + i.dias})` : ""}</p></>) },
-            { titulo: "Origen", celda: (i) => (<><Insignia tono={i.origen === "laboral" ? "peligro" : "neutro"}>{i.origen === "laboral" ? "Laboral" : "Común"}</Insignia>{i.diagnostico_cie10 && <p className="mt-1 font-mono text-xs text-slate-500">{i.diagnostico_cie10}</p>}</>) },
+            { titulo: "Origen", celda: (i) => (<><Insignia tono={i.origen === "laboral" ? "peligro" : "neutro"}>{i.origen === "laboral" ? "Laboral" : "Común"}</Insignia>{i.diagnostico_cie10 && <p className="mt-1 text-xs text-slate-500">{i.diagnostico_cie10}</p>}</>) },
             { titulo: "Quién paga", celda: (i) => <TramosIncapacidad i={i} /> },
             {
               titulo: "Cobro",

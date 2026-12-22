@@ -3,7 +3,7 @@ import { AddRegular, ArrowDownloadRegular, ArrowUploadRegular, CopyRegular, Dele
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { confirmar } from "@/components/Dialogos";
-import { AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { Aviso, AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api, descargar, subirArchivo } from "@/lib/api";
 import { mensajeError, useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -171,12 +171,13 @@ export function Plantillas() {
         acciones={<Boton onClick={() => setSubir(true)}><AddRegular /> Subir plantilla</Boton>}
       />
       {catalogo.data && !catalogo.data.convierte_a_pdf && (
-        <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="mb-4"><Aviso>
           Este servidor no tiene LibreOffice, así que no convierte a PDF. Puede generar y descargar el Word, guardarlo como PDF y subirlo desde el contrato.
-        </div>
+        </Aviso></div>
       )}
       <AlertaError error={retirar.error} />
       <Pestanas
+        parametro="ver"
         pestanas={[
           {
             id: "plantillas",

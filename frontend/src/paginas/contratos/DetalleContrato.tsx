@@ -4,16 +4,28 @@ import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
-import { AlertaError, AreaTexto, Boton, Campo, Cargando, Dato, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Campo, Cargando, Dato, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { nombrePor, useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
-import { cop, ETIQUETAS, etiqueta, fecha, hoyISO } from "@/lib/formato";
+import { cn, cop, ETIQUETAS, etiqueta, fecha, hoyISO, numero } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Contrato, Otrosi } from "@/lib/tipos";
 import { DocumentosContrato } from "./GenerarDocumento";
 import { MODALIDADES } from "./NuevoContrato";
 
 const CAUSALES = ["renuncia", "mutuo_acuerdo", "justa_causa_empleador", "sin_justa_causa", "vencimiento_plazo", "fin_obra", "periodo_prueba", "pension", "fallecimiento"];
+
+const CAMPOS_OTROSI: Record<string, string> = {
+  salario: "Salario",
+  tipo_salario: "Tipo de salario",
+  cargo_id: "Cargo",
+  area_id: "Área",
+  sede_id: "Sede",
+  centro_costo_id: "Centro de costo",
+  jefe_id: "Jefe inmediato",
+  horas_semanales: "Jornada semanal",
+  sabado_laboral: "Sábado laboral",
+};
 
 type Accion = "preaviso" | "prorroga" | "vencimiento" | "otrosi" | "terminar" | null;
 
@@ -76,6 +88,21 @@ export function DetalleContrato() {
   const esFijo = k.tipo === "fijo";
   const vencido = !!k.fecha_fin_vigente && k.fecha_fin_vigente < hoyISO();
   const cerrar = () => setAccion(null);
+  const lateral = !!k.terminacion || esFijo || k.prorrogas.length > 0;
+  /** Valor de un otrosí como lo lee una persona: nombres en lugar de identificadores. */
+  const valorCambio = (campo: string, v: unknown) => {
+    if (v === null || v === undefined || v === "") return "sin dato";
+    const s = String(v);
+    if (campo === "cargo_id") return nombrePor(cargos, s, "nombre");
+    if (campo === "area_id") return nombrePor(areas, s, "nombre");
+    if (campo === "sede_id") return nombrePor(sedes, s, "nombre");
+    if (campo === "centro_costo_id") return nombrePor(centros, s, "codigo");
+    if (campo === "salario") return cop(s);
+    if (campo === "horas_semanales") return `${numero(s)} h`;
+    if (typeof v === "boolean") return v ? "Sí" : "No";
+    if (campo.endsWith("_id")) return "registrado";
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? fecha(s) : etiqueta(s);
+  };
 
   return (
     <>
@@ -89,7 +116,7 @@ export function DetalleContrato() {
             <Insignia tono={k.estado === "vigente" ? "exito" : "neutro"}>{etiqueta(k.estado)}</Insignia>
           </div>
           <p className="text-sm text-slate-500">
-            <span className="font-mono">{k.numero}</span> ·{" "}
+            {k.numero} ·{" "}
             <Link className="font-medium text-marca-700 hover:underline" to={`/colaboradores/${k.colaborador_id}`}>{k.colaborador_nombre ?? "Ver colaborador"}</Link>
           </p>
         </div>
@@ -112,18 +139,18 @@ export function DetalleContrato() {
         )}
       </div>
       <AlertaError error={procesar.error} />
-      {k.advertencias.length > 0 && <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{k.advertencias.join(" ")}</div>}
+      {k.advertencias.length > 0 && <div className="mb-4"><Aviso>{k.advertencias.join(" ")}</Aviso></div>}
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Tarjeta className="p-5 lg:col-span-2">
+        <Tarjeta className={cn("p-5", lateral ? "lg:col-span-2" : "lg:col-span-3")}>
           <h2 className="mb-4 text-sm font-semibold">Condiciones</h2>
-          <dl className="grid gap-4 sm:grid-cols-3">
+          <dl className={cn("grid grid-cols-2 gap-4 sm:grid-cols-3", !lateral && "xl:grid-cols-5")}>
             <Dato titulo="Cargo">{nombrePor(cargos, k.cargo_id, "nombre")}</Dato>
             <Dato titulo="Área">{nombrePor(areas, k.area_id, "nombre")}</Dato>
             <Dato titulo="Sede">{nombrePor(sedes, k.sede_id, "nombre")}</Dato>
             <Dato titulo="Centro de costo">{nombrePor(centros, k.centro_costo_id, "codigo")}</Dato>
             <Dato titulo="Salario">{`${cop(k.salario)} · ${etiqueta(k.tipo_salario)}`}</Dato>
-            <Dato titulo="Jornada">{`${Number(k.horas_semanales)} h/semana`}</Dato>
+            <Dato titulo="Jornada">{`${numero(k.horas_semanales)} h/semana`}</Dato>
             <Dato titulo="Modalidad">{etiqueta(k.modalidad)}</Dato>
             <Dato titulo="Sábado">{k.sabado_laboral ? "Laboral" : "No laboral"}</Dato>
             <Dato titulo="Inicio">{fecha(k.fecha_inicio)}</Dato>
@@ -139,7 +166,7 @@ export function DetalleContrato() {
           )}
         </Tarjeta>
 
-        <div className="space-y-4">
+        {lateral && <div className="space-y-4">
           {k.terminacion && (
             <Tarjeta className="border-slate-300 p-5">
               <h2 className="mb-3 text-sm font-semibold">Terminación</h2>
@@ -166,7 +193,7 @@ export function DetalleContrato() {
               />
             </Tarjeta>
           ) : null}
-        </div>
+        </div>}
       </div>
 
       <Tarjeta className="mt-4">
@@ -185,7 +212,7 @@ export function DetalleContrato() {
                 <ul className="text-xs">
                   {Object.keys(o.valor_nuevo).map((campo) => (
                     <li key={campo}>
-                      <span className="font-mono text-slate-500">{campo}</span>: <span className="text-red-600 line-through">{String(o.valor_anterior[campo] ?? "∅")}</span> → {String(o.valor_nuevo[campo] ?? "∅")}
+                      <span className="text-slate-500">{CAMPOS_OTROSI[campo] ?? etiqueta(campo)}:</span> <s className="text-slate-500">{valorCambio(campo, o.valor_anterior[campo])}</s> → <span className="font-medium">{valorCambio(campo, o.valor_nuevo[campo])}</span>
                     </li>
                   ))}
                 </ul>
