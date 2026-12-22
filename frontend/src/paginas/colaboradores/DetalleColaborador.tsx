@@ -103,7 +103,7 @@ function DatosPersonales({ c, editable }: { c: Colaborador; editable: boolean })
       <p className="mt-4 flex items-center gap-1.5 text-xs text-slate-500">
         <Lock className="size-3" /> Documento, correo personal, celular y dirección se guardan cifrados.
       </p>
-      <Dialogo abierto={editando} alCambiar={setEditando} titulo="Editar datos personales" ancho="max-w-2xl">
+      <Dialogo abierto={editando} alCambiar={setEditando} titulo="Editar datos personales" ancho="2xl">
         <EditarDatos c={c} alCerrar={() => setEditando(false)} />
       </Dialogo>
     </Tarjeta>
@@ -145,7 +145,7 @@ function ContratosColaborador({ c }: { c: Colaborador }) {
           { titulo: "Estado", celda: (k) => <Insignia tono={k.estado === "vigente" ? "exito" : "neutro"}>{etiqueta(k.estado)}</Insignia> },
         ]}
       />
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo contrato" ancho="max-w-3xl">
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo contrato" ancho="3xl">
         <NuevoContrato colaboradorId={c.id} alCerrar={() => setNuevo(false)} />
       </Dialogo>
     </Tarjeta>
@@ -469,7 +469,7 @@ export function DetalleColaborador() {
             {c.tipo_documento} {c.numero_documento}
           </p>
         </div>
-        <Insignia tono={TONO_ESTADO[c.estado]} className="ml-1">{etiqueta(c.estado)}</Insignia>
+        <Insignia tono={TONO_ESTADO[c.estado]} className="ml-1!">{etiqueta(c.estado)}</Insignia>
       </div>
       <ResumenFicha colaboradorId={c.id} />
       <Pestanas

@@ -88,7 +88,7 @@ export function Rotacion() {
         titulo="Rotación y retención"
         descripcion="Retiros voluntarios e involuntarios, causas y motivos declarados en la entrevista de retiro."
         acciones={
-          <Seleccion className="w-28" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">
+          <Seleccion className="w-28!" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">
             {[actual, actual - 1, actual - 2, actual - 3].map((a) => <option key={a} value={a}>{a}</option>)}
           </Seleccion>
         }

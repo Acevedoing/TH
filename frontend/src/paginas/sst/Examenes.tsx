@@ -176,7 +176,7 @@ export function Examenes() {
       <Tarjeta>
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
           <h2 className="text-sm font-semibold">Órdenes de examen</h2>
-          <Seleccion className="ml-auto w-40" value={estado} onChange={(e) => setEstado(e.target.value as EstadoOrden | "")} aria-label="Estado">
+          <Seleccion className="ml-auto! w-40!" value={estado} onChange={(e) => setEstado(e.target.value as EstadoOrden | "")} aria-label="Estado">
             <option value="ordenada">Pendientes</option>
             <option value="realizada">Realizadas</option>
             <option value="anulada">Anuladas</option>
@@ -194,7 +194,7 @@ export function Examenes() {
             { titulo: "Colaborador", celda: (o) => <><p className="font-medium">{o.colaborador_nombre}</p><p className="text-xs text-slate-500">{o.cargo_nombre}</p></> },
             { titulo: "Momento", celda: (o) => MOMENTOS[o.momento] },
             { titulo: "Exámenes", celda: (o) => <span className="text-xs">{o.examenes.join(", ")}{o.ips && <span className="block text-slate-500">{o.ips}</span>}</span> },
-            { titulo: "Orden", celda: (o) => <span className="text-xs">{fecha(o.fecha_orden)}{o.fecha_limite && <span className="block">límite {fecha(o.fecha_limite)}</span>}{o.vencida && <Insignia tono="peligro" className="mt-0.5">Vencida</Insignia>}</span> },
+            { titulo: "Orden", celda: (o) => <span className="text-xs">{fecha(o.fecha_orden)}{o.fecha_limite && <span className="block">límite {fecha(o.fecha_limite)}</span>}{o.vencida && <Insignia tono="peligro" className="mt-0.5!">Vencida</Insignia>}</span> },
             {
               titulo: "Resultado",
               celda: (o) => o.resultado ? (
@@ -217,8 +217,8 @@ export function Examenes() {
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva orden de examen" ancho="max-w-2xl"><NuevaOrden alCerrar={() => setNueva(false)} /></Dialogo>
-      <Dialogo abierto={!!resultado} alCambiar={() => setResultado(null)} titulo="Resultado del examen" descripcion={resultado ? `${resultado.colaborador_nombre} · ${MOMENTOS[resultado.momento]}` : undefined} ancho="max-w-2xl">
+      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva orden de examen" ancho="2xl"><NuevaOrden alCerrar={() => setNueva(false)} /></Dialogo>
+      <Dialogo abierto={!!resultado} alCambiar={() => setResultado(null)} titulo="Resultado del examen" descripcion={resultado ? `${resultado.colaborador_nombre} · ${MOMENTOS[resultado.momento]}` : undefined} ancho="2xl">
         {resultado && <RegistrarResultado orden={resultado} alCerrar={() => setResultado(null)} />}
       </Dialogo>
       {viendo && <LecturaSensible titulo={`Recomendaciones — ${viendo.colaborador_nombre}`} ruta={`/sst/examenes/${viendo.id}/recomendaciones`} alCerrar={() => setViendo(null)} mostrar={(d) => <p className="whitespace-pre-wrap">{d.recomendaciones ?? "Sin recomendaciones."}</p>} />}
@@ -269,7 +269,7 @@ export function Restricciones() {
     <Tarjeta>
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
         <p className="text-sm text-slate-600">La descripción es un dato de salud: se consulta con finalidad y queda registrada.</p>
-        <Seleccion className="ml-auto w-36" value={todas ? "todas" : "vigentes"} onChange={(e) => setTodas(e.target.value === "todas")} aria-label="Filtro">
+        <Seleccion className="ml-auto! w-36!" value={todas ? "todas" : "vigentes"} onChange={(e) => setTodas(e.target.value === "todas")} aria-label="Filtro">
           <option value="vigentes">Vigentes</option>
           <option value="todas">Todas</option>
         </Seleccion>
@@ -288,7 +288,7 @@ export function Restricciones() {
           { titulo: "", celda: (r) => puede("datos_sensibles:leer", "empresa") && <Boton tamano="sm" variante="secundario" onClick={() => setViendo(r)}><Eye className="size-4" /> Ver</Boton> },
         ]}
       />
-      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva restricción médica" ancho="max-w-2xl"><NuevaRestriccion alCerrar={() => setNueva(false)} /></Dialogo>
+      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva restricción médica" ancho="2xl"><NuevaRestriccion alCerrar={() => setNueva(false)} /></Dialogo>
       {viendo && (
         <LecturaSensible
           titulo={`Restricción — ${viendo.colaborador_nombre}`}

@@ -99,7 +99,7 @@ export function MiFormacion() {
         />
       </Tarjeta>
       <FormacionColaborador colaboradorId={me.colaborador_id} />
-      <Dialogo abierto={!!evaluando} alCambiar={() => setEvaluando(null)} titulo={evaluando?.momento === "pre" ? "Evaluación inicial" : "Evaluación final"} ancho="max-w-xl">
+      <Dialogo abierto={!!evaluando} alCambiar={() => setEvaluando(null)} titulo={evaluando?.momento === "pre" ? "Evaluación inicial" : "Evaluación final"} ancho="xl">
         {evaluando && <Evaluacion sesionId={evaluando.id} momento={evaluando.momento} alTerminar={() => setEvaluando(null)} />}
       </Dialogo>
     </>
@@ -137,7 +137,7 @@ export function RegistrarAsistencia() {
             <p className="text-sm font-medium text-slate-700">Firme para confirmar su asistencia</p>
             <PadFirma alCambiar={setFirma} />
             <AlertaError error={registrar.error} />
-            <Boton className="w-full" disabled={!firma} cargando={registrar.isPending} onClick={() => registrar.mutate(undefined, { onSuccess: setHecho })}>Registrar asistencia</Boton>
+            <Boton className="w-full!" disabled={!firma} cargando={registrar.isPending} onClick={() => registrar.mutate(undefined, { onSuccess: setHecho })}>Registrar asistencia</Boton>
           </div>
         )}
       </Tarjeta>
@@ -164,7 +164,7 @@ export function VerificarCertificado() {
       <div className="w-full max-w-md space-y-4">
         <div className="space-y-3"><LogoEccosis alto={40} /><h1 className="text-lg font-semibold">Verificación de certificados</h1></div>
         <form onSubmit={enviar} className="flex gap-2">
-          <Entrada placeholder="Código, p. ej. ABCD-EFGH-JKLM" value={codigo} onChange={(e) => setCodigo(e.target.value)} className="font-mono uppercase" />
+          <Entrada placeholder="Código, p. ej. ABCD-EFGH-JKLM" value={codigo} onChange={(e) => setCodigo(e.target.value)} className="font-mono! uppercase!" />
           <Boton type="submit">Verificar</Boton>
         </form>
         {v.isLoading && <Cargando />}

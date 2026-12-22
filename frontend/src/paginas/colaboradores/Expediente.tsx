@@ -161,7 +161,7 @@ function Seccion({ titulo, descripcion, c, ruta, campos, columnas, editable, vac
           },
         ]}
       />
-      <Dialogo abierto={!!editando} alCambiar={() => setEditando(null)} titulo={`${editando === "nuevo" ? "Agregar" : "Editar"} — ${titulo}`} ancho="max-w-2xl">
+      <Dialogo abierto={!!editando} alCambiar={() => setEditando(null)} titulo={`${editando === "nuevo" ? "Agregar" : "Editar"} — ${titulo}`} ancho="2xl">
         {editando && (
           <Formulario
             key={editando === "nuevo" ? "nuevo" : editando.id}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
-import { AlertaError, AreaTexto, Boton, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Boton, BotonAprobar, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { fecha, hoyISO } from "@/lib/formato";
@@ -143,7 +143,7 @@ export function TablaSolicitudes({ filas, cargando, decidir, mostrarColaborador 
               <div className="flex justify-end gap-1">
                 {decidir && s.estado === "pendiente" && s.colaborador_id !== me?.colaborador_id && (
                   <>
-                    <Boton tamano="sm" onClick={() => decision.mutate({ s, aprobar: true })}><Check /> Aprobar</Boton>
+                    <BotonAprobar tamano="sm" onClick={() => decision.mutate({ s, aprobar: true })}><Check /> Aprobar</BotonAprobar>
                     <Boton tamano="sm" variante="secundario" onClick={() => { setComentario(""); setRechazando(s); }}><X /> Rechazar</Boton>
                   </>
                 )}

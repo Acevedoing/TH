@@ -44,7 +44,7 @@ function Objetivos({ e }: { e: EvaluacionDetalle }) {
           <div className="flex items-center gap-2">
             <Boton tamano="sm" variante="secundario" onClick={() => setLista([...lista, { descripcion: "", indicador: "", meta: "", peso: 0 }])}><Plus className="size-4" /> Objetivo</Boton>
             <span className={`text-xs ${total === 100 ? "text-emerald-700" : "text-amber-700"}`}>Pesos: {total} % (deben sumar 100)</span>
-            <Boton tamano="sm" className="ml-auto" variante="secundario" onClick={() => setEditando(false)}>Cancelar</Boton>
+            <Boton tamano="sm" className="ml-auto!" variante="secundario" onClick={() => setEditando(false)}>Cancelar</Boton>
             <Boton tamano="sm" disabled={lista.length > 0 && total !== 100} cargando={guardar.isPending} onClick={() => guardar.mutate(undefined, { onSuccess: () => setEditando(false) })}>Guardar</Boton>
           </div>
           <AlertaError error={guardar.error} />
@@ -137,12 +137,12 @@ function Brecha({ b }: { b: BrechaDesempeno }) {
         <Insignia tono="exito">Convocado a {b.curso_nombre}</Insignia>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <Seleccion className="w-64" value={curso} onChange={(x) => setCurso(x.target.value)} aria-label="Curso sugerido"><option value="">Curso sugerido…</option>{cursos.data?.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Seleccion>
+          <Seleccion className="w-64!" value={curso} onChange={(x) => setCurso(x.target.value)} aria-label="Curso sugerido"><option value="">Curso sugerido…</option>{cursos.data?.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Seleccion>
           {curso !== (b.curso_sugerido_id ?? "") && <Boton tamano="sm" variante="secundario" cargando={asignar.isPending} onClick={() => asignar.mutate(undefined)}>Asignar curso</Boton>}
           {b.curso_sugerido_id && curso === b.curso_sugerido_id && (
             programadas.length ? (
               <>
-                <Seleccion className="w-56" value={sesion} onChange={(x) => setSesion(x.target.value)} aria-label="Sesión"><option value="">Sesión…</option>{programadas.map((s) => <option key={s.id} value={s.id}>{fecha(s.inicio.slice(0, 10))} · {s.lugar}</option>)}</Seleccion>
+                <Seleccion className="w-56!" value={sesion} onChange={(x) => setSesion(x.target.value)} aria-label="Sesión"><option value="">Sesión…</option>{programadas.map((s) => <option key={s.id} value={s.id}>{fecha(s.inicio.slice(0, 10))} · {s.lugar}</option>)}</Seleccion>
                 <Boton tamano="sm" disabled={!sesion} cargando={convocar.isPending} onClick={() => convocar.mutate(undefined)}>Convocar</Boton>
               </>
             ) : <span className="text-xs text-slate-500">No hay sesiones programadas de este curso: prográmela en Formación.</span>
@@ -252,7 +252,7 @@ export function DetalleEvaluacion() {
           {e.retroalimentacion && <Tarjeta className="p-4"><Dato titulo="Retroalimentación"><span className="whitespace-pre-wrap">{e.retroalimentacion}</span></Dato></Tarjeta>}
         </div>
       </div>
-      <Dialogo abierto={consolidando} alCambiar={setConsolidando} titulo="Consolidar evaluación" ancho="max-w-xl"><Consolidar e={e} alCerrar={() => setConsolidando(false)} /></Dialogo>
+      <Dialogo abierto={consolidando} alCambiar={setConsolidando} titulo="Consolidar evaluación" ancho="xl"><Consolidar e={e} alCerrar={() => setConsolidando(false)} /></Dialogo>
     </>
   );
 }

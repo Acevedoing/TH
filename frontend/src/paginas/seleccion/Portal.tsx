@@ -50,8 +50,7 @@ export function Empleos() {
         <h1 className="text-2xl font-semibold">Vacantes abiertas</h1>
         <p className="mb-5 text-slate-600">Conozca las oportunidades disponibles y postúlese en línea.</p>
         <div className="relative mb-4">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-slate-400" />
-          <Entrada className="pl-8" placeholder="Buscar por cargo, área o ciudad" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar vacantes" />
+          <Entrada antes={<Search className="size-4 text-slate-400" />} placeholder="Buscar por cargo, área o ciudad" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar vacantes" />
         </div>
         {lista.isLoading ? <Cargando /> : lista.error ? <p className="text-sm text-red-700">{(lista.error as Error).message}</p> : filtrados.length === 0 ? (
           <Tarjeta className="p-8 text-center text-slate-500">En este momento no hay vacantes abiertas{t ? " con esa búsqueda" : ""}.</Tarjeta>
@@ -147,9 +146,9 @@ function Formulario({ e }: { e: EmpleoPublico }) {
           <Casilla name="acepta_futuras" etiqueta="También autorizo conservar mi hoja de vida para tenerme en cuenta en futuras vacantes (opcional)." />
         </div>
         {error && <p className="rounded-md bg-red-50 p-2 text-sm text-red-700" role="alert">{error}</p>}
-        <Boton type="submit" cargando={enviando} className="w-full sm:w-auto">Enviar postulación</Boton>
+        <Boton type="submit" cargando={enviando} className="w-full! sm:w-auto!">Enviar postulación</Boton>
       </form>
-      <Dialogo abierto={verPolitica} alCambiar={setVerPolitica} titulo="Política de tratamiento de datos" ancho="max-w-2xl">
+      <Dialogo abierto={verPolitica} alCambiar={setVerPolitica} titulo="Política de tratamiento de datos" ancho="2xl">
         <p className="max-h-[60vh] overflow-y-auto whitespace-pre-line text-sm text-slate-700">{politica.data?.texto}</p>
       </Dialogo>
     </Tarjeta>

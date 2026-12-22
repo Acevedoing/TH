@@ -55,7 +55,7 @@ function Procesos({ tipo }: { tipo: TipoProceso }) {
         <p className="text-sm text-slate-600">
           {tipo === "onboarding" ? "Se crea solo al registrar un contrato." : "Se crea solo al terminar un contrato, con paz y salvo y entrevista de retiro."}
         </p>
-        <Seleccion className="ml-auto w-40" value={estado} onChange={(e) => setEstado(e.target.value as EstadoProceso | "")} aria-label="Estado">
+        <Seleccion className="ml-auto! w-40!" value={estado} onChange={(e) => setEstado(e.target.value as EstadoProceso | "")} aria-label="Estado">
           <option value="abierto">Abiertos</option>
           <option value="cerrado">Cerrados</option>
           <option value="cancelado">Cancelados</option>
@@ -73,7 +73,7 @@ function Procesos({ tipo }: { tipo: TipoProceso }) {
           { titulo: tipo === "onboarding" ? "Ingreso" : "Retiro", celda: (p) => fecha(p.fecha_evento) },
           { titulo: "Contrato", celda: (p) => <span className="font-mono text-xs">{p.contrato_numero}</span> },
           { titulo: "Avance", celda: (p) => <Avance valor={p.avance} /> },
-          { titulo: "Tareas", celda: (p) => <span className="text-xs">{p.tareas_hechas}/{p.tareas_total}{p.tareas_vencidas > 0 && p.estado === "abierto" && <Insignia tono="peligro" className="ml-2">{p.tareas_vencidas} vencidas</Insignia>}</span> },
+          { titulo: "Tareas", celda: (p) => <span className="text-xs">{p.tareas_hechas}/{p.tareas_total}{p.tareas_vencidas > 0 && p.estado === "abierto" && <Insignia tono="peligro" className="ml-2!">{p.tareas_vencidas} vencidas</Insignia>}</span> },
           { titulo: "Estado", celda: (p) => <EstadoProcesoInsignia estado={p.estado} /> },
         ]}
       />
@@ -149,7 +149,7 @@ function Plantillas() {
     <>
       <div className="mb-3 flex items-center gap-3">
         <p className="text-sm text-slate-600">Sin plantilla propia se usa la lista por defecto de la plataforma. La plantilla de un cargo prevalece sobre la general.</p>
-        <Boton className="ml-auto" onClick={() => setNueva(true)}><Plus className="size-4" /> Nueva plantilla</Boton>
+        <Boton className="ml-auto!" onClick={() => setNueva(true)}><Plus className="size-4" /> Nueva plantilla</Boton>
       </div>
       <AlertaError error={retirar.error} />
       <div className="grid gap-3 lg:grid-cols-2">
@@ -169,7 +169,7 @@ function Plantillas() {
         ))}
         {plantillas.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">La empresa aún no tiene plantillas propias.</Tarjeta>}
       </div>
-      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva plantilla" ancho="max-w-3xl">
+      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva plantilla" ancho="3xl">
         <NuevaPlantilla alCerrar={() => setNueva(false)} />
       </Dialogo>
     </>

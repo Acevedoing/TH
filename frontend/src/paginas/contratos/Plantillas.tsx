@@ -82,7 +82,7 @@ function SubirPlantilla({ anterior, alCerrar }: { anterior?: PlantillaDocumento;
         </Campo>
       </div>
       <Campo etiqueta="Archivo de Word" ayuda="Formato .docx sin macros, con los campos entre llaves dobles: {{nombre_completo}}.">
-        <Entrada type="file" required accept=".docx" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} className="h-auto py-1.5" />
+        <Entrada type="file" required accept=".docx" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} className="h-auto! py-1.5!" />
       </Campo>
       <AlertaError error={subir.error} />
       <PieFormulario>

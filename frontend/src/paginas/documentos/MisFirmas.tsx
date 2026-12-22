@@ -130,7 +130,7 @@ export function MisFirmas() {
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={!!firmando} alCambiar={() => setFirmando(null)} titulo="Firmar documento" ancho="max-w-xl">
+      <Dialogo abierto={!!firmando} alCambiar={() => setFirmando(null)} titulo="Firmar documento" ancho="xl">
         {firmando && <Firmar firma={firmando} alCerrar={() => setFirmando(null)} />}
       </Dialogo>
       <Dialogo abierto={!!rechazando} alCambiar={() => setRechazando(null)} titulo="Rechazar firma">
@@ -141,7 +141,7 @@ export function MisFirmas() {
           <Boton variante="peligro" disabled={motivo.length < 5} cargando={rechazar.isPending} onClick={() => rechazando && rechazar.mutate(rechazando, { onSuccess: () => setRechazando(null) })}>Rechazar</Boton>
         </PieFormulario>
       </Dialogo>
-      <Dialogo abierto={!!constancia} alCambiar={() => setConstancia(null)} titulo="Constancia de firma electrónica" ancho="max-w-2xl">
+      <Dialogo abierto={!!constancia} alCambiar={() => setConstancia(null)} titulo="Constancia de firma electrónica" ancho="2xl">
         {constancia && <VerConstancia firmaId={constancia} />}
       </Dialogo>
     </>

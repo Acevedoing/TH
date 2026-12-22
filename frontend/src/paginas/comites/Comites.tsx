@@ -85,7 +85,7 @@ function Elecciones({ comite, gestiona }: { comite: Comite; gestiona: boolean })
               <Boton tamano="sm" disabled={!e.candidatos.length} onClick={() => accion.mutate({ id: e.id, que: "abrir" })}>Abrir votación</Boton>
             </div>
           )}
-          {gestiona && e.estado === "votacion" && <Boton className="mt-2" tamano="sm" onClick={() => void confirmar({ titulo: "El escrutinio cierra la votación y posesiona a los elegidos. ¿Continuar?" }).then((ok) => ok && accion.mutate({ id: e.id, que: "escrutar" }))}>Escrutar</Boton>}
+          {gestiona && e.estado === "votacion" && <Boton className="mt-2!" tamano="sm" onClick={() => void confirmar({ titulo: "El escrutinio cierra la votación y posesiona a los elegidos. ¿Continuar?" }).then((ok) => ok && accion.mutate({ id: e.id, que: "escrutar" }))}>Escrutar</Boton>}
         </div>
       ))}
       <AlertaError error={inscribir.error ?? accion.error} />
@@ -121,7 +121,7 @@ function NuevaReunion({ comite, alCerrar }: { comite: Comite; alCerrar: () => vo
         <legend className="mb-1 text-sm font-medium">Asistentes</legend>
         <div className="grid gap-1 sm:grid-cols-2">{activos.map((m) => <Casilla key={m.id} etiqueta={`${m.colaborador_nombre} (${m.calidad})`} checked={asistentes.includes(m.id)} onChange={(e) => setAsistentes(e.target.checked ? [...asistentes, m.id] : asistentes.filter((x) => x !== m.id))} />)}</div>
       </fieldset>
-      <Campo etiqueta="Acta" ayuda={comite.tipo === "convivencia" ? "Confidencial: se guarda cifrada y solo la ve el comité." : "Se guarda cifrada."}><AreaTexto className="min-h-32" value={f.acta} onChange={(e) => setF({ ...f, acta: e.target.value })} /></Campo>
+      <Campo etiqueta="Acta" ayuda={comite.tipo === "convivencia" ? "Confidencial: se guarda cifrada y solo la ve el comité." : "Se guarda cifrada."}><AreaTexto className="min-h-32!" value={f.acta} onChange={(e) => setF({ ...f, acta: e.target.value })} /></Campo>
       <div className="space-y-2">
         {compromisos.map((c, i) => (
           <div key={i} className="grid grid-cols-[1fr_12rem_9rem] gap-2">
@@ -169,7 +169,7 @@ function Reuniones({ comite }: { comite: Comite }) {
         </details>
       ))}
       {lista.data?.length === 0 && <p className="text-sm text-slate-500">Sin reuniones registradas.</p>}
-      <Dialogo abierto={nueva} alCambiar={setNueva} titulo={`Reunión — ${comite.nombre}`} ancho="max-w-3xl"><NuevaReunion comite={comite} alCerrar={() => setNueva(false)} /></Dialogo>
+      <Dialogo abierto={nueva} alCambiar={setNueva} titulo={`Reunión — ${comite.nombre}`} ancho="3xl"><NuevaReunion comite={comite} alCerrar={() => setNueva(false)} /></Dialogo>
     </div>
   );
 }
@@ -216,14 +216,14 @@ function TarjetaComite({ comite }: { comite: Comite }) {
                 { titulo: "", celda: (m) => gestiona && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar a ${m.colaborador_nombre} del comité?`, peligro: true }).then((ok) => ok && retirar.mutate(m.id))}>Retirar</Boton> },
               ]}
             />
-            {gestiona && <Boton className="mt-2" tamano="sm" variante="secundario" onClick={() => setNuevo(true)}><Plus className="size-4" /> Miembro</Boton>}
+            {gestiona && <Boton className="mt-2!" tamano="sm" variante="secundario" onClick={() => setNuevo(true)}><Plus className="size-4" /> Miembro</Boton>}
             <AlertaError error={retirar.error} />
           </>
         )}
         {vista === "elecciones" && <Elecciones comite={comite} gestiona={gestiona} />}
         {vista === "reuniones" && veActas && <Reuniones comite={comite} />}
       </div>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo={`Miembro — ${comite.nombre}`} ancho="max-w-2xl"><NuevoMiembro comite={comite} alCerrar={() => setNuevo(false)} /></Dialogo>
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo={`Miembro — ${comite.nombre}`} ancho="2xl"><NuevoMiembro comite={comite} alCerrar={() => setNuevo(false)} /></Dialogo>
     </Tarjeta>
   );
 }
@@ -244,7 +244,7 @@ export function Comites() {
         {lista.data?.map((c) => <TarjetaComite key={c.id} comite={c} />)}
         {lista.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">No hay comités registrados.</Tarjeta>}
       </div>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo comité" ancho="max-w-xl"><NuevoComite alCerrar={() => setNuevo(false)} /></Dialogo>
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo comité" ancho="xl"><NuevoComite alCerrar={() => setNuevo(false)} /></Dialogo>
     </>
   );
 }
@@ -264,7 +264,7 @@ export function Votaciones() {
           <Tarjeta key={e.eleccion_id} className="p-4">
             <p className="font-medium">{e.comite_nombre}</p>
             <p className="text-sm text-slate-500">{e.candidatos.length} candidatos · cierra el {fecha(e.votacion_hasta)}</p>
-            {e.ya_voto ? <Insignia className="mt-3" tono="exito">Ya votó</Insignia> : <Boton className="mt-3" onClick={() => { setHecho(false); setVoto(""); setEleccion(e); }}><Vote className="size-4" /> Votar</Boton>}
+            {e.ya_voto ? <Insignia className="mt-3!" tono="exito">Ya votó</Insignia> : <Boton className="mt-3!" onClick={() => { setHecho(false); setVoto(""); setEleccion(e); }}><Vote className="size-4" /> Votar</Boton>}
           </Tarjeta>
         ))}
       </div>

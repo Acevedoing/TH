@@ -104,8 +104,8 @@ function PlanAnual() {
   return (
     <>
       <div className="mb-3 flex items-center gap-2">
-        <Seleccion className="w-28" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">{[actual + 1, actual, actual - 1].map((a) => <option key={a} value={a}>{a}</option>)}</Seleccion>
-        {plan && <Boton className="ml-auto" onClick={() => setNueva(true)}><Plus className="size-4" /> Programar actividad</Boton>}
+        <Seleccion className="w-28!" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">{[actual + 1, actual, actual - 1].map((a) => <option key={a} value={a}>{a}</option>)}</Seleccion>
+        {plan && <Boton className="ml-auto!" onClick={() => setNueva(true)}><Plus className="size-4" /> Programar actividad</Boton>}
       </div>
       {!plan ? (
         <Tarjeta className="flex flex-wrap items-end gap-3 p-4">
@@ -150,7 +150,7 @@ function PlanAnual() {
               ]}
             />
           </Tarjeta>
-          <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Programar actividad" ancho="max-w-2xl"><NuevaActividad plan={plan} alCerrar={() => setNueva(false)} /></Dialogo>
+          <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Programar actividad" ancho="2xl"><NuevaActividad plan={plan} alCerrar={() => setNueva(false)} /></Dialogo>
           <Dialogo abierto={!!asistencia} alCambiar={() => setAsistencia(null)} titulo={`Asistencia — ${asistencia?.nombre ?? ""}`}>{asistencia && <Asistencia actividad={asistencia} alCerrar={() => setAsistencia(null)} />}</Dialogo>
         </>
       )}
@@ -181,7 +181,7 @@ function Beneficios() {
           </div>
           <Casilla etiqueta="Constituye salario (CST art. 128)" disabled={nuevo.tipo === "auxilio_conectividad"} checked={nuevo.constituye_salario} onChange={(e) => setNuevo({ ...nuevo, constituye_salario: e.target.checked })} />
           <AlertaError error={crear.error} />
-          <Boton className="w-full" disabled={nuevo.nombre.length < 2} cargando={crear.isPending} onClick={() => crear.mutate(undefined, { onSuccess: () => setNuevo({ ...nuevo, nombre: "", valor: "" }) })}>Agregar</Boton>
+          <Boton className="w-full!" disabled={nuevo.nombre.length < 2} cargando={crear.isPending} onClick={() => crear.mutate(undefined, { onSuccess: () => setNuevo({ ...nuevo, nombre: "", valor: "" }) })}>Agregar</Boton>
         </div>
         <ul className="divide-y divide-slate-100 text-sm">
           {catalogo.data?.map((b) => (
@@ -207,12 +207,12 @@ function Beneficios() {
             { titulo: "Fecha", celda: (o) => fecha(o.fecha) },
             { titulo: "Colaborador", celda: (o) => o.colaborador_nombre },
             { titulo: "Beneficio", celda: (o) => <><p>{o.beneficio_nombre}</p><p className="text-xs text-slate-500">{o.motivo}</p></> },
-            { titulo: "Valor", celda: (o) => <span className="text-xs">{o.valor ? cop(o.valor) : "—"}{o.genera_novedad_prenomina && <Insignia className="ml-1" tono="info">Prenómina</Insignia>}</span> },
+            { titulo: "Valor", celda: (o) => <span className="text-xs">{o.valor ? cop(o.valor) : "—"}{o.genera_novedad_prenomina && <Insignia className="ml-1!" tono="info">Prenómina</Insignia>}</span> },
             { titulo: "", celda: (o) => o.anulado ? <Insignia>Anulado</Insignia> : <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Anular el beneficio otorgado?", peligro: true }).then((ok) => ok && anular.mutate(o.id))}>Anular</Boton> },
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={abierto} alCambiar={setAbierto} titulo="Otorgar beneficio" ancho="max-w-2xl">
+      <Dialogo abierto={abierto} alCambiar={setAbierto} titulo="Otorgar beneficio" ancho="2xl">
         <div className="grid gap-3 sm:grid-cols-2">
           <Campo etiqueta="Beneficio"><Seleccion value={otorgar.beneficio_id} onChange={(e) => setOtorgar({ ...otorgar, beneficio_id: e.target.value })}><option value="">Seleccione…</option>{catalogo.data?.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}</Seleccion></Campo>
           <Campo etiqueta="Colaborador"><SelectorColaborador value={otorgar.colaborador_id} onChange={(e) => setOtorgar({ ...otorgar, colaborador_id: e.target.value })} /></Campo>

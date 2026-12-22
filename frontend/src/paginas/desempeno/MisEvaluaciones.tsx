@@ -40,7 +40,7 @@ function Formulario({ m, alCerrar }: { m: MiEvaluacion; alCerrar: (enviado: bool
               </button>
             ))}
           </div>
-          <AreaTexto className="mt-2 min-h-12" placeholder="Comentario (opcional)" value={notas[c.id]?.comentario ?? ""} onChange={(e) => setNotas({ ...notas, [c.id]: { ...notas[c.id], comentario: e.target.value } })} />
+          <AreaTexto className="mt-2! min-h-12!" placeholder="Comentario (opcional)" value={notas[c.id]?.comentario ?? ""} onChange={(e) => setNotas({ ...notas, [c.id]: { ...notas[c.id], comentario: e.target.value } })} />
         </div>
       ))}
       <AlertaError error={enviar.error} />
@@ -72,7 +72,7 @@ export function MisEvaluaciones() {
               <p className="font-medium">{m.relacion === "auto" ? "Mi autoevaluación" : m.evaluado_nombre}</p>
               <p className="text-sm text-slate-500">{RELACION[m.relacion]} · {m.competencias.length} competencias</p>
               <p className="text-xs text-slate-500">{m.ciclo_nombre} · hasta {fecha(m.hasta)}</p>
-              <Boton className="mt-3" onClick={() => { setGracias(false); setAbierta(m); }}>Calificar</Boton>
+              <Boton className="mt-3!" onClick={() => { setGracias(false); setAbierta(m); }}>Calificar</Boton>
             </Tarjeta>
           ))}
         </div>
@@ -112,7 +112,7 @@ export function MisEvaluaciones() {
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={!!abierta} alCambiar={() => setAbierta(null)} titulo={abierta ? (abierta.relacion === "auto" ? "Mi autoevaluación" : `Evaluar a ${abierta.evaluado_nombre}`) : ""} descripcion={abierta ? `${abierta.ciclo_nombre} · escala 1 a ${abierta.escala_max}` : undefined} ancho="max-w-2xl">
+      <Dialogo abierto={!!abierta} alCambiar={() => setAbierta(null)} titulo={abierta ? (abierta.relacion === "auto" ? "Mi autoevaluación" : `Evaluar a ${abierta.evaluado_nombre}`) : ""} descripcion={abierta ? `${abierta.ciclo_nombre} · escala 1 a ${abierta.escala_max}` : undefined} ancho="2xl">
         {abierta && <Formulario m={abierta} alCerrar={(ok) => { setAbierta(null); setGracias(ok); }} />}
       </Dialogo>
     </>

@@ -89,7 +89,7 @@ function TarjetaReconocimiento({ r, moderar }: { r: Reconocimiento; moderar: boo
         <Iniciales nombre={r.para_nombre} />
         <div className="min-w-0 flex-1">
           <p className="text-sm"><span className="font-semibold">{r.de_nombre}</span> reconoció a <span className="font-semibold">{r.para_nombre}</span></p>
-          <p className="text-xs text-slate-500">{fecha(r.fecha)}{r.valor && <> · <Insignia tono="info" className="ml-1">{r.valor}</Insignia></>}{r.oculto && <Insignia tono="peligro" className="ml-1">Oculto</Insignia>}</p>
+          <p className="text-xs text-slate-500">{fecha(r.fecha)}{r.valor && <> · <Insignia tono="info" className="ml-1!">{r.valor}</Insignia></>}{r.oculto && <Insignia tono="peligro" className="ml-1!">Oculto</Insignia>}</p>
           <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{r.mensaje}</p>
           <div className="mt-3 flex items-center gap-2">
             <button

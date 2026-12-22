@@ -87,7 +87,7 @@ function EditorCurso({ curso, alCerrar }: { curso: Curso | null; alCerrar: () =>
                 {p.opciones.map((o, j) => (
                   <div key={j} className="flex items-center gap-2">
                     <input type="radio" name={`correcta-${i}`} className="accent-marca-700" checked={p.correcta === j} onChange={() => pregunta(i, { correcta: j })} aria-label="Respuesta correcta" />
-                    <Entrada className="h-8" placeholder={`Opción ${j + 1}`} value={o} onChange={(e) => pregunta(i, { opciones: p.opciones.map((x, k) => (k === j ? e.target.value : x)) })} />
+                    <Entrada className="h-8!" placeholder={`Opción ${j + 1}`} value={o} onChange={(e) => pregunta(i, { opciones: p.opciones.map((x, k) => (k === j ? e.target.value : x)) })} />
                   </div>
                 ))}
                 {p.opciones.length < 6 && <Boton tamano="sm" variante="fantasma" onClick={() => pregunta(i, { opciones: [...p.opciones, ""] })}>+ opción</Boton>}
@@ -123,7 +123,7 @@ function Cursos({ cursos }: { cursos: Curso[] | undefined }) {
           { titulo: "", className: "text-right", celda: (c) => <Boton tamano="icono" variante="fantasma" aria-label="Editar" onClick={() => setEditando(c)}><Pencil /></Boton> },
         ]}
       />
-      <Dialogo abierto={editando !== null} alCambiar={() => setEditando(null)} titulo={editando === "nuevo" ? "Nuevo curso" : "Editar curso"} ancho="max-w-2xl">
+      <Dialogo abierto={editando !== null} alCambiar={() => setEditando(null)} titulo={editando === "nuevo" ? "Nuevo curso" : "Editar curso"} ancho="2xl">
         {editando !== null && <EditorCurso curso={editando === "nuevo" ? null : editando} alCerrar={() => setEditando(null)} />}
       </Dialogo>
     </Tarjeta>
@@ -246,7 +246,7 @@ function Cumplimiento({ cursos }: { cursos: Curso[] | undefined }) {
             <Semaforo estado={e} /> <span className="text-xs text-slate-500">{conteo(e)}</span>
           </button>
         ))}
-        <Boton tamano="sm" variante="secundario" className="ml-auto" onClick={() => setExterno(true)}><Plus /> Certificado externo</Boton>
+        <Boton tamano="sm" variante="secundario" className="ml-auto!" onClick={() => setExterno(true)}><Plus /> Certificado externo</Boton>
       </div>
       <Tabla
         filas={filas}

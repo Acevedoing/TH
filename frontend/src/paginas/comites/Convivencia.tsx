@@ -26,7 +26,7 @@ function Actuacion({ caso, alCerrar }: { caso: CasoConvivencia; alCerrar: () => 
         <Campo etiqueta="Nuevo estado"><Seleccion value={f.estado} onChange={(e) => setF({ ...f, estado: e.target.value as EstadoCaso })}>{Object.entries(ESTADOS).filter(([k]) => k !== "recibido").map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seleccion></Campo>
         <Campo etiqueta="Fecha"><Entrada type="date" value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></Campo>
       </div>
-      <Campo etiqueta="Actuación"><AreaTexto className="min-h-28" value={f.actuacion} onChange={(e) => setF({ ...f, actuacion: e.target.value })} placeholder="Escucha a las partes, propuesta de acuerdo, seguimiento…" /></Campo>
+      <Campo etiqueta="Actuación"><AreaTexto className="min-h-28!" value={f.actuacion} onChange={(e) => setF({ ...f, actuacion: e.target.value })} placeholder="Escucha a las partes, propuesta de acuerdo, seguimiento…" /></Campo>
       {CERRADOS.includes(f.estado) && <p className="text-xs text-amber-800">Este estado cierra el caso.</p>}
       <AlertaError error={guardar.error} />
       <PieFormulario><Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton><Boton disabled={f.actuacion.length < 5} cargando={guardar.isPending} onClick={() => guardar.mutate(undefined, { onSuccess: alCerrar })}>Registrar</Boton></PieFormulario>
@@ -60,7 +60,7 @@ export function Convivencia() {
               <p className="font-mono text-sm font-medium">{c.radicado}</p>
               <Insignia tono={CERRADOS.includes(c.estado) ? "exito" : "info"}>{ESTADOS[c.estado]}</Insignia>
               <span className="text-xs text-slate-500">recibido {fecha(c.fecha_recepcion)}{c.fecha_cierre && ` · cerrado ${fecha(c.fecha_cierre)}`}</span>
-              {!CERRADOS.includes(c.estado) && <Boton className="ml-auto" tamano="sm" variante="secundario" onClick={() => setActuando(c)}>Registrar actuación</Boton>}
+              {!CERRADOS.includes(c.estado) && <Boton className="ml-auto!" tamano="sm" variante="secundario" onClick={() => setActuando(c)}>Registrar actuación</Boton>}
             </div>
             <p className="mt-2 text-sm"><b>Partes:</b> {c.partes}</p>
             <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{c.descripcion}</p>
@@ -69,16 +69,16 @@ export function Convivencia() {
         ))}
         {casos.data?.length === 0 && <Tarjeta className="flex items-center gap-2 p-5 text-sm text-slate-600"><Lock className="size-4" /> No hay casos radicados.</Tarjeta>}
       </div>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Radicar caso" descripcion="La descripción y las partes se guardan cifradas." ancho="max-w-2xl">
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Radicar caso" descripcion="La descripción y las partes se guardan cifradas." ancho="2xl">
         <div className="space-y-3">
           <Campo etiqueta="Fecha de recepción"><Entrada type="date" value={f.fecha_recepcion} onChange={(e) => setF({ ...f, fecha_recepcion: e.target.value })} /></Campo>
           <Campo etiqueta="Partes"><Entrada value={f.partes} onChange={(e) => setF({ ...f, partes: e.target.value })} /></Campo>
-          <Campo etiqueta="Descripción de los hechos"><AreaTexto className="min-h-32" value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} /></Campo>
+          <Campo etiqueta="Descripción de los hechos"><AreaTexto className="min-h-32!" value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} /></Campo>
           <AlertaError error={radicar.error} />
           <PieFormulario><Boton variante="secundario" onClick={() => setNuevo(false)}>Cancelar</Boton><Boton disabled={f.descripcion.length < 10 || f.partes.length < 3} cargando={radicar.isPending} onClick={() => radicar.mutate(undefined, { onSuccess: () => { setNuevo(false); setF({ fecha_recepcion: hoyISO(), descripcion: "", partes: "" }); } })}>Radicar</Boton></PieFormulario>
         </div>
       </Dialogo>
-      <Dialogo abierto={!!actuando} alCambiar={() => setActuando(null)} titulo={`Actuación — ${actuando?.radicado ?? ""}`} ancho="max-w-2xl">{actuando && <Actuacion caso={actuando} alCerrar={() => setActuando(null)} />}</Dialogo>
+      <Dialogo abierto={!!actuando} alCambiar={() => setActuando(null)} titulo={`Actuación — ${actuando?.radicado ?? ""}`} ancho="2xl">{actuando && <Actuacion caso={actuando} alCerrar={() => setActuando(null)} />}</Dialogo>
     </>
   );
 }

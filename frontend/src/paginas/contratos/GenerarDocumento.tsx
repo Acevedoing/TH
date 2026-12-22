@@ -78,7 +78,7 @@ function FormGenerar({ contrato, otrosies, alCerrar }: { contrato: Contrato; otr
           <legend className="text-sm font-semibold">Datos por completar</legend>
           {porCompletar.map((c) => (
             <Campo key={c.campo} etiqueta={c.descripcion} ayuda={c.campo.startsWith("otro_") ? undefined : "No está registrado: también puede agregarlo en la ficha o en el contrato."}>
-              <AreaTexto required rows={1} className="min-h-9" maxLength={5000} value={escritos[c.campo] ?? c.valor ?? ""} onChange={(e) => setEscritos({ ...escritos, [c.campo]: e.target.value })} />
+              <AreaTexto required rows={1} className="min-h-9!" maxLength={5000} value={escritos[c.campo] ?? c.valor ?? ""} onChange={(e) => setEscritos({ ...escritos, [c.campo]: e.target.value })} />
             </Campo>
           ))}
         </fieldset>
@@ -135,7 +135,7 @@ function FormArchivar({ documento, contrato, alCerrar }: { documento: DocumentoG
     >
       {manual && (
         <Campo etiqueta="Documento en PDF" ayuda="Este servidor no convierte a PDF: descargue el Word, guárdelo como PDF sin cambiarlo y súbalo aquí.">
-          <Entrada type="file" required accept="application/pdf" onChange={(e) => setPdf(e.target.files?.[0] ?? null)} className="h-auto py-1.5" />
+          <Entrada type="file" required accept="application/pdf" onChange={(e) => setPdf(e.target.files?.[0] ?? null)} className="h-auto! py-1.5!" />
         </Campo>
       )}
       <Casilla etiqueta={`Enviar a firma de ${contrato.colaborador_nombre ?? "la persona"}`} checked={firma} onChange={(e) => setFirma(e.target.checked)} />
@@ -210,7 +210,7 @@ export function DocumentosContrato({ contrato, otrosies }: { contrato: Contrato;
           },
         ]}
       />
-      <Dialogo abierto={generar} alCambiar={setGenerar} titulo="Generar documento" descripcion="Se llena con los datos registrados. Solo se piden los que falten." ancho="max-w-2xl">
+      <Dialogo abierto={generar} alCambiar={setGenerar} titulo="Generar documento" descripcion="Se llena con los datos registrados. Solo se piden los que falten." ancho="2xl">
         <FormGenerar contrato={contrato} otrosies={otrosies} alCerrar={() => setGenerar(false)} />
       </Dialogo>
       <Dialogo abierto={!!aArchivar} alCambiar={() => setAArchivar(null)} titulo="Pasar al expediente" descripcion="Revise antes el borrador: el documento queda en PDF en el expediente y ya no se puede descartar desde aquí.">

@@ -125,7 +125,7 @@ export function HabeasData() {
           },
         ]}
       />
-      <Dialogo abierto={politica} alCambiar={setPolitica} titulo="Nueva versión de la política" ancho="max-w-2xl">
+      <Dialogo abierto={politica} alCambiar={setPolitica} titulo="Nueva versión de la política" ancho="2xl">
         <NuevaPolitica alCerrar={() => setPolitica(false)} />
       </Dialogo>
       <Dialogo abierto={entidad} alCambiar={setEntidad} titulo="Nueva entidad">

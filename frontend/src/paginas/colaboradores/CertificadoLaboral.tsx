@@ -103,7 +103,7 @@ export function VerificarLaboral() {
       <div className="w-full max-w-md space-y-4">
         <div className="space-y-3"><LogoEccosis alto={40} /><h1 className="text-lg font-semibold">Verificación de certificados laborales</h1></div>
         <form onSubmit={enviar} className="flex gap-2">
-          <Entrada placeholder="Código, p. ej. ABCD-EFGH-JKLM" value={codigo} onChange={(e) => setCodigo(e.target.value)} className="font-mono uppercase" aria-label="Código de verificación" />
+          <Entrada placeholder="Código, p. ej. ABCD-EFGH-JKLM" value={codigo} onChange={(e) => setCodigo(e.target.value)} className="font-mono! uppercase!" aria-label="Código de verificación" />
           <Boton type="submit">Verificar</Boton>
         </form>
         {v.isLoading && <Cargando />}

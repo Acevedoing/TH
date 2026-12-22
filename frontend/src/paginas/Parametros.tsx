@@ -211,7 +211,7 @@ export function Parametros() {
               <Tarjeta>
                 <div className="flex flex-wrap items-end gap-3 border-b border-slate-100 p-3">
                   <Campo etiqueta="Año">
-                    <Entrada type="number" className="w-28" value={anio} onChange={(e) => setAnio(Number(e.target.value))} />
+                    <Entrada type="number" className="w-28!" value={anio} onChange={(e) => setAnio(Number(e.target.value))} />
                   </Campo>
                   {gestiona && <Boton tamano="sm" variante="secundario" cargando={generar.isPending} onClick={() => generar.mutate(undefined)}>Generar festivos del año</Boton>}
                 </div>
@@ -233,7 +233,7 @@ export function Parametros() {
           },
         ]}
       />
-      <Dialogo abierto={nuevaVigencia !== null} alCambiar={() => setNuevaVigencia(null)} titulo="Nueva vigencia" ancho="max-w-xl">
+      <Dialogo abierto={nuevaVigencia !== null} alCambiar={() => setNuevaVigencia(null)} titulo="Nueva vigencia" ancho="xl">
         {nuevaVigencia !== null && <NuevaVigencia codigo={nuevaVigencia} alCerrar={() => setNuevaVigencia(null)} />}
       </Dialogo>
       <Dialogo abierto={nuevoSmlmv} alCambiar={setNuevoSmlmv} titulo="Registrar SMLMV">

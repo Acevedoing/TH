@@ -104,7 +104,7 @@ export function ProveedorDialogos() {
     setPeticion(null);
   };
   return (
-    <Dialogo abierto={!!peticion} alCambiar={(abierto) => !abierto && terminar(null)} titulo={peticion?.titulo ?? ""} ancho="max-w-md">
+    <Dialogo abierto={!!peticion} alCambiar={(abierto) => !abierto && terminar(null)} titulo={peticion?.titulo ?? ""} ancho="md">
       {peticion && <Contenido key={peticion.titulo} p={peticion} alTerminar={terminar} />}
     </Dialogo>
   );

@@ -157,7 +157,7 @@ function Gestion() {
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo comunicado" ancho="max-w-2xl">{nuevo && <Publicar alCerrar={() => setNuevo(false)} />}</Dialogo>
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo comunicado" ancho="2xl">{nuevo && <Publicar alCerrar={() => setNuevo(false)} />}</Dialogo>
       <Dialogo abierto={!!detalle} alCambiar={(a) => !a && setDetalle(null)} titulo={detalle?.titulo ?? ""} descripcion="Personas de la audiencia que aún no lo leen o no lo confirman.">
         {detalle && <><p className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"><Users className="size-3.5" /> Audiencia: {detalle.audiencia} personas</p><Pendientes id={detalle.id} /></>}
       </Dialogo>

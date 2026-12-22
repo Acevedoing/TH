@@ -60,7 +60,7 @@ function EditorRoles({ roles, valor, alCambiar }: { roles: Rol[]; valor: Asignac
             {a && (
               <>
                 <Seleccion
-                  className="w-32"
+                  className="w-32!"
                   value={alcance}
                   onChange={(e) => actualizar(rol.codigo, { alcance: e.target.value as Alcance, alcance_ref_id: null })}
                   aria-label={`Alcance de ${rol.nombre}`}
@@ -73,7 +73,7 @@ function EditorRoles({ roles, valor, alCambiar }: { roles: Rol[]; valor: Asignac
                 </Seleccion>
                 {refs && (
                   <Seleccion
-                    className="w-44"
+                    className="w-44!"
                     value={a.alcance_ref_id ?? ""}
                     onChange={(e) => actualizar(rol.codigo, { alcance_ref_id: e.target.value || null })}
                     aria-label="Sede o área"
@@ -197,7 +197,7 @@ export function Usuarios() {
   const tablaUsuarios = (
     <Tarjeta>
       <div className="border-b border-slate-100 p-3">
-        <Entrada placeholder="Buscar por nombre o correo…" value={buscar} onChange={(e) => setBuscar(e.target.value)} className="max-w-sm" />
+        <Entrada placeholder="Buscar por nombre o correo…" value={buscar} onChange={(e) => setBuscar(e.target.value)} className="max-w-sm!" />
       </div>
       <AlertaError error={cambiarEstado.error} />
       <Tabla
@@ -277,10 +277,10 @@ export function Usuarios() {
         )}
       />
       <Pestanas pestanas={[{ id: "usuarios", titulo: "Usuarios", contenido: tablaUsuarios }, { id: "roles", titulo: "Roles y permisos", contenido: tablaRoles }]} />
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo usuario" ancho="max-w-2xl">
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo usuario" ancho="2xl">
         {roles.data && <NuevoUsuario roles={roles.data} alCerrar={() => setNuevo(false)} />}
       </Dialogo>
-      <Dialogo abierto={!!editando} alCambiar={() => setEditando(null)} titulo={`Roles de ${editando?.nombre ?? ""}`} ancho="max-w-2xl">
+      <Dialogo abierto={!!editando} alCambiar={() => setEditando(null)} titulo={`Roles de ${editando?.nombre ?? ""}`} ancho="2xl">
         {editando && roles.data && <EditarRoles usuario={editando} roles={roles.data} alCerrar={() => setEditando(null)} />}
       </Dialogo>
     </>

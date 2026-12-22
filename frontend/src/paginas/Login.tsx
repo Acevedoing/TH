@@ -53,7 +53,7 @@ export function Login() {
             />
           </Campo>
           <AlertaError error={error} />
-          <Boton type="submit" className="w-full" cargando={enviando}>
+          <Boton type="submit" className="w-full!" cargando={enviando}>
             Ingresar
           </Boton>
         </div>

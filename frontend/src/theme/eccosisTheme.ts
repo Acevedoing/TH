@@ -20,7 +20,7 @@ const eccosisBrand: BrandVariants = {
   160: "#EBF3FC", // tinte suave
 };
 
-const fontFamilyBase = '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif';
+const fontFamilyBase = '"Inter Variable", "Segoe UI", system-ui, sans-serif';
 
 export const eccosisLightTheme: Theme = {
   ...createLightTheme(eccosisBrand),

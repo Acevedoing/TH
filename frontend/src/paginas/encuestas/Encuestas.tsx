@@ -162,7 +162,7 @@ export function Encuestas() {
           },
         ]}
       />
-      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva encuesta desde plantilla" ancho="max-w-2xl">
+      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva encuesta desde plantilla" ancho="2xl">
         <NuevaEncuesta alCerrar={() => setNueva(false)} />
       </Dialogo>
       <Dialogo abierto={!!lanzando} alCambiar={() => setLanzando(null)} titulo={`Lanzar: ${lanzando?.nombre ?? ""}`}>

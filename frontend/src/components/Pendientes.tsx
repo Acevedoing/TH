@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { pedir } from "@/components/Dialogos";
-import { Boton, Cargando, Insignia } from "@/components/ui";
+import { Boton, BotonAprobar, Cargando, Insignia } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -66,10 +66,10 @@ function Fila({ p }: { p: Pendiente }) {
           {p.fecha && <>{p.detalle && " · "}{p.urgente ? "vence " : "hasta "}{fecha(p.fecha)}</>}
         </p>
       </Link>
-      {p.urgente && <Insignia tono="peligro" className="hidden sm:inline-flex">Urgente</Insignia>}
+      {p.urgente && <Insignia tono="peligro" className="hidden! sm:inline-flex!">Urgente</Insignia>}
       {p.acciones.includes("aprobar") ? (
         <div className="flex shrink-0 gap-1">
-          <Boton tamano="sm" title="Aprobar" aria-label={`Aprobar: ${p.titulo}`} cargando={decidir.isPending && decidir.variables === true} onClick={() => decidir.mutate(true)}><Check className="size-4" /><span className="hidden sm:inline">Aprobar</span></Boton>
+          <BotonAprobar tamano="sm" title="Aprobar" aria-label={`Aprobar: ${p.titulo}`} cargando={decidir.isPending && decidir.variables === true} onClick={() => decidir.mutate(true)}><Check className="size-4" /><span className="hidden sm:inline">Aprobar</span></BotonAprobar>
           <Boton tamano="sm" variante="secundario" title="Rechazar" aria-label={`Rechazar: ${p.titulo}`} onClick={() => decidir.mutate(false)}><X className="size-4" /></Boton>
         </div>
       ) : (

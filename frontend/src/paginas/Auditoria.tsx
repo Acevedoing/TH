@@ -40,7 +40,7 @@ export function Auditoria() {
       <Tarjeta>
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-3">
           <Entrada
-            className="max-w-xs"
+            className="max-w-xs!"
             placeholder="Tabla (p. ej. contratos.contrato)"
             value={tabla}
             onChange={(e) => {

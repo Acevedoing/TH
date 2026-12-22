@@ -102,14 +102,14 @@ export function MisEncuestas() {
               <p className="font-medium">{e.nombre}</p>
               <p className="text-sm text-slate-500">{e.preguntas.length} preguntas · cierra el {fecha(e.hasta)}</p>
               {e.anonima && <p className="mt-1 flex items-center gap-1 text-xs text-marca-800"><Lock className="size-3" /> Anónima</p>}
-              <Boton className="mt-3" onClick={() => { setGracias(false); setAbierta(e); }}>Responder</Boton>
+              <Boton className="mt-3!" onClick={() => { setGracias(false); setAbierta(e); }}>Responder</Boton>
             </Tarjeta>
           ))}
         </div>
       ) : (
         <Tarjeta className="p-5 text-sm text-slate-600">No tiene encuestas pendientes.</Tarjeta>
       )}
-      <Dialogo abierto={!!abierta} alCambiar={() => setAbierta(null)} titulo={abierta?.nombre ?? ""} descripcion={abierta?.descripcion ?? undefined} ancho="max-w-2xl">
+      <Dialogo abierto={!!abierta} alCambiar={() => setAbierta(null)} titulo={abierta?.nombre ?? ""} descripcion={abierta?.descripcion ?? undefined} ancho="2xl">
         {abierta && <Responder encuesta={abierta} alCerrar={(enviada) => { setAbierta(null); setGracias(enviada); }} />}
       </Dialogo>
     </>

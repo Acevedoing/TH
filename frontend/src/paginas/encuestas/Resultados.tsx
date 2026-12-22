@@ -88,7 +88,7 @@ export function ResultadosEncuesta() {
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-marca-100 bg-marca-50 p-3 text-sm text-marca-900">
           <Lock className="size-4" />
           <span>Anónima · {r.publicadas} respuestas publicadas{r.en_espera > 0 && `, ${r.en_espera} en espera de completar un lote de 5`} · grupos con menos de {a.umbral_minimo_reporte} respuestas no se muestran.</span>
-          <Seleccion className="ml-auto w-48 bg-white" value={segmento} onChange={(e) => setSegmento(e.target.value)} aria-label="Segmentar por">
+          <Seleccion className="ml-auto! w-48! bg-white!" value={segmento} onChange={(e) => setSegmento(e.target.value)} aria-label="Segmentar por">
             <option value="">Total</option>
             <option value="area">Por área</option>
             <option value="sede">Por sede</option>
@@ -109,7 +109,7 @@ export function ResultadosEncuesta() {
       ))}
       {!a.anonima && (
         <Tarjeta>
-          <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Respuestas individuales <Insignia className="ml-1">Identificada</Insignia></h2>
+          <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Respuestas individuales <Insignia className="ml-1!">Identificada</Insignia></h2>
           <Tabla
             filas={identificadas.data}
             cargando={identificadas.isLoading}

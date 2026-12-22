@@ -127,9 +127,9 @@ export function TableroAnaliticaPagina() {
             return <button key={nombre} onClick={() => setPeriodo([a, b])} aria-pressed={activo} className={cn("h-9 rounded-md border px-3 text-sm", activo ? "border-marca-600 bg-marca-50 font-medium text-marca-800" : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50")}>{nombre}</button>;
           })}
         </div>
-        <Entrada type="date" className="w-40" aria-label="Desde" value={periodo[0]} max={periodo[1]} onChange={(e) => setPeriodo([e.target.value, periodo[1]])} />
-        <Entrada type="date" className="w-40" aria-label="Hasta" value={periodo[1]} min={periodo[0]} onChange={(e) => setPeriodo([periodo[0], e.target.value])} />
-        <Seleccion className="w-52" aria-label="Área" value={area} onChange={(e) => setArea(e.target.value)}>
+        <Entrada type="date" className="w-40!" aria-label="Desde" value={periodo[0]} max={periodo[1]} onChange={(e) => setPeriodo([e.target.value, periodo[1]])} />
+        <Entrada type="date" className="w-40!" aria-label="Hasta" value={periodo[1]} min={periodo[0]} onChange={(e) => setPeriodo([periodo[0], e.target.value])} />
+        <Seleccion className="w-52!" aria-label="Área" value={area} onChange={(e) => setArea(e.target.value)}>
           <option value="">Todas las áreas</option>
           {areas.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
         </Seleccion>

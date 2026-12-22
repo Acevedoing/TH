@@ -71,7 +71,7 @@ function SubirDocumento({ colaboradorId, soloTitular, alCerrar }: { colaboradorI
         </Seleccion>
       </Campo>
       <Campo etiqueta="Archivo" ayuda="PDF, PNG o JPEG, máximo 10 MB. Se guarda cifrado.">
-        <Entrada type="file" required accept="application/pdf,image/png,image/jpeg" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} className="h-auto py-1.5" />
+        <Entrada type="file" required accept="application/pdf,image/png,image/jpeg" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} className="h-auto! py-1.5!" />
       </Campo>
       {tipo?.controla_vencimiento && (
         <Campo etiqueta="Vence el"><Entrada type="date" required value={vence} onChange={(e) => setVence(e.target.value)} /></Campo>
@@ -225,7 +225,7 @@ export function PanelDocumentos({ colaboradorId }: { colaboradorId: string }) {
       <Dialogo abierto={!!aFirma} alCambiar={() => setAFirma(null)} titulo="Solicitar firma electrónica">
         {aFirma && <SolicitarFirmas archivo={aFirma} colaboradorFijo={colaboradorId} alCerrar={() => setAFirma(null)} />}
       </Dialogo>
-      <Dialogo abierto={!!verFirmas} alCambiar={() => setVerFirmas(null)} titulo="Estado de las firmas" ancho="max-w-2xl">
+      <Dialogo abierto={!!verFirmas} alCambiar={() => setVerFirmas(null)} titulo="Estado de las firmas" ancho="2xl">
         {verFirmas && <FirmasDeArchivo archivo={verFirmas} />}
       </Dialogo>
     </Tarjeta>
@@ -319,10 +319,10 @@ export function Documentos() {
       <Dialogo abierto={subir} alCambiar={setSubir} titulo="Cargar documento de la empresa">
         <SubirDocumento alCerrar={() => setSubir(false)} />
       </Dialogo>
-      <Dialogo abierto={!!aFirma} alCambiar={() => setAFirma(null)} titulo="Enviar a firma" ancho="max-w-xl">
+      <Dialogo abierto={!!aFirma} alCambiar={() => setAFirma(null)} titulo="Enviar a firma" ancho="xl">
         {aFirma && <SolicitarFirmas archivo={aFirma} alCerrar={() => setAFirma(null)} />}
       </Dialogo>
-      <Dialogo abierto={!!verFirmas} alCambiar={() => setVerFirmas(null)} titulo="Seguimiento de firmas" ancho="max-w-2xl">
+      <Dialogo abierto={!!verFirmas} alCambiar={() => setVerFirmas(null)} titulo="Seguimiento de firmas" ancho="2xl">
         {verFirmas && <FirmasDeArchivo archivo={verFirmas} />}
       </Dialogo>
     </>

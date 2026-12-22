@@ -33,7 +33,7 @@ function Tarea({ t, abierto }: { t: TareaProceso; abierto: boolean }) {
         </p>
         <p className="text-xs text-slate-500">
           {AREAS[t.area_responsable]} · vence {fecha(t.vence_el)}
-          {vencida && <Insignia tono="peligro" className="ml-2">Vencida</Insignia>}
+          {vencida && <Insignia tono="peligro" className="ml-2!">Vencida</Insignia>}
           {t.completada_por_nombre && <> · {t.estado === "no_aplica" ? "marcada no aplica" : "hecha"} por {t.completada_por_nombre} el {fechaHora(t.completada_at)}</>}
         </p>
         {t.observacion && <p className="mt-0.5 text-xs text-slate-600">“{t.observacion}”</p>}
@@ -102,7 +102,7 @@ export function TarjetaPazSalvo({ paz, abierto, mostrarColaborador }: { paz: Paz
       {paz.pendientes.length > 0 && <ul className="mt-2 list-disc pl-5 text-xs text-amber-900">{paz.pendientes.map((p) => <li key={p}>{p}</li>)}</ul>}
       {paz.valor_descuento && <p className="mt-1 text-xs text-slate-600">Valor estimado: {cop(paz.valor_descuento)}</p>}
       {paz.aprobador_nombre && <p className="mt-1 text-xs text-slate-500">Firmó {paz.aprobador_nombre} · {fechaHora(paz.firmado_at)}</p>}
-      {abierto && paz.estado !== "aprobado" && <Boton className="mt-2" tamano="sm" variante="secundario" onClick={() => setFirmando(true)}>Firmar</Boton>}
+      {abierto && paz.estado !== "aprobado" && <Boton className="mt-2!" tamano="sm" variante="secundario" onClick={() => setFirmando(true)}>Firmar</Boton>}
       <Dialogo abierto={firmando} alCambiar={setFirmando} titulo={`Paz y salvo — ${AREAS[paz.area]}`}>
         <FirmarPaz paz={paz} alCerrar={() => setFirmando(false)} />
       </Dialogo>
@@ -223,7 +223,7 @@ export function DetalleProceso() {
             columnas={[
               { titulo: "Activo", celda: (a) => <><p>{a.descripcion}</p><p className="text-xs text-slate-500">{TIPOS_ACTIVO[a.tipo]}{a.serial && ` · ${a.serial}`}</p></> },
               { titulo: "Entregado", celda: (a) => fecha(a.entregado_el) },
-              { titulo: "Devolución", celda: (a) => a.devuelto_el ? <span className="text-xs">{fecha(a.devuelto_el)} · {a.estado_devolucion}</span> : abierto && retiro ? <Boton tamano="sm" variante="secundario" className="whitespace-nowrap" onClick={() => devolver.mutate(a.id)}>Recibir hoy</Boton> : <Insignia>En uso</Insignia> },
+              { titulo: "Devolución", celda: (a) => a.devuelto_el ? <span className="text-xs">{fecha(a.devuelto_el)} · {a.estado_devolucion}</span> : abierto && retiro ? <Boton tamano="sm" variante="secundario" className="whitespace-nowrap!" onClick={() => devolver.mutate(a.id)}>Recibir hoy</Boton> : <Insignia>En uso</Insignia> },
             ]}
           />
         </Tarjeta>
@@ -239,7 +239,7 @@ export function DetalleProceso() {
             columnas={[
               { titulo: "Sistema", celda: (a) => <><p>{a.sistema}</p>{a.usuario && <p className="font-mono text-xs text-slate-500">{a.usuario}</p>}</> },
               { titulo: "Otorgado", celda: (a) => fecha(a.otorgado_el) },
-              { titulo: "Bloqueo", celda: (a) => a.bloqueado_el ? <span className="text-xs">{fecha(a.bloqueado_el)}</span> : abierto && retiro ? <Boton tamano="sm" variante="peligro" className="whitespace-nowrap" onClick={() => bloquear.mutate(a.id)}>Bloquear hoy</Boton> : <Insignia tono="exito">Activo</Insignia> },
+              { titulo: "Bloqueo", celda: (a) => a.bloqueado_el ? <span className="text-xs">{fecha(a.bloqueado_el)}</span> : abierto && retiro ? <Boton tamano="sm" variante="peligro" className="whitespace-nowrap!" onClick={() => bloquear.mutate(a.id)}>Bloquear hoy</Boton> : <Insignia tono="exito">Activo</Insignia> },
             ]}
           />
         </Tarjeta>
@@ -248,7 +248,7 @@ export function DetalleProceso() {
       <Dialogo abierto={dialogo === "activo"} alCambiar={() => setDialogo(null)} titulo="Asignar activo">
         <NuevoActivo colaboradorId={p.colaborador_id} alCerrar={() => setDialogo(null)} />
       </Dialogo>
-      <Dialogo abierto={dialogo === "acceso"} alCambiar={() => setDialogo(null)} titulo="Registrar acceso" ancho="max-w-2xl">
+      <Dialogo abierto={dialogo === "acceso"} alCambiar={() => setDialogo(null)} titulo="Registrar acceso" ancho="2xl">
         <NuevoAcceso colaboradorId={p.colaborador_id} alCerrar={() => setDialogo(null)} />
       </Dialogo>
     </>

@@ -87,7 +87,7 @@ function Ciclos() {
     <>
       <div className="mb-3 flex items-center gap-3">
         <p className="text-sm text-slate-600">Cada evaluado se califica en las competencias de su cargo; el jefe fija y mide sus objetivos.</p>
-        <Boton className="ml-auto" onClick={() => setNuevo(true)}><Plus className="size-4" /> Nuevo ciclo</Boton>
+        <Boton className="ml-auto!" onClick={() => setNuevo(true)}><Plus className="size-4" /> Nuevo ciclo</Boton>
       </div>
       <AlertaError error={cerrar.error} />
       {lanzar.data && lanzar.data.omitidos.length > 0 && (
@@ -114,7 +114,7 @@ function Ciclos() {
         ))}
         {ciclos.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">Aún no hay ciclos de evaluación.</Tarjeta>}
       </div>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo ciclo de evaluación" ancho="max-w-2xl"><NuevoCiclo alCerrar={() => setNuevo(false)} /></Dialogo>
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo ciclo de evaluación" ancho="2xl"><NuevoCiclo alCerrar={() => setNuevo(false)} /></Dialogo>
       <Dialogo abierto={!!lanzando} alCambiar={() => setLanzando(null)} titulo={`Lanzar ${lanzando?.nombre ?? ""}`} descripcion="Se crea una evaluación por cada colaborador activo con jefe y competencias en su cargo.">
         <Campo etiqueta="Áreas (vacío: toda la empresa)">
           <div className="flex flex-wrap gap-1.5">

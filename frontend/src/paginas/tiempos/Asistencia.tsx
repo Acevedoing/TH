@@ -4,7 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { confirmar } from "@/components/Dialogos";
-import { AlertaError, Boton, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, Boton, BotonAprobar, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -74,11 +74,11 @@ export function Marcar() {
             <p className="text-sm text-slate-500">{estado.data?.dentro ? "Tiene una entrada abierta" : "No tiene una entrada abierta"}</p>
             <p className="mb-5 text-2xl font-semibold">Toca marcar {siguiente}</p>
             {punto && token ? (
-              <Boton className="h-14 w-full text-base" cargando={enviando === "qr"} onClick={() => void enviar("qr")}>
+              <Boton className="h-14! w-full! text-base!" cargando={enviando === "qr"} onClick={() => void enviar("qr")}>
                 <QrCode className="size-5" /> Marcar {siguiente} con el QR
               </Boton>
             ) : (
-              <Boton className="h-14 w-full text-base" cargando={enviando === "gps"} onClick={() => void enviar("gps")}>
+              <Boton className="h-14! w-full! text-base!" cargando={enviando === "gps"} onClick={() => void enviar("gps")}>
                 {siguiente === "entrada" ? <LogIn className="size-5" /> : <LogOut className="size-5" />} Marcar {siguiente} con mi ubicación
               </Boton>
             )}
@@ -177,7 +177,7 @@ function ListaJornadas() {
       <div className="mb-3 flex flex-wrap items-end gap-2">
         <Campo etiqueta="Desde"><Entrada type="date" value={desde} max={hasta} onChange={(e) => setDesde(e.target.value)} /></Campo>
         <Campo etiqueta="Hasta"><Entrada type="date" value={hasta} min={desde} max={hoyISO()} onChange={(e) => setHasta(e.target.value)} /></Campo>
-        {aprueba && <Boton className="ml-auto" variante="secundario" onClick={() => setManual(true)}><Plus className="size-4" /> Marca manual</Boton>}
+        {aprueba && <Boton className="ml-auto!" variante="secundario" onClick={() => setManual(true)}><Plus className="size-4" /> Marca manual</Boton>}
       </div>
       <AlertaError error={error ?? lista.error} />
       <Tarjeta>
@@ -203,7 +203,7 @@ function ListaJornadas() {
             },
             {
               titulo: "",
-              celda: (j) => aprueba && !j.aprobada && !j.incompleta && j.ordinarias !== null && j.colaborador_id !== me?.colaborador_id && <Boton tamano="sm" onClick={() => { setError(null); setAprobando(j); }}>Aprobar</Boton>,
+              celda: (j) => aprueba && !j.aprobada && !j.incompleta && j.ordinarias !== null && j.colaborador_id !== me?.colaborador_id && <BotonAprobar tamano="sm" onClick={() => { setError(null); setAprobando(j); }}>Aprobar</BotonAprobar>,
             },
           ]}
         />
@@ -222,9 +222,9 @@ function ListaJornadas() {
               {Number(aprobando.extra) > 0 ? (
                 <>
                   <Boton variante="secundario" disabled={enviando} onClick={() => void aprobar(aprobando, false)}>Solo la jornada ordinaria</Boton>
-                  <Boton cargando={enviando} onClick={() => void aprobar(aprobando, true)}>Autorizar horas extra</Boton>
+                  <BotonAprobar cargando={enviando} onClick={() => void aprobar(aprobando, true)}>Autorizar horas extra</BotonAprobar>
                 </>
-              ) : <Boton cargando={enviando} onClick={() => void aprobar(aprobando, true)}>Aprobar</Boton>}
+              ) : <BotonAprobar cargando={enviando} onClick={() => void aprobar(aprobando, true)}>Aprobar</BotonAprobar>}
             </PieFormulario>
           </div>
         )}
@@ -299,7 +299,7 @@ function Puntos() {
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo punto de marcación" ancho="max-w-xl">{nuevo && <NuevoPunto alCerrar={() => setNuevo(false)} />}</Dialogo>
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo punto de marcación" ancho="xl">{nuevo && <NuevoPunto alCerrar={() => setNuevo(false)} />}</Dialogo>
     </>
   );
 }

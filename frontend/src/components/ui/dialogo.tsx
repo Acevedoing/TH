@@ -1,0 +1,74 @@
+import { Button, Dialog, DialogBody, DialogContent, DialogSurface, DialogTitle, makeStyles, Tab, TabList, Text, tokens } from "@fluentui/react-components";
+import { DismissRegular } from "@fluentui/react-icons";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+
+const useEstilos = makeStyles({
+  superficie: { "@media (max-width: 479px)": { padding: "16px" } },
+  titulo: { fontFamily: "var(--font-titulo)", fontWeight: tokens.fontWeightBold, fontSize: tokens.fontSizeBase500 },
+  descripcion: { display: "block", marginBottom: "12px", color: tokens.colorNeutralForeground3 },
+  pestana: { whiteSpace: "nowrap", "@media (max-width: 1023px)": { minHeight: "44px" } },
+});
+
+const ANCHOS = { md: 448, lg: 512, xl: 576, "2xl": 672, "3xl": 768 } as const;
+
+export function Dialogo({
+  abierto,
+  alCambiar,
+  titulo,
+  descripcion,
+  children,
+  ancho = "lg",
+}: {
+  abierto: boolean;
+  alCambiar: (abierto: boolean) => void;
+  titulo: string;
+  descripcion?: string;
+  children: ReactNode;
+  ancho?: keyof typeof ANCHOS;
+}) {
+  const e = useEstilos();
+  const superficie = useRef<HTMLDivElement>(null);
+  // Fluent enfoca el primer elemento (el botón Cerrar); se respeta el que pidió autoFocus.
+  useEffect(() => {
+    if (abierto) superficie.current?.querySelector<HTMLElement>("[data-autofoco]")?.focus();
+  }, [abierto]);
+  return (
+    <Dialog open={abierto} onOpenChange={(_, d) => alCambiar(d.open)}>
+      <DialogSurface ref={superficie} className={e.superficie} style={{ maxWidth: ANCHOS[ancho] }}>
+        <DialogBody>
+          <DialogTitle className={e.titulo} action={<Button appearance="subtle" aria-label="Cerrar" icon={<DismissRegular />} onClick={() => alCambiar(false)} />}>
+            {titulo}
+          </DialogTitle>
+          <DialogContent>
+            {descripcion && <Text className={e.descripcion}>{descripcion}</Text>}
+            {children}
+          </DialogContent>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
+  );
+}
+
+export function Pestanas({ pestanas, inicial }: { pestanas: { id: string; titulo: string; contenido: ReactNode }[]; inicial?: string }) {
+  const e = useEstilos();
+  const base = useId();
+  const [elegida, setElegida] = useState(inicial ?? pestanas[0]?.id);
+  const actual = pestanas.find((p) => p.id === elegida) ?? pestanas[0];
+  if (!actual) return null;
+  return (
+    <>
+      <div className="mb-4 overflow-x-auto border-b border-[#e0e0e0]">
+        <TabList selectedValue={actual.id} onTabSelect={(_, d) => setElegida(String(d.value))}>
+          {pestanas.map((p) => (
+            <Tab key={p.id} id={`${base}-${p.id}`} value={p.id} className={e.pestana} aria-controls={p.id === actual.id ? `${base}-panel` : undefined}>
+              {p.titulo}
+            </Tab>
+          ))}
+        </TabList>
+      </div>
+      <div key={actual.id} role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-${actual.id}`}>
+        {actual.contenido}
+      </div>
+    </>
+  );
+}

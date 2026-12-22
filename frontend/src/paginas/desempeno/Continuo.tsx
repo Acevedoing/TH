@@ -75,7 +75,7 @@ function DetalleReunion({ r }: { r: ReunionUnoAUno }) {
                     <span className={cn(a.cumplido_el && "text-slate-400 line-through")}>{a.descripcion}</span>
                     <span className="block text-xs text-slate-500">
                       {nombres[a.responsable_id]}{a.fecha_limite && ` · hasta ${fecha(a.fecha_limite)}`}
-                      {vencido && <Insignia tono="peligro" className="ml-1">Vencido</Insignia>}
+                      {vencido && <Insignia tono="peligro" className="ml-1!">Vencido</Insignia>}
                     </span>
                   </span>
                 </li>
@@ -254,7 +254,7 @@ function Solicitudes() {
           ))}
         </div>
       )}
-      <Dialogo abierto={!!respondiendo} alCambiar={(a) => !a && setRespondiendo(null)} titulo="Responder solicitud" ancho="max-w-xl">
+      <Dialogo abierto={!!respondiendo} alCambiar={(a) => !a && setRespondiendo(null)} titulo="Responder solicitud" ancho="xl">
         {respondiendo && <Dar para={respondiendo.solicitante_id} solicitud={respondiendo} alTerminar={() => setRespondiendo(null)} />}
       </Dialogo>
     </>

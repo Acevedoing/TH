@@ -81,10 +81,10 @@ function Diagnostico() {
   return (
     <>
       <div className="mb-3 flex flex-wrap gap-2">
-        <Seleccion className="min-w-64 flex-1" value={actual} onChange={(e) => setAplicacion(e.target.value)} aria-label="Encuesta aplicada">
+        <Seleccion className="min-w-64! flex-1!" value={actual} onChange={(e) => setAplicacion(e.target.value)} aria-label="Encuesta aplicada">
           {anonimas.map((a) => <option key={a.id} value={a.id}>{a.encuesta_nombre} · {fecha(a.desde)} – {fecha(a.hasta)}</option>)}
         </Seleccion>
-        <Seleccion className="w-48" value={segmentar} onChange={(e) => setSegmentar(e.target.value)} aria-label="Segmentar">
+        <Seleccion className="w-48!" value={segmentar} onChange={(e) => setSegmentar(e.target.value)} aria-label="Segmentar">
           {Object.entries(SEGMENTOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </Seleccion>
       </div>
@@ -104,7 +104,7 @@ function Diagnostico() {
         )}
         <p className="mt-3 text-xs text-slate-400">En ámbar, las dimensiones por debajo de 60 % favorable (referencia sugerida para priorizar).</p>
       </Tarjeta>
-      <Dialogo abierto={!!elegida} alCambiar={(a) => !a && setElegida(null)} titulo="Nuevo plan de acción" ancho="max-w-xl">
+      <Dialogo abierto={!!elegida} alCambiar={(a) => !a && setElegida(null)} titulo="Nuevo plan de acción" ancho="xl">
         {elegida && <NuevoPlan aplicacionId={actual} d={elegida} segmentarPor={segmentar} alCerrar={() => setElegida(null)} />}
       </Dialogo>
     </>

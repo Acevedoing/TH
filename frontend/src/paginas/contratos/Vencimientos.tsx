@@ -51,7 +51,7 @@ export function Vencimientos() {
             { titulo: "Límite de preaviso", celda: (a) => fecha(a.fecha_limite_preaviso) },
             { titulo: "Prórrogas", className: "text-center", celda: (a) => a.prorrogas_realizadas },
             { titulo: "Estado", celda: (a) => semaforo(a, hoy) },
-            { titulo: "Acción sugerida", celda: (a) => (<><p className="text-xs">{a.accion_sugerida}</p>{a.sin_preaviso_pasaria_a_indefinido && <Insignia tono="aviso" className="mt-1">Tope de 4 años</Insignia>}</>) },
+            { titulo: "Acción sugerida", celda: (a) => (<><p className="text-xs">{a.accion_sugerida}</p>{a.sin_preaviso_pasaria_a_indefinido && <Insignia tono="aviso" className="mt-1!">Tope de 4 años</Insignia>}</>) },
           ]}
         />
       </Tarjeta>

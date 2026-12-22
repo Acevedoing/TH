@@ -209,7 +209,7 @@ export function DetalleContrato() {
         </FormAccion>
       </Dialogo>
 
-      <Dialogo abierto={accion === "otrosi"} alCambiar={cerrar} titulo="Otrosí" descripcion="Solo se envían los campos que cambian. Las condiciones se vuelven a validar contra la norma vigente." ancho="max-w-2xl">
+      <Dialogo abierto={accion === "otrosi"} alCambiar={cerrar} titulo="Otrosí" descripcion="Solo se envían los campos que cambian. Las condiciones se vuelven a validar contra la norma vigente." ancho="2xl">
         <FormAccion
           ruta="otrosies"
           exito="Otrosí registrado"

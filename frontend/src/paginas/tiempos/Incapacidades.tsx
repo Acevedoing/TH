@@ -129,7 +129,7 @@ export function Incapacidades() {
               titulo: "Cobro",
               celda: (i) =>
                 gestiona && !i.anulada ? (
-                  <Seleccion className="h-8 w-32 text-xs" value={i.estado_cobro} onChange={(e) => gestionar.mutate({ i, estado_cobro: e.target.value })} aria-label="Estado de cobro">
+                  <Seleccion className="h-8! w-32! text-xs!" value={i.estado_cobro} onChange={(e) => gestionar.mutate({ i, estado_cobro: e.target.value })} aria-label="Estado de cobro">
                     {Object.entries(COBRO).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
                   </Seleccion>
                 ) : (
@@ -140,7 +140,7 @@ export function Incapacidades() {
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Registrar incapacidad" ancho="max-w-2xl">
+      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Registrar incapacidad" ancho="2xl">
         <RegistrarIncapacidad previas={lista.data ?? []} alCerrar={() => setNueva(false)} />
       </Dialogo>
     </>

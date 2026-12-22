@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-titulo: "Plus Jakarta Sans Variable", "Segoe UI", system-ui, sans-serif;
 
   /* Azul ECCOSIS: mismos tonos que src/theme/eccosisTheme.ts */
   --color-marca-50: #ebf3fc;
@@ -29,3 +30,6 @@
 @media (max-width: 1023px) {
   input, select, textarea { font-size: 16px !important; }
 }
+
+/* Títulos de página en Plus Jakarta Sans; los de tarjetas y secciones quedan en Inter. */
+h1 { font-family: var(--font-titulo); font-weight: 700 !important; letter-spacing: -0.01em; }

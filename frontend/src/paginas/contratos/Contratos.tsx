@@ -43,13 +43,13 @@ export function Contratos() {
       />
       <Tarjeta>
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-3">
-          <Seleccion className="w-40" value={estado} onChange={(e) => setEstado(e.target.value)} aria-label="Estado">
+          <Seleccion className="w-40!" value={estado} onChange={(e) => setEstado(e.target.value)} aria-label="Estado">
             <option value="">Todos</option>
             <option value="vigente">Vigentes</option>
             <option value="terminado">Terminados</option>
             <option value="anulado">Anulados</option>
           </Seleccion>
-          <Seleccion className="w-48" value={tipo} onChange={(e) => setTipo(e.target.value)} aria-label="Tipo">
+          <Seleccion className="w-48!" value={tipo} onChange={(e) => setTipo(e.target.value)} aria-label="Tipo">
             <option value="">Todos los tipos</option>
             {TIPOS_CONTRATO.map((t) => <option key={t} value={t}>{ETIQUETAS[t]}</option>)}
           </Seleccion>
@@ -72,10 +72,10 @@ export function Contratos() {
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={lote} alCambiar={setLote} titulo="Generar documentos para varias personas" descripcion="Crea un borrador por contrato vigente. Cada uno se revisa y se envía a firma desde su contrato." ancho="max-w-2xl">
+      <Dialogo abierto={lote} alCambiar={setLote} titulo="Generar documentos para varias personas" descripcion="Crea un borrador por contrato vigente. Cada uno se revisa y se envía a firma desde su contrato." ancho="2xl">
         <GenerarLote alCerrar={() => setLote(false)} />
       </Dialogo>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo contrato" ancho="max-w-3xl">
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo contrato" ancho="3xl">
         <NuevoContrato alCerrar={() => setNuevo(false)} />
       </Dialogo>
     </>

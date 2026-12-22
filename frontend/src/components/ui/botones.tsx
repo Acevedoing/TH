@@ -1,0 +1,75 @@
+import { Button, makeStyles, mergeClasses, Spinner, tokens } from "@fluentui/react-components";
+import { forwardRef, type ComponentProps } from "react";
+
+const MOVIL = "@media (max-width: 1023px)";
+
+const useEstilos = makeStyles({
+  base: {
+    flexShrink: 0,
+    columnGap: "6px",
+    fontWeight: tokens.fontWeightMedium,
+    whiteSpace: "nowrap",
+    "& svg": { width: "16px", height: "16px", flexShrink: 0 },
+    // Área táctil mínima en el celular.
+    [MOVIL]: { minHeight: "44px" },
+  },
+  md: { minWidth: "72px" },
+  sm: { minWidth: "auto", minHeight: "28px", fontWeight: tokens.fontWeightMedium },
+  icono: { minWidth: "32px", minHeight: "32px", padding: "0", [MOVIL]: { minWidth: "44px" } },
+  peligro: {
+    color: tokens.colorNeutralForegroundOnBrand,
+    backgroundColor: "#B10E1C",
+    ":hover": { color: tokens.colorNeutralForegroundOnBrand, backgroundColor: "#960B18" },
+    ":hover:active": { color: tokens.colorNeutralForegroundOnBrand, backgroundColor: "#6E0811" },
+  },
+  aprobar: {
+    color: "#FFFFFF",
+    backgroundColor: "#007A3D",
+    ":hover": { color: "#FFFFFF", backgroundColor: "#006632" },
+    ":hover:active": { color: "#FFFFFF", backgroundColor: "#005228" },
+  },
+});
+
+const APARIENCIA = { primario: "primary", secundario: "secondary", fantasma: "subtle", peligro: "primary", aprobar: "primary" } as const;
+
+export interface BotonProps extends Omit<ComponentProps<"button">, "ref"> {
+  /** `aprobar` (verde) es exclusivo de aprobar permisos, vacaciones, jornadas o nómina: use BotonAprobar. */
+  variante?: keyof typeof APARIENCIA;
+  tamano?: "md" | "sm" | "icono";
+  cargando?: boolean;
+}
+
+export const Boton = forwardRef<HTMLButtonElement, BotonProps>(
+  ({ className, variante = "primario", tamano = "md", cargando, children, disabled, type = "submit", autoFocus, ...props }, ref) => {
+    const e = useEstilos();
+    const inactivo = disabled || cargando;
+    return (
+      <Button
+        ref={ref}
+        // Como en HTML: dentro de un formulario envía, salvo que se indique type="button".
+        type={type}
+        appearance={APARIENCIA[variante]}
+        size={tamano === "sm" ? "small" : "medium"}
+        disabled={inactivo}
+        autoFocus={autoFocus}
+        data-autofoco={autoFocus || undefined}
+        className={mergeClasses(
+          tamano === "md" && e.md,
+          e.base,
+          tamano === "sm" && e.sm,
+          tamano === "icono" && e.icono,
+          !inactivo && variante === "peligro" && e.peligro,
+          !inactivo && variante === "aprobar" && e.aprobar,
+          className,
+        )}
+        {...props}
+      >
+        {cargando && <Spinner size="extra-tiny" aria-hidden />}
+        {children}
+      </Button>
+    );
+  },
+);
+
+/** Botón verde para aprobar permisos, vacaciones, jornadas o nómina. */
+export const BotonAprobar = forwardRef<HTMLButtonElement, Omit<BotonProps, "variante">>((props, ref) => <Boton ref={ref} variante="aprobar" {...props} />);

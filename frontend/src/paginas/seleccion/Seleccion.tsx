@@ -119,7 +119,7 @@ export function Vacantes() {
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva vacante" ancho="max-w-2xl">{nueva && <NuevaVacante alCerrar={() => setNueva(false)} />}</Dialogo>
+      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva vacante" ancho="2xl">{nueva && <NuevaVacante alCerrar={() => setNueva(false)} />}</Dialogo>
     </>
   );
 }
@@ -334,7 +334,7 @@ export function DetalleVacante() {
           )}
         </div>
       )}
-      <Dialogo abierto={!!abierta} alCambiar={(a) => !a && setAbierta(null)} titulo={abierta?.nombre ?? ""} descripcion={abierta ? `Postulación a «${vac.titulo}»` : undefined} ancho="max-w-2xl">
+      <Dialogo abierto={!!abierta} alCambiar={(a) => !a && setAbierta(null)} titulo={abierta?.nombre ?? ""} descripcion={abierta ? `Postulación a «${vac.titulo}»` : undefined} ancho="2xl">
         {abierta && <DetalleCandidato id={abierta.id} v={vac} alCerrar={() => setAbierta(null)} />}
       </Dialogo>
     </>

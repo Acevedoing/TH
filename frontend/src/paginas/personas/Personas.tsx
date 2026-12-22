@@ -187,10 +187,9 @@ export function Directorio() {
       />
       <div className="mb-4 flex flex-wrap gap-2">
         <div className="relative min-w-60 flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-slate-400" />
-          <Entrada className="pl-8" placeholder="Buscar por nombre, cargo, área o sede" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar en el directorio" />
+          <Entrada antes={<Search className="size-4 text-slate-400" />} placeholder="Buscar por nombre, cargo, área o sede" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar en el directorio" />
         </div>
-        <Seleccion className="w-56" value={area} onChange={(e) => setArea(e.target.value)} aria-label="Área">
+        <Seleccion className="w-56!" value={area} onChange={(e) => setArea(e.target.value)} aria-label="Área">
           <option value="">Todas las áreas</option>
           {areas.map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}
         </Seleccion>

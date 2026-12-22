@@ -45,7 +45,7 @@ function EntregarDotacion({ fila, periodo, alCerrar }: { fila: Fila; periodo: Pe
         {fila.elementos.map((e) => (
           <li key={e.elemento_id} className="flex items-center gap-3 px-3 py-2 text-sm">
             <span className="flex-1">{e.cantidad} × {e.nombre}</span>
-            {e.requiere_talla && <Entrada className="w-24" placeholder="Talla" value={tallas[e.elemento_id] ?? ""} onChange={(x) => setTallas({ ...tallas, [e.elemento_id]: x.target.value })} aria-label={`Talla de ${e.nombre}`} />}
+            {e.requiere_talla && <Entrada className="w-24!" placeholder="Talla" value={tallas[e.elemento_id] ?? ""} onChange={(x) => setTallas({ ...tallas, [e.elemento_id]: x.target.value })} aria-label={`Talla de ${e.nombre}`} />}
           </li>
         ))}
       </ul>
@@ -82,10 +82,10 @@ function Periodo() {
           <h2 className="text-sm font-semibold">Entrega de dotación de ley</h2>
           {p && <p className="text-xs text-slate-500">Fecha límite {fecha(p.fecha_limite)} · tope {cop(p.tope_salarial)} · {p.entregados} de {p.elegibles} con derecho ya la recibieron</p>}
         </div>
-        <Seleccion className="ml-auto w-24" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">
+        <Seleccion className="ml-auto! w-24!" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">
           {[anioActual + 1, anioActual, anioActual - 1].map((a) => <option key={a} value={a}>{a}</option>)}
         </Seleccion>
-        <Seleccion className="w-44" value={numero} onChange={(e) => setNumero(Number(e.target.value))} aria-label="Entrega">
+        <Seleccion className="w-44!" value={numero} onChange={(e) => setNumero(Number(e.target.value))} aria-label="Entrega">
           {(p?.fechas ?? [`${anio}-04-30`, `${anio}-08-31`, `${anio}-12-20`]).map((f, i) => <option key={f} value={i + 1}>Entrega {i + 1} · {fecha(f)}</option>)}
         </Seleccion>
       </div>
@@ -184,7 +184,7 @@ function Catalogo() {
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo elemento" ancho="max-w-2xl"><NuevoElemento alCerrar={() => setNuevo(false)} /></Dialogo>
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo elemento" ancho="2xl"><NuevoElemento alCerrar={() => setNuevo(false)} /></Dialogo>
     </div>
   );
 }
@@ -233,7 +233,7 @@ function Entregas() {
           { titulo: "Reposición", celda: (e) => e.proxima_reposicion ? <span className={e.proxima_reposicion < hoyISO() ? "text-xs text-red-600" : "text-xs"}>{fecha(e.proxima_reposicion)}</span> : "—" },
         ]}
       />
-      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Entrega de elemento de protección" ancho="max-w-2xl"><EntregaEpp alCerrar={() => setNueva(false)} /></Dialogo>
+      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Entrega de elemento de protección" ancho="2xl"><EntregaEpp alCerrar={() => setNueva(false)} /></Dialogo>
     </Tarjeta>
   );
 }

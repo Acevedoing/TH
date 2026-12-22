@@ -111,7 +111,7 @@ export function Colaboradores() {
       <Tarjeta>
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-3">
           <Entrada
-            className="max-w-sm"
+            className="max-w-sm!"
             placeholder="Nombre o número de documento exacto…"
             value={buscar}
             onChange={(e) => {
@@ -119,7 +119,7 @@ export function Colaboradores() {
               setPagina(1);
             }}
           />
-          <Seleccion className="w-40" value={estado} onChange={(e) => { setEstado(e.target.value); setPagina(1); }} aria-label="Estado">
+          <Seleccion className="w-40!" value={estado} onChange={(e) => { setEstado(e.target.value); setPagina(1); }} aria-label="Estado">
             <option value="">Todos los estados</option>
             <option value="activo">Activos</option>
             <option value="aspirante">Aspirantes</option>
@@ -144,7 +144,7 @@ export function Colaboradores() {
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo colaborador" descripcion="Queda como aspirante hasta que se le cree un contrato." ancho="max-w-2xl">
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo colaborador" descripcion="Queda como aspirante hasta que se le cree un contrato." ancho="2xl">
         <NuevoColaborador alCerrar={() => setNuevo(false)} />
       </Dialogo>
     </>
