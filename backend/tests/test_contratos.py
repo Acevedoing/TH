@@ -26,7 +26,7 @@ async def test_validaciones_normativas(cliente, admin):
 async def test_sin_smlmv_del_anio_no_se_contrata(cliente, admin):
     est = await estructura(cliente, admin)
     c = await colaborador(cliente, admin, est["empresa"])
-    r = await contrato(cliente, admin, est, c["id"], esperado=422, fecha_inicio="2027-01-10")
+    r = await contrato(cliente, admin, est, c["id"], esperado=422, fecha_inicio="2045-01-10")
     assert r["error"]["codigo"] == "smlmv_no_registrado"
 
 

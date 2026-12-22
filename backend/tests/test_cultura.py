@@ -104,9 +104,10 @@ async def test_reconocimientos_comunicados_y_aniversarios(cliente, admin):
     await post(cliente, f"{C}/comunicados", {"empresa_id": e, "titulo": "Hola a todos", "cuerpo": "Bienvenidos al portal"}, trabajador, 403)  # fmt: skip
 
     # Aniversarios laborales (los cumpleaños no se publican).
-    anio_pasado = HOY.year - 1
+    # El año se resta del aniversario, no de hoy: a fin de diciembre los próximos caen en el año siguiente.
+    aniversario = HOY + timedelta(days=10)
     veterano = await colaborador(cliente, admin, e)
-    inicio = (HOY + timedelta(days=10)).replace(year=anio_pasado)
+    inicio = aniversario.replace(year=aniversario.year - 1, day=min(aniversario.day, 28))
     await contrato(cliente, admin, est, veterano["id"], fecha_inicio=inicio.isoformat(), horas_semanales="42")
     fiestas = (await cliente.get(f"{C}/celebraciones", headers=trabajador)).json()
     assert [(f["colaborador_id"], f["anios"]) for f in fiestas] == [(veterano["id"], 1)]

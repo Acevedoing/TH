@@ -100,7 +100,7 @@ async def test_alertas_de_cultura_asistencia_y_seleccion(cliente, admin, base_da
     from uuid import UUID
 
     from app.modules.encuestas.models import AccionPlan, Aplicacion, Encuesta, PlanAccion, TipoEncuesta
-    from tests.test_asistencia import MIERCOLES, _manual
+    from tests.test_asistencia import DIA, _manual
     from tests.test_inicio import _equipo
     from tests.test_seleccion import _formulario, _hv
 
@@ -115,8 +115,8 @@ async def test_alertas_de_cultura_asistencia_y_seleccion(cliente, admin, base_da
     await post(cliente, f"/api/v1/desempeno/uno-a-uno/{r['id']}/acuerdos", {"descripcion": "Entregar el informe", "responsable": "colaborador",
                                                                             "fecha_limite": (hoy - timedelta(days=2)).isoformat()}, lider)  # fmt: skip
     # Jornada con 1,6 h de más sin aprobar: le llega al jefe inmediato.
-    await _manual(cliente, lider, c["id"], "entrada", f"{MIERCOLES.isoformat()}T07:00:00")
-    await _manual(cliente, lider, c["id"], "salida", f"{MIERCOLES.isoformat()}T17:00:00")
+    await _manual(cliente, lider, c["id"], "entrada", f"{DIA.isoformat()}T07:00:00")
+    await _manual(cliente, lider, c["id"], "salida", f"{DIA.isoformat()}T17:00:00")
     # Comunicado obligatorio publicado hace 5 días, sin confirmar.
     await post(cliente, "/api/v1/cultura/comunicados", {"empresa_id": e, "titulo": "Nuevo reglamento interno", "cuerpo": "Léalo y confírmelo, por favor.",
                                                         "requiere_confirmacion": True, "publicado_el": (hoy - timedelta(days=5)).isoformat()}, admin)  # fmt: skip

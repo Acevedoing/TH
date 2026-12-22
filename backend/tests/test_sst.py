@@ -34,7 +34,7 @@ async def test_examenes_resultado_restriccion_y_datos_de_salud(cliente, admin, b
     assert r.status_code == 422 and r.json()["error"]["codigo"] == "falta_restriccion"
     cuerpo |= {
         "recomendaciones": "Pausas activas cada dos horas",
-        "restriccion": {"descripcion": "No levantar cargas de más de 15 kg", "hasta": "2027-03-03"},
+        "restriccion": {"descripcion": "No levantar cargas de más de 15 kg", "hasta": "2045-03-03"},
     }
     hecho = await post(cliente, f"{S}/examenes/{orden['id']}/resultado", cuerpo, admin, 200)
     assert hecho["estado"] == "realizada" and hecho["resultado"]["concepto"] == "apto_con_restricciones"

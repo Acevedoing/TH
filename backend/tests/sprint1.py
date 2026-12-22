@@ -1,5 +1,6 @@
 """Fábricas de datos para las pruebas del Sprint 1 (organización, personal, contratos)."""
 
+from datetime import date
 from itertools import count
 
 _secuencia = count(1)
@@ -15,13 +16,14 @@ async def post(cliente, url: str, cuerpo: dict, headers: dict, esperado: int = 2
 
 
 async def estructura(cliente, admin) -> dict:
-    """Empresa, sede, área, cargo y SMLMV 2026 (valor de prueba, no oficial)."""
-    await post(
-        cliente,
-        "/api/v1/parametros/smlmv",
-        {"anio": 2026, "valor": "1500000", "auxilio_transporte": "200000", "decreto": "Valor de prueba"},
-        admin,
-    )
+    """Empresa, sede, área, cargo y SMLMV de 2026, de este año y del siguiente (valor de prueba, no oficial)."""
+    for anio in sorted({2026, date.today().year, date.today().year + 1}):
+        await post(
+            cliente,
+            "/api/v1/parametros/smlmv",
+            {"anio": anio, "valor": "1500000", "auxilio_transporte": "200000", "decreto": "Valor de prueba"},
+            admin,
+        )
     empresa = await post(
         cliente,
         "/api/v1/organizacion/empresas",

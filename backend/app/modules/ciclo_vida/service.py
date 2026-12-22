@@ -549,7 +549,8 @@ async def rotacion(session: AsyncSession, empresa_id: uuid.UUID, anio: int, hoy:
     ]
     r = analitica.resumen_anual(vinculos, anio, hoy)
 
-    # Motivo principal declarado en las entrevistas de retiro del año (encuesta identificada).
+    # Motivo principal declarado en las entrevistas de retiro del año (encuesta identificada). Cuentan en el
+    # año en que se enviaron, igual que las enviadas: un retiro de diciembre se puede responder en enero.
     respuestas = await session.scalars(
         select(RespuestaIdentificada.respuestas)
         .join(Aplicacion, Aplicacion.id == RespuestaIdentificada.aplicacion_id)
@@ -557,8 +558,8 @@ async def rotacion(session: AsyncSession, empresa_id: uuid.UUID, anio: int, hoy:
         .where(
             Encuesta.empresa_id == empresa_id,
             Encuesta.tipo == TipoEncuesta.RETIRO,
-            RespuestaIdentificada.fecha >= date(anio, 1, 1),
-            RespuestaIdentificada.fecha <= date(anio, 12, 31),
+            Aplicacion.desde >= date(anio, 1, 1),
+            Aplicacion.desde <= date(anio, 12, 31),
         )
     )
     motivos: dict[str, int] = {}

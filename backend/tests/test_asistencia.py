@@ -1,12 +1,26 @@
 from datetime import date, timedelta
 
+import pytest
+
+from app.reglas_legales.festivos import festivos_colombia
 from tests.sprint1 import post
 from tests.test_inicio import T, _equipo
 
 HOY = date.today()
-# Un miércoles de la última semana (nunca hoy): día hábil ordinario.
-MIERCOLES = HOY - timedelta(days=(HOY.weekday() - 2) % 7 or 7)
-JUEVES = MIERCOLES + timedelta(days=1)
+
+
+def _dia_ordinario(hoy: date) -> date | None:
+    """Día de la última semana (lo que mira la bandeja) seguido de otros dos, los tres sin domingos ni festivos."""
+    for atras in (3, 4, 5, 6, 7, 2):
+        dias = [hoy - timedelta(days=atras - n) for n in range(3)]
+        if all(d.weekday() != 6 and d not in {f.fecha for f in festivos_colombia(d.year)} for d in dias):
+            return dias[0]
+    return None
+
+
+_ORDINARIO = _dia_ordinario(HOY)
+DIA = _ORDINARIO or HOY - timedelta(days=3)
+SIGUIENTE = DIA + timedelta(days=1)
 
 
 async def _manual(cliente, token, colaborador_id, tipo, instante):
@@ -61,21 +75,27 @@ async def test_marcacion_qr_y_geocerca(cliente, admin):
     assert jefe["id"] and lider
 
 
+@pytest.mark.skipif(
+    _ORDINARIO is None,
+    reason="Semana con festivos: no hay tres días ordinarios seguidos sin recargo dominical",
+)
 async def test_jornadas_aprobacion_y_tablero(cliente, admin):
     est, jefe, c, trabajador, lider, _ = await _equipo(cliente, admin)
-    m = MIERCOLES.isoformat()
-    # Miércoles 07:00–17:00 = 10 h; jornada pactada 42 h / 5 días = 8,4 h → 1,6 h por encima.
+    m = DIA.isoformat()
+    # 07:00–17:00 = 10 h; jornada pactada 42 h / 5 días = 8,4 h → 1,6 h por encima.
     await _manual(cliente, lider, c["id"], "entrada", f"{m}T07:00:00")
     await _manual(cliente, lider, c["id"], "salida", f"{m}T17:00:00")
-    # Turno nocturno del jueves 22:00 al viernes 06:00: 8 h ordinarias con recargo nocturno.
-    await _manual(cliente, lider, c["id"], "entrada", f"{JUEVES.isoformat()}T22:00:00")
-    await _manual(cliente, lider, c["id"], "salida", f"{(JUEVES + timedelta(days=1)).isoformat()}T06:00:00")
+    # Turno nocturno del día siguiente, de 22:00 a 06:00: 8 h ordinarias con recargo nocturno.
+    await _manual(cliente, lider, c["id"], "entrada", f"{SIGUIENTE.isoformat()}T22:00:00")
+    await _manual(
+        cliente, lider, c["id"], "salida", f"{(SIGUIENTE + timedelta(days=1)).isoformat()}T06:00:00"
+    )
     r = await cliente.post(f"{T}/marcaciones/manual", json={"colaborador_id": c["id"], "tipo": "entrada", "instante": f"{m}T08:00:00", "motivo": "Yo mismo"}, headers=trabajador)  # fmt: skip
     assert r.status_code == 403  # el colaborador no corrige sus propias marcas
 
-    q = {"desde": MIERCOLES.isoformat(), "hasta": JUEVES.isoformat()}
+    q = {"desde": DIA.isoformat(), "hasta": SIGUIENTE.isoformat()}
     jornadas = {j["fecha"]: j for j in (await cliente.get(f"{T}/jornadas", params=q, headers=lider)).json()}
-    dia, noche = jornadas[m], jornadas[JUEVES.isoformat()]
+    dia, noche = jornadas[m], jornadas[SIGUIENTE.isoformat()]
     assert (dia["horas"], dia["ordinarias"], dia["extra"], dia["incompleta"]) == (
         "10.00",
         "8.40",
@@ -94,7 +114,7 @@ async def test_jornadas_aprobacion_y_tablero(cliente, admin):
     )
     assert aprobada["aprobada"] and aprobada["extra_autorizada"]
     await post(cliente, f"{T}/jornadas/aprobar", {"colaborador_id": c["id"], "fecha": m}, lider, 409)
-    await post(cliente, f"{T}/jornadas/aprobar", {"colaborador_id": c["id"], "fecha": JUEVES.isoformat(), "incluir_extra": False}, lider, 200)  # fmt: skip
+    await post(cliente, f"{T}/jornadas/aprobar", {"colaborador_id": c["id"], "fecha": SIGUIENTE.isoformat(), "incluir_extra": False}, lider, 200)  # fmt: skip
     assert not any(
         p["tipo"] == "jornada" for p in (await cliente.get("/api/v1/inicio/pendientes", headers=lider)).json()
     )
@@ -124,7 +144,7 @@ async def test_jornadas_aprobacion_y_tablero(cliente, admin):
         cliente, "/api/v1/entidades-ss", {"tipo": "EPS", "nit": "900000001", "nombre": "EPS"}, admin
     )
     await post(cliente, f"{T}/incapacidades", {"colaborador_id": c["id"], "origen": "comun", "tipo": "enfermedad_general",
-                                               "fecha_inicio": MIERCOLES.isoformat(), "fecha_fin": MIERCOLES.isoformat(),
+                                               "fecha_inicio": DIA.isoformat(), "fecha_fin": DIA.isoformat(),
                                                "entidad_id": eps["id"]}, admin)  # fmt: skip
     q = {
         "empresa_id": est["empresa"],
