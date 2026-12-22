@@ -79,12 +79,14 @@ interface BotonEnlaceProps {
   a: string;
   variante?: "primario" | "secundario" | "fantasma";
   tamano?: "md" | "sm";
+  /** Abre en otra pestaña (por ejemplo, el portal público). */
+  nuevaPestana?: boolean;
   children: ReactNode;
   className?: string;
 }
 
 /** Enlace con aspecto de botón: navega dentro de la aplicación, o abre `mailto:` y direcciones externas. */
-export function BotonEnlace({ a, variante = "primario", tamano = "md", children, className }: BotonEnlaceProps) {
+export function BotonEnlace({ a, variante = "primario", tamano = "md", nuevaPestana, children, className }: BotonEnlaceProps) {
   const e = useEstilos();
   const externo = /^[a-z]+:/i.test(a);
   const interno = useHref(externo ? "/" : a);
@@ -93,7 +95,9 @@ export function BotonEnlace({ a, variante = "primario", tamano = "md", children,
     <Button
       as="a"
       href={externo ? a : interno}
-      onClick={externo ? undefined : (navegar as unknown as ComponentProps<"a">["onClick"])}
+      target={nuevaPestana ? "_blank" : undefined}
+      rel={nuevaPestana ? "noreferrer" : undefined}
+      onClick={externo || nuevaPestana ? undefined : (navegar as unknown as ComponentProps<"a">["onClick"])}
       appearance={APARIENCIA[variante]}
       size={tamano === "sm" ? "small" : "medium"}
       className={mergeClasses(e.md, e.base, tamano === "sm" && e.sm, className)}

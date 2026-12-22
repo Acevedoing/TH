@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AddRegular, EyeRegular, LockClosedRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
-import { AlertaError, AreaTexto, Boton, Campo, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Campo, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -74,7 +74,7 @@ function NuevaOrden({ alCerrar }: { alCerrar: () => void }) {
           {EXAMENES_SUGERIDOS.map((x) => {
             const activo = examenes.includes(x);
             return (
-              <button key={x} type="button" onClick={() => setExamenes(activo ? examenes.filter((y) => y !== x) : [...examenes, x])} className={`rounded-full border px-2.5 py-1 text-xs ${activo ? "border-marca-600 bg-marca-50 text-marca-800" : "border-slate-300 text-slate-600 hover:bg-slate-50"}`}>
+              <button key={x} type="button" aria-pressed={activo} onClick={() => setExamenes(activo ? examenes.filter((y) => y !== x) : [...examenes, x])} className={`min-h-11 rounded-full border px-3 py-1 text-xs md:min-h-7 ${activo ? "border-marca-600 bg-marca-50 text-marca-800" : "border-slate-300 text-slate-600 hover:bg-slate-50"}`}>
                 {x}
               </button>
             );
@@ -108,7 +108,7 @@ function RegistrarResultado({ orden, alCerrar }: { orden: OrdenExamen; alCerrar:
   );
   return (
     <div className="space-y-3">
-      <p className="rounded-md bg-slate-50 p-3 text-xs text-slate-600">Registre solo el <b>concepto de aptitud</b> y las recomendaciones del certificado. La historia clínica la custodia la IPS y no se guarda aquí.</p>
+      <Aviso tono="info">Registre solo el <b>concepto de aptitud</b> y las recomendaciones del certificado. La historia clínica la custodia la IPS y no se guarda aquí.</Aviso>
       <div className="grid gap-3 sm:grid-cols-3">
         <Campo etiqueta="Realizado el"><Entrada type="date" value={f.fecha_realizacion} max={hoyISO()} onChange={(e) => setF({ ...f, fecha_realizacion: e.target.value })} /></Campo>
         <Campo etiqueta="Concepto"><Seleccion value={f.concepto} onChange={(e) => setF({ ...f, concepto: e.target.value as ConceptoAptitud })}>{Object.entries(CONCEPTOS).map(([k, v]) => <option key={k} value={k}>{v.texto}</option>)}</Seleccion></Campo>
@@ -116,7 +116,7 @@ function RegistrarResultado({ orden, alCerrar }: { orden: OrdenExamen; alCerrar:
       </div>
       <Campo etiqueta="Recomendaciones" ayuda="Se guardan cifradas; solo se ven con permiso de datos sensibles."><AreaTexto value={f.recomendaciones} onChange={(e) => setF({ ...f, recomendaciones: e.target.value })} /></Campo>
       {conRestriccion && (
-        <div className="grid gap-3 rounded-md border border-amber-200 bg-amber-50/50 p-3 sm:grid-cols-[1fr_10rem]">
+        <div className="grid gap-3 rounded-md border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_10rem]">
           <Campo etiqueta="Restricción"><AreaTexto value={restriccion.descripcion} onChange={(e) => setRestriccion({ ...restriccion, descripcion: e.target.value })} placeholder="No levantar cargas de más de 15 kg" /></Campo>
           <Campo etiqueta="Hasta" ayuda="Vacío: indefinida"><Entrada type="date" value={restriccion.hasta} onChange={(e) => setRestriccion({ ...restriccion, hasta: e.target.value })} /></Campo>
         </div>
@@ -136,14 +136,14 @@ function Alertas() {
   const a = alertas.data;
   if (!a) return null;
   const tarjeta = (titulo: string, valor: string | number, detalle: string, alerta = false) => (
-    <Tarjeta className="p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{titulo}</p>
-      <p className={`mt-1 text-2xl font-semibold tabular-nums ${alerta ? "text-red-600" : "text-slate-900"}`}>{valor}</p>
+    <Tarjeta className="p-3 sm:p-4">
+      <p className="text-xs font-medium text-slate-600">{titulo}</p>
+      <p className={`mt-1 text-xl font-semibold tabular-nums sm:text-2xl ${alerta ? "text-red-600" : "text-slate-900"}`}>{valor}</p>
       <p className="text-xs text-slate-500">{detalle}</p>
     </Tarjeta>
   );
   return (
-    <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
       {tarjeta("Órdenes vencidas", a.ordenes_vencidas.length, "Pasó la fecha límite sin resultado", a.ordenes_vencidas.length > 0)}
       {tarjeta("Periódicos próximos", a.periodicos_proximos.length, a.periodicos_proximos[0] ? `${a.periodicos_proximos[0].colaborador_nombre}: ${fecha(a.periodicos_proximos[0].proximo_examen)}` : "En los próximos 30 días")}
       {tarjeta("Restricciones vigentes", a.restricciones_vigentes, "Considérelas al asignar tareas")}
@@ -175,8 +175,8 @@ export function Examenes() {
       <Alertas />
       <Tarjeta>
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
-          <h2 className="text-sm font-semibold">Órdenes de examen</h2>
-          <Seleccion className="ml-auto! w-40!" value={estado} onChange={(e) => setEstado(e.target.value as EstadoOrden | "")} aria-label="Estado">
+          <h2 className="w-full text-sm font-semibold sm:w-auto">Órdenes de examen</h2>
+          <Seleccion className="w-40! sm:ml-auto!" value={estado} onChange={(e) => setEstado(e.target.value as EstadoOrden | "")} aria-label="Estado">
             <option value="ordenada">Pendientes</option>
             <option value="realizada">Realizadas</option>
             <option value="anulada">Anuladas</option>
@@ -201,7 +201,7 @@ export function Examenes() {
                 <div className="text-xs">
                   <Insignia tono={CONCEPTOS[o.resultado.concepto].tono}>{CONCEPTOS[o.resultado.concepto].texto}</Insignia>
                   <p className="mt-0.5 text-slate-500">{fecha(o.resultado.fecha_realizacion)}{o.resultado.proximo_examen && ` · próximo ${fecha(o.resultado.proximo_examen)}`}</p>
-                  {o.resultado.tiene_recomendaciones && sensibles && <button className="mt-0.5 inline-flex items-center gap-1 text-marca-700 hover:underline" onClick={() => setViendo(o)}><EyeRegular className="size-3" /> Recomendaciones</button>}
+                  {o.resultado.tiene_recomendaciones && sensibles && <Boton className="mt-1!" tamano="sm" variante="secundario" onClick={() => setViendo(o)}><EyeRegular className="size-4" /> Recomendaciones</Boton>}
                 </div>
               ) : o.estado === "anulada" ? <span className="text-xs text-slate-500">Anulada{o.observacion && `: ${o.observacion}`}</span> : null,
             },
@@ -268,12 +268,12 @@ export function Restricciones() {
   return (
     <Tarjeta>
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
-        <p className="text-sm text-slate-600">La descripción es un dato de salud: se consulta con finalidad y queda registrada.</p>
-        <Seleccion className="ml-auto! w-36!" value={todas ? "todas" : "vigentes"} onChange={(e) => setTodas(e.target.value === "todas")} aria-label="Filtro">
+        <p className="w-full text-sm text-slate-600 lg:w-auto">La descripción es un dato de salud: se consulta con finalidad y queda registrada.</p>
+        <Seleccion className="w-36! lg:ml-auto!" value={todas ? "todas" : "vigentes"} onChange={(e) => setTodas(e.target.value === "todas")} aria-label="Filtro">
           <option value="vigentes">Vigentes</option>
           <option value="todas">Todas</option>
         </Seleccion>
-        <Boton onClick={() => setNueva(true)}><AddRegular className="size-4" /> Nueva</Boton>
+        <Boton onClick={() => setNueva(true)}><AddRegular className="size-4" /> Nueva restricción</Boton>
       </div>
       <Tabla
         filas={lista.data}
@@ -297,7 +297,7 @@ export function Restricciones() {
           mostrar={(d) => (
             <>
               <p className="whitespace-pre-wrap">{d.descripcion}</p>
-              {d.seguimiento && <div><p className="text-xs font-medium uppercase text-slate-500">Seguimiento</p><p className="whitespace-pre-wrap">{d.seguimiento}</p></div>}
+              {d.seguimiento && <div><p className="text-xs font-medium text-slate-600">Seguimiento</p><p className="whitespace-pre-wrap">{d.seguimiento}</p></div>}
             </>
           )}
         />

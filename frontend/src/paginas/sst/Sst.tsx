@@ -20,7 +20,7 @@ export function Sst() {
   return (
     <>
       <EncabezadoPagina titulo="Seguridad y salud en el trabajo" descripcion="Exámenes ocupacionales, restricciones, dotación, EPP y batería psicosocial (Decreto 1072 de 2015)." />
-      <Pestanas pestanas={pestanas} />
+      <Pestanas pestanas={pestanas} parametro="ver" />
     </>
   );
 }

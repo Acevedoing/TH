@@ -5,11 +5,11 @@ import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { confirmar, pedir } from "@/components/Dialogos";
-import { AlertaError, AreaTexto, Boton, Campo, Cargando, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion as Select, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, BotonEnlace, Campo, Cargando, Casilla, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion as Select, Tabla, Tarjeta } from "@/components/ui";
 import { abrirArchivo, api } from "@/lib/api";
-import { detallesError, useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
+import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { cn, cop, fecha, fechaHora, hoyISO } from "@/lib/formato";
+import { contar, cop, fecha, fechaHora, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { DetallePostulacion, EstadoPostulacion, EstadoVacante, PostulacionCandidato, Vacante } from "@/lib/tipos";
 import { useDirectorio } from "../personas/Personas";
@@ -35,7 +35,7 @@ const enlacePublico = (codigo: string) => `${window.location.origin}/empleos/${c
 
 function Embudo({ v }: { v: Vacante }) {
   const total = Object.values(v.embudo).reduce((a, b) => a + (b ?? 0), 0);
-  if (!total) return <span className="text-xs text-slate-400">Sin postulaciones</span>;
+  if (!total) return <span className="text-xs text-slate-500">Sin postulaciones</span>;
   return (
     <span className="flex flex-wrap gap-x-2 text-xs text-slate-600">
       <span className="font-medium">{total} en total</span>
@@ -99,8 +99,8 @@ export function Vacantes() {
         titulo="Selección"
         descripcion="Vacantes, postulaciones del portal de empleo y el avance de cada candidato."
         acciones={gestiona && (
-          <div className="flex gap-2">
-            <a href="/empleos" target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium hover:bg-slate-50"><OpenRegular className="size-4" /> Ver portal</a>
+          <div className="flex flex-wrap gap-2">
+            <BotonEnlace a="/empleos" nuevaPestana variante="secundario"><OpenRegular className="size-4" /> Ver portal</BotonEnlace>
             <Boton onClick={() => setNueva(true)}><AddRegular className="size-4" /> Nueva vacante</Boton>
           </div>
         )}
@@ -113,7 +113,7 @@ export function Vacantes() {
           vacio={gestiona ? "Cree la primera vacante y publíquela en el portal." : "No tiene vacantes a su cargo."}
           columnas={[
             { titulo: "Vacante", celda: (v) => <Link to={`/seleccion/vacantes/${v.id}`} className="font-medium text-marca-800 hover:underline">{v.titulo}<span className="block text-xs font-normal text-slate-500">{v.cargo}{v.responsable ? ` · entrevista ${v.responsable}` : ""}</span></Link> },
-            { titulo: "Estado", celda: (v) => <span><Insignia tono={ESTADO_VACANTE[v.estado].tono}>{ESTADO_VACANTE[v.estado].texto}</Insignia>{v.dias_abierta !== null && <span className="block text-xs text-slate-500">{v.dias_abierta} días publicada</span>}</span> },
+            { titulo: "Estado", celda: (v) => <span><Insignia tono={ESTADO_VACANTE[v.estado].tono}>{ESTADO_VACANTE[v.estado].texto}</Insignia>{v.dias_abierta !== null && <span className="block text-xs text-slate-500">{contar(v.dias_abierta, "día")} publicada</span>}</span> },
             { titulo: "Postulaciones", celda: (v) => <Embudo v={v} /> },
             { titulo: "Cupos", celda: (v) => `${v.embudo.contratada ?? 0} de ${v.cupos}` },
           ]}
@@ -136,7 +136,6 @@ function Convertir({ p, v, alCerrar }: { p: DetallePostulacion; v: Vacante; alCe
       }),
     { invalidar: [["vacantes"], ["vacante", v.id], ["postulaciones", v.id], ["colaboradores"]] },
   );
-  const reglas = detallesError(convertir.error);
   return (
     <form className="space-y-3" onSubmit={handleSubmit((d) => convertir.mutate(d, { onSuccess: (r) => { r.advertencias.forEach((a) => toast.warning(a)); toast.success(`${p.nombre} ya es colaborador`); alCerrar(r.colaborador_id); } }))}>
       <p className="text-sm text-slate-600">Se crea la ficha de <b>{p.nombre}</b> con sus datos de la postulación, el contrato {TIPOS[v.tipo_contrato as keyof typeof TIPOS]?.toLowerCase()} como {v.cargo} (con la validación legal y el proceso de ingreso) y su hoja de vida pasa al expediente.</p>
@@ -153,7 +152,7 @@ function Convertir({ p, v, alCerrar }: { p: DetallePostulacion; v: Vacante; alCe
       {v.tipo_contrato === "obra_labor" && <Campo etiqueta="Descripción de la obra o labor"><AreaTexto required rows={2} {...register("descripcion_obra")} /></Campo>}
       <Casilla etiqueta="El sábado es día laboral" {...register("sabado_laboral")} />
       <p className="text-xs text-slate-500">La autorización que dio como candidato cubre solo la selección: al ingresar debe firmar la autorización de datos como colaborador (queda en su proceso de ingreso).</p>
-      {reglas.length > 0 ? <ul className="rounded-md bg-red-50 p-3 text-sm text-red-700">{reglas.map((r) => <li key={r}>• {r}</li>)}</ul> : <AlertaError error={convertir.error} />}
+      <AlertaError error={convertir.error} />
       <PieFormulario><Boton type="button" variante="secundario" onClick={() => alCerrar()}>Cancelar</Boton><Boton type="submit" cargando={convertir.isPending}><PersonAvailableRegular className="size-4" /> Contratar</Boton></PieFormulario>
     </form>
   );
@@ -161,7 +160,7 @@ function Convertir({ p, v, alCerrar }: { p: DetallePostulacion; v: Vacante; alCe
 
 function Estrellas({ valor }: { valor: number | null }) {
   if (!valor) return null;
-  return <span className="inline-flex items-center gap-0.5 text-xs text-amber-600" aria-label={`Calificación ${valor} de 5`}><StarFilled className="size-3" />{valor}</span>;
+  return <span className="inline-flex items-center gap-0.5 text-xs text-amber-700" role="img" aria-label={`Calificación ${valor} de 5`}><StarFilled className="size-3" />{valor}</span>;
 }
 
 function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerrar: () => void }) {
@@ -202,21 +201,21 @@ function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerra
   if (convirtiendo) return <Convertir p={p} v={v} alCerrar={(c) => { setConvirtiendo(false); if (c) { void refrescar(); alCerrar(); } }} />;
   return (
     <div className="space-y-4 text-sm">
-      <div className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
-        <p><span className="text-slate-500">Documento:</span> {p.documento ?? "—"}</p>
-        <p><span className="text-slate-500">Ciudad:</span> {p.ciudad ?? "—"}</p>
-        <p><span className="text-slate-500">Correo:</span> {p.email ? <a className="text-marca-700 hover:underline" href={`mailto:${p.email}`}>{p.email}</a> : "—"}</p>
-        <p><span className="text-slate-500">Celular:</span> {p.celular ?? "—"}</p>
-        <p><span className="text-slate-500">Se postuló:</span> {fecha(p.fecha)}{p.otras_postulaciones > 0 && ` · ${p.otras_postulaciones} postulaciones más`}</p>
-        <p><span className="text-slate-500">Etapa actual desde:</span> {fecha(p.estado_desde)}</p>
-      </div>
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <Dato titulo="Documento">{p.documento}</Dato>
+        <Dato titulo="Celular">{p.celular && <a className="text-marca-700 hover:underline" href={`tel:${p.celular}`}>{p.celular}</a>}</Dato>
+        <div className="col-span-2 break-words sm:col-span-1"><Dato titulo="Correo">{p.email && <a className="text-marca-700 hover:underline" href={`mailto:${p.email}`}>{p.email}</a>}</Dato></div>
+        <Dato titulo="Ciudad">{p.ciudad}</Dato>
+        <Dato titulo="Se postuló">{fecha(p.fecha)}{p.otras_postulaciones > 0 && ` · ${contar(p.otras_postulaciones, "postulación", "postulaciones")} más`}</Dato>
+        <Dato titulo="En esta etapa desde">{fecha(p.estado_desde)}</Dato>
+      </dl>
       {p.presentacion && <p className="rounded-md bg-slate-50 p-3 italic text-slate-700">«{p.presentacion}»</p>}
-      {p.motivo_descarte && <p className="rounded-md bg-red-50 p-3 text-red-800">Descartado: {p.motivo_descarte}</p>}
-      {p.tiene_hoja_vida && <Boton variante="secundario" tamano="sm" onClick={() => void abrirArchivo(`/seleccion/postulaciones/${id}/hoja-vida`)}><DocumentRegular className="size-4" /> Ver hoja de vida</Boton>}
+      {p.motivo_descarte && <Aviso>Descartado: {p.motivo_descarte}</Aviso>}
+      {p.tiene_hoja_vida && <div><Boton variante="secundario" tamano="sm" onClick={() => void abrirArchivo(`/seleccion/postulaciones/${id}/hoja-vida`)}><DocumentRegular className="size-4" /> Ver hoja de vida</Boton></div>}
 
       <div>
         <h3 className="mb-2 font-semibold">Notas y entrevistas</h3>
-        {p.notas.length === 0 ? <p className="text-slate-500">Sin notas.</p> : (
+        {p.notas.length === 0 ? <p className="mb-2 text-slate-500">Sin notas.</p> : (
           <ul className="mb-3 space-y-2">
             {p.notas.map((n) => (
               <li key={n.id} className="rounded-md border border-slate-200 p-2">
@@ -227,12 +226,12 @@ function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerra
           </ul>
         )}
         {activa && (
-          <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); nota.mutate(undefined, { onSuccess: () => { setTexto(""); setCalificacion(""); void refrescar(); } }); }}>
+          <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); nota.mutate(undefined, { onSuccess: () => { setTexto(""); setCalificacion(""); void refrescar(); } }); }}>
             <AreaTexto required minLength={3} rows={2} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Observaciones de la entrevista o nota interna" aria-label="Nota" />
-            <div className="flex flex-wrap gap-2">
-              <Select className="w-36" value={tipo} onChange={(e) => setTipo(e.target.value as "nota" | "entrevista")} aria-label="Tipo de nota"><option value="entrevista">Entrevista</option><option value="nota">Nota</option></Select>
-              <Select className="w-40" value={calificacion} onChange={(e) => setCalificacion(e.target.value)} aria-label="Calificación"><option value="">Sin calificación</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} de 5</option>)}</Select>
-              <Boton type="submit" tamano="sm" cargando={nota.isPending}>Guardar</Boton>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select className="w-32!" value={tipo} onChange={(e) => setTipo(e.target.value as "nota" | "entrevista")} aria-label="Tipo de nota"><option value="entrevista">Entrevista</option><option value="nota">Nota</option></Select>
+              <Select className="w-44!" value={calificacion} onChange={(e) => setCalificacion(e.target.value)} aria-label="Calificación"><option value="">Sin calificación</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} de 5</option>)}</Select>
+              <Boton type="submit" tamano="sm" variante="secundario" cargando={nota.isPending}>Guardar nota</Boton>
             </div>
             <AlertaError error={nota.error} />
           </form>
@@ -241,9 +240,9 @@ function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerra
 
       <AlertaError error={error} />
       {gestiona && activa && (
-        <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-          <Select className="w-48" value="" onChange={(e) => e.target.value && void mover(e.target.value as EstadoPostulacion)} aria-label="Mover a la etapa">
-            <option value="">Mover a…</option>
+        <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+          <Select className="w-52!" value="" onChange={(e) => e.target.value && void mover(e.target.value as EstadoPostulacion)} aria-label="Mover a la etapa">
+            <option value="">Mover a la etapa…</option>
             {ETAPAS.filter((e) => e.estado !== p.estado && e.estado !== "contratada").map((e) => <option key={e.estado} value={e.estado}>{e.titulo}</option>)}
           </Select>
           <Boton tamano="sm" variante="secundario" onClick={() => void mover("descartada")}>Descartar</Boton>
@@ -251,7 +250,7 @@ function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerra
         </div>
       )}
       {p.colaborador_id && <Link to={`/colaboradores/${p.colaborador_id}`} className="inline-flex items-center gap-1 font-medium text-marca-700 hover:underline"><PersonAvailableRegular className="size-4" /> Ver la ficha del colaborador</Link>}
-      {gestiona && p.estado !== "contratada" && p.documento && <button onClick={() => void suprimir()} className="block text-xs text-slate-500 hover:text-red-700">Eliminar los datos del candidato (solicitud de supresión)</button>}
+      {gestiona && p.estado !== "contratada" && p.documento && <div className="border-t border-slate-100 pt-2"><Boton tamano="sm" variante="fantasma" onClick={() => void suprimir()}>Eliminar los datos del candidato (solicitud de supresión)</Boton></div>}
     </div>
   );
 }
@@ -283,7 +282,7 @@ export function DetalleVacante() {
       <Link to="/seleccion" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeftRegular className="size-4" /> Selección</Link>
       <EncabezadoPagina
         titulo={vac.titulo}
-        descripcion={`${vac.cargo} · ${TIPOS[vac.tipo_contrato as keyof typeof TIPOS] ?? vac.tipo_contrato} · ${MODALIDADES[vac.modalidad as keyof typeof MODALIDADES] ?? vac.modalidad}${vac.salario_min ? ` · desde ${cop(vac.salario_min)}` : ""} · ${vac.embudo.contratada ?? 0} de ${vac.cupos} cupos`}
+        descripcion={`${vac.cargo} · ${TIPOS[vac.tipo_contrato as keyof typeof TIPOS] ?? vac.tipo_contrato} · ${MODALIDADES[vac.modalidad as keyof typeof MODALIDADES] ?? vac.modalidad}${vac.salario_min ? ` · desde ${cop(vac.salario_min)}` : ""} · ${vac.embudo.contratada ?? 0} de ${contar(vac.cupos, "cupo")} ${vac.cupos === 1 ? "cubierto" : "cubiertos"}`}
         acciones={
           <div className="flex flex-wrap items-center gap-2">
             <Insignia tono={ESTADO_VACANTE[vac.estado].tono}>{ESTADO_VACANTE[vac.estado].texto}</Insignia>
@@ -297,26 +296,25 @@ export function DetalleVacante() {
       />
       <AlertaError error={error} />
       {vac.estado === "cubierta" && (lista.data ?? []).some((p) => !["contratada", "descartada", "retirada"].includes(p.estado)) && (
-        <p className="mb-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">La vacante ya está cubierta. Descarte a los candidatos que siguen en proceso indicando el motivo y avíseles: es una buena práctica con quienes se postularon.</p>
+        <div className="mb-3"><Aviso>La vacante ya está cubierta. Descarte a los candidatos que siguen en proceso indicando el motivo y avíseles: es una buena práctica con quienes se postularon.</Aviso></div>
       )}
       {lista.isLoading ? <Cargando /> : (
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        <div className="flex flex-col gap-2 pb-2 lg:flex-row lg:overflow-x-auto">
           {ETAPAS.map((etapa) => {
             const tarjetas = (lista.data ?? []).filter((p) => p.estado === etapa.estado);
             return (
-              <section key={etapa.estado} className="w-60 shrink-0 rounded-lg bg-slate-100 p-2" aria-label={etapa.titulo}>
-                <h2 className="mb-2 flex justify-between px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{etapa.titulo}<span>{tarjetas.length}</span></h2>
-                <ul className="space-y-2">
+              <section key={etapa.estado} className="min-w-0 rounded-lg bg-slate-100 p-2 lg:min-w-37 lg:flex-1" aria-label={etapa.titulo}>
+                <h2 className="flex justify-between px-1 py-1 text-sm font-semibold text-slate-700">{etapa.titulo}<span className="tabular-nums text-slate-500">{tarjetas.length}</span></h2>
+                {tarjetas.length > 0 && <ul className="mt-1 space-y-2">
                   {tarjetas.map((p) => (
                     <li key={p.id}>
-                      <button onClick={() => setAbierta(p)} className="w-full rounded-md border border-slate-200 bg-white p-2.5 text-left shadow-sm hover:border-marca-400">
-                        <span className="flex items-center justify-between gap-1"><span className="truncate text-sm font-medium">{p.nombre}</span><Estrellas valor={p.puntaje} /></span>
+                      <button type="button" onClick={() => setAbierta(p)} className="w-full rounded-md border border-slate-200 bg-white p-2.5 text-left shadow-sm hover:border-marca-400">
+                        <span className="flex items-start justify-between gap-1"><span className="min-w-0 break-words text-sm font-medium">{p.nombre}</span><Estrellas valor={p.puntaje} /></span>
                         <span className="block text-xs text-slate-500">{p.ciudad ?? "—"} · {fecha(p.fecha)}</span>
                       </button>
                     </li>
                   ))}
-                  {tarjetas.length === 0 && <li className="px-1 py-3 text-center text-xs text-slate-400">—</li>}
-                </ul>
+                </ul>}
               </section>
             );
           })}
@@ -324,11 +322,11 @@ export function DetalleVacante() {
       )}
       {descartados.length > 0 && (
         <div className="mt-3">
-          <button onClick={() => setVerDescartados(!verDescartados)} aria-expanded={verDescartados} className="text-sm font-medium text-slate-600 hover:underline">{verDescartados ? "Ocultar" : "Ver"} descartados y retirados ({descartados.length})</button>
+          <Boton tamano="sm" variante="fantasma" onClick={() => setVerDescartados(!verDescartados)} aria-expanded={verDescartados}>{verDescartados ? "Ocultar" : "Ver"} descartados y retirados ({descartados.length})</Boton>
           {verDescartados && (
             <ul className="mt-2 divide-y divide-slate-100 rounded-md border border-slate-200 bg-white">
               {descartados.map((p) => (
-                <li key={p.id}><button onClick={() => setAbierta(p)} className={cn("flex w-full justify-between px-3 py-2 text-left text-sm hover:bg-slate-50")}><span>{p.nombre}</span><span className="text-xs text-slate-500">{p.estado === "retirada" ? "Retirado" : p.motivo_descarte}</span></button></li>
+                <li key={p.id}><button onClick={() => setAbierta(p)} className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-slate-50"><span>{p.nombre}</span><span className="text-xs text-slate-500">{p.estado === "retirada" ? "Retirado" : p.motivo_descarte}</span></button></li>
               ))}
             </ul>
           )}

@@ -6,7 +6,7 @@ import { AlertaError, Boton, Campo, Casilla, Dialogo, Entrada, Insignia, PieForm
 import { api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { cop, fecha, hoyISO } from "@/lib/formato";
+import { contar, cop, fecha, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { ElementoSst, EntregaElemento, FilaMatrizSst, PeriodoDotacion } from "@/lib/tipos";
 
@@ -82,10 +82,10 @@ function Periodo() {
           <h2 className="text-sm font-semibold">Entrega de dotación de ley</h2>
           {p && <p className="text-xs text-slate-500">Fecha límite {fecha(p.fecha_limite)} · tope {cop(p.tope_salarial)} · {p.entregados} de {p.elegibles} con derecho ya la recibieron</p>}
         </div>
-        <Seleccion className="ml-auto! w-24!" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">
+        <Seleccion className="w-24! sm:ml-auto!" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">
           {[anioActual + 1, anioActual, anioActual - 1].map((a) => <option key={a} value={a}>{a}</option>)}
         </Seleccion>
-        <Seleccion className="w-44!" value={numero} onChange={(e) => setNumero(Number(e.target.value))} aria-label="Entrega">
+        <Seleccion className="w-full! sm:w-56!" value={numero} onChange={(e) => setNumero(Number(e.target.value))} aria-label="Entrega">
           {(p?.fechas ?? [`${anio}-04-30`, `${anio}-08-31`, `${anio}-12-20`]).map((f, i) => <option key={f} value={i + 1}>Entrega {i + 1} · {fecha(f)}</option>)}
         </Seleccion>
       </div>
@@ -159,15 +159,15 @@ function Catalogo() {
           columnas={[
             { titulo: "Elemento", celda: (e) => <><p>{e.nombre}</p>{e.norma_tecnica && <p className="text-xs text-slate-500">{e.norma_tecnica}</p>}</> },
             { titulo: "Tipo", celda: (e) => <Insignia tono={e.tipo === "epp" ? "info" : "neutro"}>{e.tipo === "epp" ? "EPP" : "Dotación"}</Insignia> },
-            { titulo: "Vida útil", celda: (e) => e.vida_util_dias ? `${e.vida_util_dias} días` : "—" },
+            { titulo: "Vida útil", celda: (e) => e.vida_util_dias ? contar(e.vida_util_dias, "día") : "—" },
           ]}
         />
       </Tarjeta>
       <Tarjeta>
         <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Matriz por cargo</h2>
-        <div className="grid grid-cols-[1fr_1fr_4rem_auto] items-end gap-2 border-b border-slate-100 p-3">
-          <Seleccion value={fila.cargo_id} onChange={(e) => setFila({ ...fila, cargo_id: e.target.value })} aria-label="Cargo"><option value="">Cargo…</option>{cargos.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Seleccion>
-          <Seleccion value={fila.elemento_id} onChange={(e) => setFila({ ...fila, elemento_id: e.target.value })} aria-label="Elemento"><option value="">Elemento…</option>{elementos.data?.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</Seleccion>
+        <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-end gap-2 border-b border-slate-100 p-3">
+          <Seleccion value={fila.cargo_id} onChange={(e) => setFila({ ...fila, cargo_id: e.target.value })} aria-label="Cargo" className="col-span-2!"><option value="">Cargo…</option>{cargos.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Seleccion>
+          <Seleccion value={fila.elemento_id} onChange={(e) => setFila({ ...fila, elemento_id: e.target.value })} aria-label="Elemento" className="col-span-2!"><option value="">Elemento…</option>{elementos.data?.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</Seleccion>
           <Entrada type="number" min={1} value={fila.cantidad} onChange={(e) => setFila({ ...fila, cantidad: Number(e.target.value) })} aria-label="Cantidad" />
           <Boton disabled={!fila.cargo_id || !fila.elemento_id} cargando={agregar.isPending} onClick={() => agregar.mutate(undefined)}>Agregar</Boton>
         </div>
@@ -180,7 +180,7 @@ function Catalogo() {
           columnas={[
             { titulo: "Cargo", celda: (m) => m.cargo_nombre },
             { titulo: "Elemento", celda: (m) => `${m.cantidad} × ${m.elemento_nombre}` },
-            { titulo: "", celda: (m) => <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600" onClick={() => quitar.mutate(m.id)} aria-label="Quitar"><DeleteRegular className="size-4" /></button> },
+            { titulo: "", celda: (m) => <Boton tamano="icono" variante="fantasma" onClick={() => quitar.mutate(m.id)} aria-label={`Quitar ${m.elemento_nombre} de ${m.cargo_nombre}`}><DeleteRegular className="size-4" /></Boton> },
           ]}
         />
       </Tarjeta>
@@ -226,11 +226,11 @@ function Entregas() {
         clave={(e) => e.id}
         vacio="Sin entregas registradas."
         columnas={[
+          { titulo: "Colaborador", celda: (e) => <span className="font-medium">{e.colaborador_nombre}</span> },
           { titulo: "Fecha", celda: (e) => fecha(e.fecha) },
-          { titulo: "Colaborador", celda: (e) => e.colaborador_nombre },
           { titulo: "Elemento", celda: (e) => `${e.cantidad} × ${e.elemento_nombre}${e.talla ? ` (talla ${e.talla})` : ""}` },
           { titulo: "Motivo", celda: (e) => <span className="text-xs">{MOTIVO[e.motivo]}{e.dotacion_numero && ` · entrega ${e.dotacion_numero}/${e.dotacion_anio}`}</span> },
-          { titulo: "Reposición", celda: (e) => e.proxima_reposicion ? <span className={e.proxima_reposicion < hoyISO() ? "text-xs text-red-600" : "text-xs"}>{fecha(e.proxima_reposicion)}</span> : "—" },
+          { titulo: "Reposición", celda: (e) => e.proxima_reposicion ? <span className={e.proxima_reposicion < hoyISO() ? "text-red-600" : undefined}>{fecha(e.proxima_reposicion)}{e.proxima_reposicion < hoyISO() && " · vencida"}</span> : "—" },
         ]}
       />
       <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Entrega de elemento de protección" ancho="2xl"><EntregaEpp alCerrar={() => setNueva(false)} /></Dialogo>

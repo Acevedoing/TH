@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { AddRegular, CheckmarkCircleRegular, LockClosedRegular, VoteRegular } from "@fluentui/react-icons";
+import { AddRegular, LockClosedRegular, VoteRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
-import { AlertaError, AreaTexto, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { cn, fecha, hoyISO } from "@/lib/formato";
+import { cn, contar, etiqueta, fecha, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Comite, EleccionComite, MiEleccion, ReunionComite, TipoComite } from "@/lib/tipos";
 import { confirmar, pedir } from "@/components/Dialogos";
@@ -49,7 +49,7 @@ function NuevoMiembro({ comite, alCerrar }: { comite: Comite; alCerrar: () => vo
       <Campo etiqueta="Calidad"><Seleccion value={f.calidad} onChange={(e) => setF({ ...f, calidad: e.target.value })}><option value="principal">Principal</option><option value="suplente">Suplente</option></Seleccion></Campo>
       <Campo etiqueta="Cargo en el comité"><Seleccion value={f.cargo_comite} onChange={(e) => setF({ ...f, cargo_comite: e.target.value })}><option value="">—</option><option value="presidente">Presidente</option><option value="secretario">Secretario</option></Seleccion></Campo>
       <Campo etiqueta="Desde"><Entrada type="date" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></Campo>
-      {f.representacion === "trabajadores" && <p className="text-xs text-amber-800 sm:col-span-2">Los representantes de los trabajadores se eligen por votación: úselo solo para registrar un resultado ya escrutado o resolver un empate.</p>}
+      {f.representacion === "trabajadores" && <div className="sm:col-span-2"><Aviso>Los representantes de los trabajadores se eligen por votación: úselo solo para registrar un resultado ya escrutado o resolver un empate.</Aviso></div>}
       <div className="sm:col-span-2"><AlertaError error={crear.error} /></div>
       <div className="sm:col-span-2"><PieFormulario><Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton><Boton disabled={!f.colaborador_id} cargando={crear.isPending} onClick={() => crear.mutate(undefined, { onSuccess: alCerrar })}>Registrar</Boton></PieFormulario></div>
     </div>
@@ -71,26 +71,26 @@ function Elecciones({ comite, gestiona }: { comite: Comite; gestiona: boolean })
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-medium">Elección de representantes de los trabajadores</p>
             <Insignia tono={e.estado === "escrutada" ? "exito" : "info"}>{e.estado === "inscripcion" ? "Inscripción" : e.estado === "votacion" ? "Votación" : "Escrutada"}</Insignia>
-            <span className="text-xs text-slate-500">votación {fecha(e.votacion_desde)} – {fecha(e.votacion_hasta)} · {e.votantes} votantes</span>
+            <span className="text-xs text-slate-500">Votación del {fecha(e.votacion_desde)} al {fecha(e.votacion_hasta)} · {contar(e.votantes, "persona ha votado", "personas han votado")}</span>
           </div>
           <ul className="mt-2 space-y-0.5 text-sm">
-            {e.candidatos.map((c) => <li key={c.id} className="flex justify-between"><span>{c.colaborador_nombre}</span>{c.votos !== null && <span className="tabular-nums">{c.votos} votos</span>}</li>)}
-            {e.resultado && <li className="text-xs text-slate-500">En blanco: {e.resultado.en_blanco}</li>}
+            {e.candidatos.map((c) => <li key={c.id} className="flex justify-between gap-3"><span>{c.colaborador_nombre}</span>{c.votos !== null && <span className="tabular-nums">{contar(c.votos, "voto")}</span>}</li>)}
+            {e.resultado && <li className="flex justify-between gap-3 text-slate-500"><span>En blanco</span><span className="tabular-nums">{contar(e.resultado.en_blanco, "voto")}</span></li>}
           </ul>
-          {e.resultado?.empate && <p className="mt-2 rounded bg-amber-50 p-2 text-xs text-amber-900">Hubo empate en el corte: resuélvalo según el reglamento de la elección y registre los miembros a mano.</p>}
+          {e.resultado?.empate && <div className="mt-2"><Aviso>Hubo empate en el corte: resuélvalo según el reglamento de la elección y registre los miembros a mano.</Aviso></div>}
           {gestiona && e.estado === "inscripcion" && (
-            <div className="mt-2 flex flex-wrap gap-2">
-              <SelectorColaborador className="w-64" value={candidato} onChange={(x) => setCandidato(x.target.value)} />
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <SelectorColaborador className="w-64!" aria-label="Candidato" value={candidato} onChange={(x) => setCandidato(x.target.value)} />
               <Boton tamano="sm" variante="secundario" disabled={!candidato} onClick={() => inscribir.mutate(e.id, { onSuccess: () => setCandidato("") })}>Inscribir candidato</Boton>
               <Boton tamano="sm" disabled={!e.candidatos.length} onClick={() => accion.mutate({ id: e.id, que: "abrir" })}>Abrir votación</Boton>
             </div>
           )}
-          {gestiona && e.estado === "votacion" && <Boton className="mt-2!" tamano="sm" onClick={() => void confirmar({ titulo: "El escrutinio cierra la votación y posesiona a los elegidos. ¿Continuar?" }).then((ok) => ok && accion.mutate({ id: e.id, que: "escrutar" }))}>Escrutar</Boton>}
+          {gestiona && e.estado === "votacion" && <Boton className="mt-2!" tamano="sm" onClick={() => void confirmar({ titulo: "¿Escrutar la votación?", mensaje: "Se cierra la votación y los elegidos quedan posesionados.", accion: "Escrutar" }).then((ok) => ok && accion.mutate({ id: e.id, que: "escrutar" }))}>Escrutar</Boton>}
         </div>
       ))}
       <AlertaError error={inscribir.error ?? accion.error} />
       {gestiona && !enCurso && (
-        <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 items-end gap-2 lg:grid-cols-4">
           <Campo etiqueta="Convocatoria"><Entrada type="date" value={f.fecha_convocatoria} onChange={(e) => setF({ ...f, fecha_convocatoria: e.target.value })} /></Campo>
           <Campo etiqueta="Votación desde"><Entrada type="date" value={f.votacion_desde} onChange={(e) => setF({ ...f, votacion_desde: e.target.value })} /></Campo>
           <Campo etiqueta="Hasta"><Entrada type="date" value={f.votacion_hasta} onChange={(e) => setF({ ...f, votacion_hasta: e.target.value })} /></Campo>
@@ -124,7 +124,7 @@ function NuevaReunion({ comite, alCerrar }: { comite: Comite; alCerrar: () => vo
       <Campo etiqueta="Acta" ayuda={comite.tipo === "convivencia" ? "Confidencial: se guarda cifrada y solo la ve el comité." : "Se guarda cifrada."}><AreaTexto className="min-h-32!" value={f.acta} onChange={(e) => setF({ ...f, acta: e.target.value })} /></Campo>
       <div className="space-y-2">
         {compromisos.map((c, i) => (
-          <div key={i} className="grid grid-cols-[1fr_12rem_9rem] gap-2">
+          <div key={i} className="grid gap-2 rounded-md border border-slate-200 p-2 md:grid-cols-[minmax(0,1fr)_12rem_10rem] md:border-0 md:p-0">
             <Entrada placeholder="Compromiso" value={c.descripcion} onChange={(e) => setCompromisos(compromisos.map((x, j) => (j === i ? { ...x, descripcion: e.target.value } : x)))} aria-label="Compromiso" />
             <SelectorColaborador value={c.responsable_id} onChange={(e) => setCompromisos(compromisos.map((x, j) => (j === i ? { ...x, responsable_id: e.target.value } : x)))} aria-label="Responsable" />
             <Entrada type="date" value={c.fecha_compromiso} onChange={(e) => setCompromisos(compromisos.map((x, j) => (j === i ? { ...x, fecha_compromiso: e.target.value } : x)))} aria-label="Fecha" />
@@ -147,19 +147,19 @@ function Reuniones({ comite }: { comite: Comite }) {
   }, { invalidar: INVALIDAR });
   return (
     <div className="space-y-3">
-      <Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}><AddRegular className="size-4" /> Registrar reunión</Boton>
+      <div><Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}><AddRegular className="size-4" /> Registrar reunión</Boton></div>
       <AlertaError error={cumplir.error} />
       {lista.data?.map((r) => (
         <details key={r.id} className="rounded-md border border-slate-200 p-3">
-          <summary className="cursor-pointer text-sm">
-            <b>{fecha(r.fecha)}</b>{r.extraordinaria && " · extraordinaria"} · {r.asistentes.length} asistentes ·{" "}
+          <summary className="cursor-pointer py-1 text-sm">
+            <b>{fecha(r.fecha)}</b>{r.extraordinaria && " · extraordinaria"} · {contar(r.asistentes.length, "asistente")} ·{" "}
             <span className={r.quorum ? "text-emerald-700" : "text-red-600"}>{r.quorum ? "con quórum" : "sin quórum"}</span>
           </summary>
           <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{r.acta}</p>
           {r.compromisos.length > 0 && (
             <ul className="mt-2 space-y-1 text-sm">
               {r.compromisos.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-2 rounded bg-slate-50 px-2 py-1">
+                <li key={c.id} className="flex items-center justify-between gap-2 rounded bg-slate-50 px-2 py-1.5">
                   <span>{c.descripcion} <span className="text-xs text-slate-500">· {c.responsable_nombre ?? "sin responsable"} · {fecha(c.fecha_compromiso)}</span></span>
                   {c.cumplido_el ? <Insignia tono="exito">Cumplido</Insignia> : <Boton tamano="sm" variante="secundario" onClick={() => cumplir.mutate(c.id)}>Cumplir</Boton>}
                 </li>
@@ -178,50 +178,49 @@ function TarjetaComite({ comite }: { comite: Comite }) {
   const { puede } = useSesion();
   const gestiona = puede("comites:gestionar", "empresa");
   const veActas = comite.tipo !== "convivencia" || puede("convivencia_caso:gestionar", "empresa");
-  const [vista, setVista] = useState<"miembros" | "elecciones" | "reuniones">("miembros");
   const [nuevo, setNuevo] = useState(false);
   const retirar = useAccion((id: string) => api(`/comites/miembros/${id}/retiro`, { method: "POST", body: { hasta: hoyISO() } }), { invalidar: INVALIDAR });
   const c = comite.conformacion;
-  const pestanas: [typeof vista, string][] = [["miembros", "Miembros"], ...(comite.tipo === "copasst" || comite.tipo === "convivencia" ? [["elecciones", "Elecciones"] as [typeof vista, string]] : []), ...(veActas ? [["reuniones", "Reuniones y actas"] as [typeof vista, string]] : [])];
+  const miembros = (
+    <>
+      <Tabla
+        filas={comite.miembros.filter((m) => !m.hasta)}
+        clave={(m) => m.id}
+        vacio="Sin miembros."
+        columnas={[
+          { titulo: "Miembro", celda: (m) => <><span className="font-medium">{m.colaborador_nombre}</span>{m.cargo_comite && <span className="text-xs text-slate-500"> · {etiqueta(m.cargo_comite)}</span>}</> },
+          { titulo: "Representa a", celda: (m) => (m.representacion === "empleador" ? "Empleador" : "Trabajadores") },
+          { titulo: "Calidad", celda: (m) => (m.calidad === "principal" ? "Principal" : "Suplente") },
+          { titulo: "Desde", celda: (m) => fecha(m.desde) },
+          { titulo: "", celda: (m) => gestiona && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar a ${m.colaborador_nombre} del comité?`, peligro: true }).then((ok) => ok && retirar.mutate(m.id))}>Retirar</Boton> },
+        ]}
+      />
+      {gestiona && <Boton className="mt-2!" tamano="sm" variante="secundario" onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Agregar miembro</Boton>}
+      <AlertaError error={retirar.error} />
+    </>
+  );
+  const pestanas = [
+    { id: "miembros", titulo: "Miembros", contenido: miembros },
+    ...(comite.tipo === "copasst" || comite.tipo === "convivencia" ? [{ id: "elecciones", titulo: "Elecciones", contenido: <Elecciones comite={comite} gestiona={gestiona} /> }] : []),
+    ...(veActas ? [{ id: "reuniones", titulo: "Reuniones y actas", contenido: <Reuniones comite={comite} /> }] : []),
+  ];
   return (
     <Tarjeta>
       <div className="flex flex-wrap items-start gap-3 border-b border-slate-100 px-4 py-3">
         <div>
-          <p className="font-medium">{comite.nombre}</p>
-          <p className="text-xs text-slate-500">Periodo {fecha(comite.periodo_desde)} – {fecha(comite.periodo_hasta)}{c?.por_parte && ` · ${c.por_parte} representante(s) por parte con suplente (${c.trabajadores} trabajadores)`}</p>
+          <h2 className="font-semibold">{comite.nombre}</h2>
+          <p className="text-xs text-slate-500">Periodo {fecha(comite.periodo_desde)} – {fecha(comite.periodo_hasta)}{c?.por_parte && ` · ${contar(c.por_parte, "representante")} por parte con suplente (${contar(c.trabajadores, "trabajador", "trabajadores")})`}</p>
         </div>
-        <div className="ml-auto flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5 lg:ml-auto">
           <Insignia tono={comite.vigente ? "exito" : "neutro"}>{comite.vigente ? "Vigente" : "Fuera de periodo"}</Insignia>
           {c && <Insignia tono={c.completo ? "exito" : "aviso"}>{c.completo ? "Conformación completa" : "Conformación incompleta"}</Insignia>}
           {comite.reunion_atrasada && <Insignia tono="peligro">Reunión atrasada</Insignia>}
         </div>
       </div>
-      {c && !c.completo && <ul className="border-b border-slate-100 bg-amber-50 px-4 py-2 text-xs text-amber-900">{c.faltantes.map((f) => <li key={f}>{f}</li>)}</ul>}
-      <div className="flex gap-1 border-b border-slate-100 px-3">
-        {pestanas.map(([id, titulo]) => <button key={id} onClick={() => setVista(id)} className={cn("-mb-px border-b-2 px-2 py-2 text-sm", vista === id ? "border-marca-700 text-marca-800" : "border-transparent text-slate-500")}>{titulo}</button>)}
-        {!veActas && <span className="ml-auto flex items-center gap-1 py-2 text-xs text-slate-500"><LockClosedRegular className="size-3" /> Actas confidenciales del comité</span>}
-      </div>
+      {c && !c.completo && <div className="px-3 pt-3"><Aviso>{c.faltantes.join(" · ")}</Aviso></div>}
       <div className="p-3">
-        {vista === "miembros" && (
-          <>
-            <Tabla
-              filas={comite.miembros.filter((m) => !m.hasta)}
-              clave={(m) => m.id}
-              vacio="Sin miembros."
-              columnas={[
-                { titulo: "Miembro", celda: (m) => <>{m.colaborador_nombre}{m.cargo_comite && <span className="text-xs text-slate-500"> · {m.cargo_comite}</span>}</> },
-                { titulo: "Representa", celda: (m) => (m.representacion === "empleador" ? "Empleador" : "Trabajadores") },
-                { titulo: "Calidad", celda: (m) => (m.calidad === "principal" ? "Principal" : "Suplente") },
-                { titulo: "Desde", celda: (m) => fecha(m.desde) },
-                { titulo: "", celda: (m) => gestiona && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar a ${m.colaborador_nombre} del comité?`, peligro: true }).then((ok) => ok && retirar.mutate(m.id))}>Retirar</Boton> },
-              ]}
-            />
-            {gestiona && <Boton className="mt-2!" tamano="sm" variante="secundario" onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Miembro</Boton>}
-            <AlertaError error={retirar.error} />
-          </>
-        )}
-        {vista === "elecciones" && <Elecciones comite={comite} gestiona={gestiona} />}
-        {vista === "reuniones" && veActas && <Reuniones comite={comite} />}
+        <Pestanas pestanas={pestanas} />
+        {!veActas && <p className="mt-3 flex items-center gap-1 text-xs text-slate-500"><LockClosedRegular className="size-3.5 shrink-0" /> Las reuniones y actas de este comité son confidenciales: solo las ve el comité.</p>}
       </div>
       <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo={`Miembro — ${comite.nombre}`} ancho="2xl"><NuevoMiembro comite={comite} alCerrar={() => setNuevo(false)} /></Dialogo>
     </Tarjeta>
@@ -249,6 +248,15 @@ export function Comites() {
   );
 }
 
+function Opcion({ texto, elegida, alElegir }: { texto: string; elegida: boolean; alElegir: () => void }) {
+  return (
+    <label className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm", elegida ? "border-marca-700 bg-marca-50 font-medium" : "border-slate-200 hover:bg-slate-50")}>
+      <input type="radio" name="voto" className="size-4 accent-marca-700" checked={elegida} onChange={alElegir} />
+      {texto}
+    </label>
+  );
+}
+
 export function Votaciones() {
   const [hecho, setHecho] = useState(false);
   const mias = useQuery({ queryKey: ["mis-votaciones"], queryFn: () => api<MiEleccion[]>("/comites/votaciones/mias") });
@@ -258,21 +266,21 @@ export function Votaciones() {
   return (
     <>
       <EncabezadoPagina titulo="Votaciones" descripcion="Elección de los representantes de los trabajadores a los comités. El voto es secreto." />
-      {hecho && <p className="mb-4 flex items-center gap-2 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800"><CheckmarkCircleRegular className="size-4" /> Su voto quedó registrado.</p>}
+      {hecho && <div className="mb-4" role="status"><Aviso tono="exito">Su voto quedó registrado.</Aviso></div>}
       <div className="grid gap-3 md:grid-cols-2">
         {mias.data?.map((e) => (
           <Tarjeta key={e.eleccion_id} className="p-4">
             <p className="font-medium">{e.comite_nombre}</p>
-            <p className="text-sm text-slate-500">{e.candidatos.length} candidatos · cierra el {fecha(e.votacion_hasta)}</p>
+            <p className="text-sm text-slate-500">{contar(e.candidatos.length, "candidato")} · cierra el {fecha(e.votacion_hasta)}</p>
             {e.ya_voto ? <Insignia className="mt-3!" tono="exito">Ya votó</Insignia> : <Boton className="mt-3!" onClick={() => { setHecho(false); setVoto(""); setEleccion(e); }}><VoteRegular className="size-4" /> Votar</Boton>}
           </Tarjeta>
         ))}
       </div>
       {mias.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">No hay votaciones abiertas.</Tarjeta>}
-      <Dialogo abierto={!!eleccion} alCambiar={() => setEleccion(null)} titulo={eleccion?.comite_nombre ?? ""} descripcion="Su voto es secreto: el sistema registra que votó, nunca por quién.">
-        <div className="space-y-1.5">
-          {eleccion?.candidatos.map((c) => <label key={c.id} className="flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm"><input type="radio" className="accent-marca-700" checked={voto === c.id} onChange={() => setVoto(c.id)} />{c.colaborador_nombre}</label>)}
-          <label className="flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-600"><input type="radio" className="accent-marca-700" checked={voto === "blanco"} onChange={() => setVoto("blanco")} />Voto en blanco</label>
+      <Dialogo abierto={!!eleccion} alCambiar={() => setEleccion(null)} titulo={eleccion?.comite_nombre ?? ""} descripcion="Su voto es secreto: el sistema registra que votó, nunca por quién. Una vez enviado no se puede cambiar.">
+        <div className="space-y-1.5" role="radiogroup" aria-label="Candidatos">
+          {eleccion?.candidatos.map((c) => <Opcion key={c.id} texto={c.colaborador_nombre} elegida={voto === c.id} alElegir={() => setVoto(c.id)} />)}
+          <Opcion texto="Voto en blanco" elegida={voto === "blanco"} alElegir={() => setVoto("blanco")} />
         </div>
         <AlertaError error={votar.error} />
         <PieFormulario>

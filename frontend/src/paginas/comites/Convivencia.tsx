@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { AddRegular, LockClosedRegular } from "@fluentui/react-icons";
 import { useState } from "react";
-import { AlertaError, AreaTexto, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Campo, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -15,6 +15,12 @@ const ESTADOS: Record<EstadoCaso, string> = {
   cerrado_sin_acuerdo: "Cerrado sin acuerdo",
   remitido: "Remitido",
 };
+/** El historial llega como texto: «[AAAA-MM-DD] estado: actuación», separado por una línea en blanco. */
+const separar = (texto: string) =>
+  texto.split(/\n\n(?=\[\d{4}-\d{2}-\d{2}\] )/).map((t) => {
+    const m = /^\[(\d{4}-\d{2}-\d{2})\] (\w+): ([\s\S]*)$/.exec(t);
+    return m ? { fecha: m[1], estado: ESTADOS[m[2] as EstadoCaso] ?? m[2], texto: m[3] } : { fecha: null, estado: null, texto: t };
+  });
 const CERRADOS: EstadoCaso[] = ["conciliado", "cerrado_sin_acuerdo", "remitido"];
 
 function Actuacion({ caso, alCerrar }: { caso: CasoConvivencia; alCerrar: () => void }) {
@@ -27,7 +33,7 @@ function Actuacion({ caso, alCerrar }: { caso: CasoConvivencia; alCerrar: () => 
         <Campo etiqueta="Fecha"><Entrada type="date" value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></Campo>
       </div>
       <Campo etiqueta="Actuación"><AreaTexto className="min-h-28!" value={f.actuacion} onChange={(e) => setF({ ...f, actuacion: e.target.value })} placeholder="Escucha a las partes, propuesta de acuerdo, seguimiento…" /></Campo>
-      {CERRADOS.includes(f.estado) && <p className="text-xs text-amber-800">Este estado cierra el caso.</p>}
+      {CERRADOS.includes(f.estado) && <Aviso>Este estado cierra el caso.</Aviso>}
       <AlertaError error={guardar.error} />
       <PieFormulario><Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton><Boton disabled={f.actuacion.length < 5} cargando={guardar.isPending} onClick={() => guardar.mutate(undefined, { onSuccess: alCerrar })}>Registrar</Boton></PieFormulario>
     </div>
@@ -51,20 +57,34 @@ export function Convivencia() {
         descripcion="Confidenciales (Ley 1010 de 2006): cifrados y visibles solo para el Comité de Convivencia Laboral."
         acciones={comite && <Boton onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Radicar caso</Boton>}
       />
-      {!comite && comites.data && <Tarjeta className="mb-4 p-4 text-sm text-slate-600">No hay un Comité de Convivencia vigente: créelo en Comités.</Tarjeta>}
+      {!comite && comites.data && <div className="mb-4"><Aviso>No hay un Comité de Convivencia vigente. Talento Humano debe crearlo en Comités antes de radicar casos.</Aviso></div>}
       <AlertaError error={casos.error} />
       <div className="space-y-3">
         {casos.data?.map((c) => (
           <Tarjeta key={c.id} className="p-4">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="font-mono text-sm font-medium">{c.radicado}</p>
+              <h2 className="text-sm font-semibold tabular-nums">{c.radicado}</h2>
               <Insignia tono={CERRADOS.includes(c.estado) ? "exito" : "info"}>{ESTADOS[c.estado]}</Insignia>
-              <span className="text-xs text-slate-500">recibido {fecha(c.fecha_recepcion)}{c.fecha_cierre && ` · cerrado ${fecha(c.fecha_cierre)}`}</span>
-              {!CERRADOS.includes(c.estado) && <Boton className="ml-auto!" tamano="sm" variante="secundario" onClick={() => setActuando(c)}>Registrar actuación</Boton>}
+              <span className="text-xs text-slate-500">Recibido el {fecha(c.fecha_recepcion)}{c.fecha_cierre && ` · cerrado el ${fecha(c.fecha_cierre)}`}</span>
+              {!CERRADOS.includes(c.estado) && <Boton className="sm:ml-auto!" tamano="sm" variante="secundario" onClick={() => setActuando(c)}>Registrar actuación</Boton>}
             </div>
-            <p className="mt-2 text-sm"><b>Partes:</b> {c.partes}</p>
-            <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{c.descripcion}</p>
-            {c.actuaciones && <pre className="mt-2 whitespace-pre-wrap rounded bg-slate-50 p-2 font-sans text-xs text-slate-700">{c.actuaciones}</pre>}
+            <dl className="mt-3 space-y-2">
+              <Dato titulo="Partes">{c.partes}</Dato>
+              <Dato titulo="Hechos"><span className="whitespace-pre-wrap">{c.descripcion}</span></Dato>
+            </dl>
+            {c.actuaciones && (
+              <div className="mt-3 border-t border-slate-100 pt-3">
+                <h3 className="mb-2 text-sm font-semibold">Actuaciones</h3>
+                <ol className="space-y-3 border-l-2 border-slate-200 pl-3 text-sm">
+                  {separar(c.actuaciones).map((a, i) => (
+                    <li key={i}>
+                      {a.fecha && <p className="text-xs text-slate-500">{fecha(a.fecha)} · {a.estado}</p>}
+                      <p className="whitespace-pre-wrap text-slate-700">{a.texto}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
           </Tarjeta>
         ))}
         {casos.data?.length === 0 && <Tarjeta className="flex items-center gap-2 p-5 text-sm text-slate-600"><LockClosedRegular className="size-4" /> No hay casos radicados.</Tarjeta>}

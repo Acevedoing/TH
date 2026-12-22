@@ -18,6 +18,9 @@ const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "s
 export const numero = (valor: string | number) => Number(valor).toLocaleString("es-CO");
 
 /** Cambia las fechas ISO dentro de un texto de la API por el formato de la aplicación. */
+/** «1 asistente», «3 asistentes». */
+export const contar = (n: number, uno: string, varios = `${uno}s`) => `${n.toLocaleString("es-CO")} ${n === 1 ? uno : varios}`;
+
 export const conFechas = (texto: string) => texto.replace(/\d{4}-\d{2}-\d{2}/g, (f) => fecha(f));
 
 /** Fecha ISO (AAAA-MM-DD) a texto local sin desplazamiento de zona horaria. */
