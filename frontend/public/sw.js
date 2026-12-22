@@ -1,7 +1,7 @@
 /* Service worker de la PWA. Nunca guarda respuestas de la API: los datos del talento humano
    son personales y deben pedirse siempre al servidor con la sesión vigente. */
-const VERSION = "th-v1";
-const CASCARON = ["/", "/manifest.webmanifest", "/icono.svg", "/icono-192.png"];
+const VERSION = "th-v2";
+const CASCARON = ["/", "/manifest.webmanifest", "/favicon.png", "/icono-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CASCARON)).then(() => self.skipWaiting()));

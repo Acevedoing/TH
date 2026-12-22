@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck, CheckCircle2, Download, ShieldX } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { LogoEccosis } from "@/components/Marca";
 import { PadFirma } from "@/components/PadFirma";
 import { AlertaError, Boton, Cargando, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -161,7 +162,7 @@ export function VerificarCertificado() {
   return (
     <div className="grid min-h-screen place-items-center bg-slate-100 p-4">
       <div className="w-full max-w-md space-y-4">
-        <div className="flex items-center gap-2"><div className="grid size-9 place-items-center rounded-lg bg-marca-700 text-sm font-bold text-white">TH</div><h1 className="text-lg font-semibold">Verificación de certificados</h1></div>
+        <div className="space-y-3"><LogoEccosis alto={40} /><h1 className="text-lg font-semibold">Verificación de certificados</h1></div>
         <form onSubmit={enviar} className="flex gap-2">
           <Entrada placeholder="Código, p. ej. ABCD-EFGH-JKLM" value={codigo} onChange={(e) => setCodigo(e.target.value)} className="font-mono uppercase" />
           <Boton type="submit">Verificar</Boton>

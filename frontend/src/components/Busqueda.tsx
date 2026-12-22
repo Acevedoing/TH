@@ -1,19 +1,44 @@
-import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Button, Dialog, DialogSurface, makeStyles, mergeClasses, SearchBox, Text, tokens } from "@fluentui/react-components";
+import { ArrowEnterLeftRegular, PersonRegular, SearchRegular, type FluentIcon } from "@fluentui/react-icons";
 import { useQuery } from "@tanstack/react-query";
-import { CornerDownLeft, Search, UserRound } from "lucide-react";
-import { useEffect, useMemo, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
 import { useEmpresa } from "@/lib/empresa";
-import { cn } from "@/lib/formato";
 import type { ResultadoBusqueda } from "@/lib/tipos";
 
 export interface PaginaBuscable {
   a: string;
   titulo: string;
   seccion: string;
-  icono: ComponentType<{ className?: string }>;
+  icono: FluentIcon;
 }
+
+const useEstilos = makeStyles({
+  disparador: { width: "256px", justifyContent: "flex-start", color: tokens.colorNeutralForeground3, fontWeight: tokens.fontWeightRegular },
+  atajo: { marginLeft: "auto", color: tokens.colorNeutralForeground3 },
+  tactil: { minWidth: "44px", minHeight: "44px" },
+  superficie: { maxWidth: "576px", marginTop: "12vh", padding: "8px" },
+  campo: { width: "100%", maxWidth: "none" },
+  grupo: { display: "block", padding: "8px 8px 4px", color: tokens.colorNeutralForeground3 },
+  opcion: {
+    display: "flex",
+    alignItems: "center",
+    columnGap: "12px",
+    width: "100%",
+    minHeight: "44px",
+    padding: "4px 8px",
+    border: "none",
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: "transparent",
+    color: tokens.colorNeutralForeground1,
+    textAlign: "left",
+    cursor: "pointer",
+  },
+  opcionActiva: { backgroundColor: tokens.colorBrandBackground2 },
+  icono: { flexShrink: 0, fontSize: "20px", color: tokens.colorNeutralForeground3 },
+  detalle: { color: tokens.colorNeutralForeground3 },
+});
 
 const sinTildes = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -28,6 +53,7 @@ function useDiferido(valor: string, ms = 250) {
 
 /** Búsqueda global (Ctrl/⌘ + K): pantallas del menú y personas, según los permisos del usuario. */
 export function BusquedaGlobal({ paginas }: { paginas: PaginaBuscable[] }) {
+  const e = useEstilos();
   const [abierta, setAbierta] = useState(false);
   const [texto, setTexto] = useState("");
   const [activo, setActivo] = useState(0);
@@ -64,7 +90,7 @@ export function BusquedaGlobal({ paginas }: { paginas: PaginaBuscable[] }) {
       titulo: r.titulo,
       detalle: r.detalle ?? (r.tipo === "persona" ? "Directorio" : ""),
       enlace: r.enlace,
-      icono: UserRound,
+      icono: PersonRegular,
       grupo: "Personas",
     }));
     return [...gente, ...pantallas];
@@ -92,64 +118,60 @@ export function BusquedaGlobal({ paginas }: { paginas: PaginaBuscable[] }) {
 
   return (
     <>
-      <button
-        onClick={() => setAbierta(true)}
-        className="flex h-8 items-center gap-2 rounded-md border border-slate-300 bg-slate-50 px-2.5 text-sm text-slate-500 hover:bg-slate-100 sm:w-64"
-        aria-label="Buscar personas y pantallas"
-      >
-        <Search className="size-4" />
-        <span className="hidden sm:inline">Buscar…</span>
-        <kbd className="ml-auto hidden rounded border border-slate-300 bg-white px-1 text-[10px] text-slate-500 sm:inline">Ctrl K</kbd>
-      </button>
-      <DialogPrimitive.Root open={abierta} onOpenChange={setAbierta}>
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-slate-900/40" />
-          <DialogPrimitive.Content className="fixed left-1/2 top-[12vh] z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-lg bg-white shadow-xl">
-            <DialogPrimitive.Title className="sr-only">Búsqueda global</DialogPrimitive.Title>
-            <DialogPrimitive.Description className="sr-only">Busque personas por nombre o documento, o vaya a una pantalla.</DialogPrimitive.Description>
-            <div className="flex items-center gap-2 border-b border-slate-200 px-3">
-              <Search className="size-4 text-slate-400" />
-              <input
-                autoFocus
-                value={texto}
-                onChange={(e) => setTexto(e.target.value)}
-                onKeyDown={teclas}
-                placeholder="Nombre, documento o pantalla…"
-                className="h-12 flex-1 bg-transparent text-sm outline-none"
-                role="combobox"
-                aria-expanded
-                aria-controls="resultados-busqueda"
-                aria-activedescendant={resultados[activo] ? `res-${activo}` : undefined}
-              />
-            </div>
-            <ul id="resultados-busqueda" role="listbox" className="max-h-[60vh] overflow-y-auto p-2">
-              {resultados.length === 0 && (
-                <li className="px-3 py-6 text-center text-sm text-slate-500">{personas.isFetching ? "Buscando…" : "Sin resultados"}</li>
-              )}
-              {resultados.map((r, i) => (
-                <li key={r.clave}>
-                  {(i === 0 || resultados[i - 1].grupo !== r.grupo) && <p className="px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{r.grupo}</p>}
-                  <button
-                    id={`res-${i}`}
-                    role="option"
-                    aria-selected={i === activo}
-                    onMouseEnter={() => setActivo(i)}
-                    onClick={() => ir(r.enlace)}
-                    className={cn("flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm", i === activo && "bg-marca-50")}
-                  >
-                    <r.icono className="size-4 shrink-0 text-slate-500" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{r.titulo}</span>
-                      {r.detalle && <span className="block truncate text-xs text-slate-500">{r.detalle}</span>}
-                    </span>
-                    {i === activo && <CornerDownLeft className="size-3.5 text-slate-400" />}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </DialogPrimitive.Content>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
+      <div className="hidden lg:block">
+        <Button className={e.disparador} icon={<SearchRegular />} onClick={() => setAbierta(true)} aria-label="Buscar personas y pantallas">
+          Buscar…
+          <Text size={100} className={e.atajo}>Ctrl K</Text>
+        </Button>
+      </div>
+      <div className="lg:hidden">
+        <Button appearance="subtle" className={e.tactil} icon={<SearchRegular />} onClick={() => setAbierta(true)} aria-label="Buscar personas y pantallas" />
+      </div>
+      <Dialog open={abierta} onOpenChange={(_, d) => setAbierta(d.open)}>
+        <DialogSurface className={e.superficie} aria-label="Búsqueda global">
+          <SearchBox
+            autoFocus
+            size="large"
+            appearance="filled-lighter"
+            className={e.campo}
+            value={texto}
+            onChange={(_, d) => setTexto(d.value)}
+            onKeyDown={teclas}
+            placeholder="Nombre, documento o pantalla…"
+            role="combobox"
+            aria-expanded
+            aria-controls="resultados-busqueda"
+            aria-activedescendant={resultados[activo] ? `res-${activo}` : undefined}
+          />
+          <ul id="resultados-busqueda" role="listbox" className="mt-2 max-h-[60vh] overflow-y-auto">
+            {resultados.length === 0 && (
+              <li className="py-6 text-center">
+                <Text className={e.detalle}>{personas.isFetching ? "Buscando…" : "Sin resultados"}</Text>
+              </li>
+            )}
+            {resultados.map((r, i) => (
+              <li key={r.clave}>
+                {(i === 0 || resultados[i - 1].grupo !== r.grupo) && <Text size={200} weight="semibold" className={e.grupo}>{r.grupo}</Text>}
+                <button
+                  id={`res-${i}`}
+                  role="option"
+                  aria-selected={i === activo}
+                  onMouseEnter={() => setActivo(i)}
+                  onClick={() => ir(r.enlace)}
+                  className={mergeClasses(e.opcion, i === activo && e.opcionActiva)}
+                >
+                  <r.icono className={e.icono} />
+                  <span className="min-w-0 flex-1">
+                    <Text block truncate wrap={false} weight="semibold">{r.titulo}</Text>
+                    {r.detalle && <Text block truncate wrap={false} size={200} className={e.detalle}>{r.detalle}</Text>}
+                  </span>
+                  {i === activo && <ArrowEnterLeftRegular className={e.icono} />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </DialogSurface>
+      </Dialog>
     </>
   );
 }

@@ -1,307 +1,339 @@
 import {
-  ArrowLeftRight,
-  BellRing,
-  Award,
-  BarChart3,
-  BriefcaseBusiness,
-  ChevronDown,
-  Fingerprint,
-  Timer,
-  ClipboardList,
-  Megaphone,
-  MessagesSquare,
-  Repeat2,
-  Contact,
-  Network,
-  ClipboardCheck,
-  Target,
-  TrendingDown,
-  CalendarDays,
-  CalendarRange,
-  Inbox,
-  Clock,
-  FileSpreadsheet,
-  FileText,
-  FileType2,
-  GraduationCap,
-  HardHat,
-  Lock,
-  PartyPopper,
-  UsersRound,
-  Vote,
-  MessageSquareHeart,
-  PenLine,
-  HeartPulse,
-  Building2,
-  FileSignature,
-  History,
-  Home,
-  KeyRound,
-  Landmark,
-  LogOut,
+  Avatar,
+  Button,
+  Divider,
+  makeStyles,
   Menu,
-  Scale,
-  ShieldCheck,
-  UserRound,
-  Users,
-} from "lucide-react";
-import { useState, type ComponentType } from "react";
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
+  mergeClasses,
+  NavDrawer,
+  NavDrawerBody,
+  NavDrawerHeader,
+  NavItem,
+  Persona,
+  Select,
+  Text,
+  tokens,
+  Tooltip,
+} from "@fluentui/react-components";
+import {
+  CalendarLtrRegular,
+  ChevronDownRegular,
+  ContactCardRegular,
+  DismissRegular,
+  FingerprintRegular,
+  HomeRegular,
+  KeyRegular,
+  MailInboxRegular,
+  MoreHorizontalRegular,
+  NavigationRegular,
+  SignOutRegular,
+  type FluentIcon,
+} from "@fluentui/react-icons";
+import { Suspense, useState, type MouseEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { BusquedaGlobal } from "@/components/Busqueda";
+import { Isotipo, LogoEccosis } from "@/components/Marca";
+import { SECCIONES, type SeccionMenu } from "@/components/menu";
 import { CampanaNotificaciones } from "@/components/Notificaciones";
+import { Cargando } from "@/components/ui";
 import { useEmpresa } from "@/lib/empresa";
-import { cn } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
-import type { Alcance } from "@/lib/tipos";
-
-interface Item {
-  a: string;
-  titulo: string;
-  icono: ComponentType<{ className?: string }>;
-  permiso?: [string, Alcance?];
-  /** Solo para usuarios vinculados a un colaborador (autoservicio). */
-  propio?: boolean;
-}
-
-const SECCIONES: { titulo: string; items: Item[] }[] = [
-  { titulo: "", items: [{ a: "/", titulo: "Inicio", icono: Home }, { a: "/pendientes", titulo: "Mis pendientes", icono: Inbox }] },
-  {
-    titulo: "Mi espacio",
-    items: [
-      { a: "/mi-ficha", titulo: "Mi ficha", icono: UserRound, propio: true },
-      { a: "/marcar", titulo: "Marcar asistencia", icono: Fingerprint, permiso: ["asistencia:marcar"], propio: true },
-      { a: "/novedades", titulo: "Vacaciones y permisos", icono: CalendarDays, permiso: ["novedades:solicitar"] },
-      { a: "/firmas", titulo: "Mis firmas", icono: PenLine, propio: true },
-      { a: "/mi-formacion", titulo: "Mi formación", icono: GraduationCap, propio: true },
-      { a: "/mis-evaluaciones", titulo: "Mis evaluaciones", icono: Target, permiso: ["desempeno:evaluar"], propio: true },
-      { a: "/mis-encuestas", titulo: "Mis encuestas", icono: MessageSquareHeart, propio: true },
-      { a: "/comunicados", titulo: "Comunicados", icono: Megaphone, permiso: ["cultura:participar"], propio: true },
-      { a: "/retroalimentacion", titulo: "Retroalimentación", icono: MessagesSquare, permiso: ["desempeno:evaluar"], propio: true },
-      { a: "/uno-a-uno", titulo: "Conversaciones 1:1", icono: Repeat2, permiso: ["desempeno:evaluar"], propio: true },
-      { a: "/votaciones", titulo: "Votaciones", icono: Vote, permiso: ["comites:votar"], propio: true },
-    ],
-  },
-  {
-    titulo: "Nuestra gente",
-    items: [
-      { a: "/directorio", titulo: "Directorio", icono: Contact },
-      { a: "/organigrama", titulo: "Organigrama", icono: Network },
-      { a: "/reconocimientos", titulo: "Reconocimientos", icono: Award, permiso: ["cultura:participar"] },
-    ],
-  },
-  {
-    titulo: "Personal",
-    items: [
-      { a: "/colaboradores", titulo: "Colaboradores", icono: Users, permiso: ["colaboradores:leer", "equipo"] },
-      { a: "/contratos", titulo: "Contratos", icono: FileSignature, permiso: ["contratos:leer", "equipo"] },
-      { a: "/contratos/vencimientos", titulo: "Vencimientos", icono: BellRing, permiso: ["contratos:leer", "equipo"] },
-      { a: "/contratos/plantillas", titulo: "Plantillas de contratos", icono: FileType2, permiso: ["contratos:gestionar", "empresa"] },
-      { a: "/documentos", titulo: "Documentos y firmas", icono: FileText, permiso: ["colaboradores:gestionar", "empresa"] },
-      { a: "/seleccion", titulo: "Selección", icono: BriefcaseBusiness, permiso: ["seleccion:evaluar"] },
-      { a: "/ciclo-vida", titulo: "Ingresos y retiros", icono: ArrowLeftRight, permiso: ["ciclo_vida:gestionar", "empresa"] },
-      { a: "/paz-salvo", titulo: "Paz y salvo", icono: ClipboardCheck, permiso: ["paz_salvo:aprobar", "equipo"] },
-    ],
-  },
-  {
-    titulo: "Tiempos",
-    items: [
-      { a: "/jornadas", titulo: "Asistencia", icono: Timer, permiso: ["novedades:leer", "equipo"] },
-      { a: "/calendario", titulo: "Calendario del equipo", icono: CalendarRange, permiso: ["novedades:leer", "equipo"] },
-      { a: "/incapacidades", titulo: "Incapacidades", icono: HeartPulse, permiso: ["novedades:leer", "equipo"] },
-      { a: "/horas", titulo: "Horas extra y recargos", icono: Clock, permiso: ["novedades:leer", "equipo"] },
-      { a: "/prenomina", titulo: "Pre-nómina", icono: FileSpreadsheet, permiso: ["prenomina:gestionar", "empresa"] },
-    ],
-  },
-  {
-    titulo: "Desarrollo",
-    items: [
-      { a: "/formacion", titulo: "Formación", icono: GraduationCap, permiso: ["formacion:gestionar", "empresa"] },
-      { a: "/encuestas", titulo: "Encuestas y clima", icono: MessageSquareHeart, permiso: ["encuestas:gestionar", "empresa"] },
-      { a: "/planes-accion", titulo: "Planes de acción", icono: ClipboardList, permiso: ["encuesta_resultado:ver", "empresa"] },
-      { a: "/comunicados", titulo: "Comunicados", icono: Megaphone, permiso: ["comunicados:gestionar", "empresa"] },
-      { a: "/desempeno", titulo: "Desempeño", icono: Target, permiso: ["desempeno:gestionar", "empresa"] },
-      { a: "/bienestar", titulo: "Bienestar", icono: PartyPopper, permiso: ["bienestar:gestionar", "empresa"] },
-      { a: "/analitica", titulo: "Analítica de personas", icono: BarChart3, permiso: ["analitica:ver", "empresa"] },
-      { a: "/rotacion", titulo: "Rotación y retención", icono: TrendingDown, permiso: ["analitica:ver", "empresa"] },
-    ],
-  },
-  {
-    titulo: "SST",
-    items: [
-      { a: "/sst", titulo: "Seguridad y salud", icono: HardHat, permiso: ["sst:leer", "empresa"] },
-      { a: "/comites", titulo: "Comités", icono: UsersRound, permiso: ["comites:leer", "empresa"] },
-      { a: "/convivencia", titulo: "Casos de convivencia", icono: Lock, permiso: ["convivencia_caso:gestionar", "empresa"] },
-    ],
-  },
-  {
-    titulo: "Configuración",
-    items: [
-      { a: "/organizacion", titulo: "Organización", icono: Building2, permiso: ["colaboradores:gestionar", "empresa"] },
-      { a: "/habeas-data", titulo: "Habeas data y entidades", icono: Landmark, permiso: ["colaboradores:gestionar", "empresa"] },
-      { a: "/parametros", titulo: "Parámetros legales", icono: Scale, permiso: ["parametros:leer"] },
-      { a: "/usuarios", titulo: "Usuarios y roles", icono: ShieldCheck, permiso: ["usuarios:leer", "empresa"] },
-      { a: "/auditoria", titulo: "Auditoría", icono: History, permiso: ["auditoria:leer", "empresa"] },
-    ],
-  },
-];
 
 const CERRADAS = "th.menu.cerradas";
+const PLEGADO = "th.menu.plegado";
 
-function leerCerradas(): Set<string> {
+function leer<T>(clave: string, defecto: T): T {
   try {
-    return new Set(JSON.parse(localStorage.getItem(CERRADAS) ?? "[]") as string[]);
+    return (JSON.parse(localStorage.getItem(clave) ?? "null") as T | null) ?? defecto;
   } catch {
-    return new Set();
+    return defecto;
   }
 }
 
-const claseEnlace = ({ isActive }: { isActive: boolean }) =>
-  cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100", isActive && "bg-marca-50 font-medium text-marca-800");
+function guardar(clave: string, valor: unknown) {
+  try {
+    localStorage.setItem(clave, JSON.stringify(valor));
+  } catch {
+    /* preferencia opcional */
+  }
+}
+
+const useEstilos = makeStyles({
+  cajon: { height: "100%", width: "240px", minWidth: "240px", backgroundColor: tokens.colorNeutralBackground4 },
+  cajonPlegado: { width: "56px", minWidth: "56px" },
+  cuerpo: { paddingTop: "8px", paddingBottom: "16px" },
+  cuerpoPlegado: { paddingLeft: "8px", paddingRight: "8px" },
+  item: { alignItems: "center", columnGap: "10px", minHeight: "32px" },
+  itemPlegado: { minHeight: "36px" },
+  iconoItem: { display: "flex", alignItems: "center", width: "20px", height: "20px", fontSize: "20px" },
+  itemTactil: { minHeight: "44px" },
+  seccion: {
+    width: "100%",
+    justifyContent: "space-between",
+    marginTop: "8px",
+    paddingLeft: "10px",
+    paddingRight: "8px",
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightSemibold,
+  },
+  flecha: { transitionProperty: "transform", transitionDuration: tokens.durationFast },
+  flechaCerrada: { transform: "rotate(-90deg)" },
+  separador: { marginTop: "6px", marginBottom: "6px", flexGrow: 0 },
+  tactil: { minWidth: "44px", minHeight: "44px" },
+  empresa: { maxWidth: "240px" },
+  mas: { width: "min(320px, 88vw)", maxWidth: "none", backgroundColor: tokens.colorNeutralBackground4 },
+  barra: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    rowGap: "2px",
+    flexGrow: 1,
+    flexBasis: 0,
+    minWidth: "44px",
+    minHeight: "56px",
+    padding: "0",
+    border: "none",
+    backgroundColor: "transparent",
+    color: tokens.colorNeutralForeground3,
+    fontFamily: tokens.fontFamilyBase,
+    fontSize: "11px",
+    lineHeight: "14px",
+    textDecorationLine: "none",
+    cursor: "pointer",
+  },
+  barraActiva: { color: tokens.colorBrandForeground1, fontWeight: tokens.fontWeightSemibold },
+  iconoBarra: { fontSize: "24px" },
+});
+
+/** Ítems del menú por sección; comparte aspecto entre el menú lateral y el panel «Más». */
+function ItemsMenu({ secciones, plegado = false, tactil = false, onIr }: { secciones: SeccionMenu[]; plegado?: boolean; tactil?: boolean; onIr: (ruta: string) => void }) {
+  const e = useEstilos();
+  const { pathname } = useLocation();
+  const [cerradas, setCerradas] = useState(() => new Set(leer<string[]>(CERRADAS, [])));
+
+  const alternar = (titulo: string) => {
+    const nuevas = new Set(cerradas);
+    if (!nuevas.delete(titulo)) nuevas.add(titulo);
+    setCerradas(nuevas);
+    guardar(CERRADAS, [...nuevas]);
+  };
+  // Con Ctrl, Mayús o el botón central el navegador abre el enlace en otra pestaña.
+  const ir = (ruta: string) => (ev: MouseEvent<HTMLElement>) => {
+    if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+    ev.preventDefault();
+    onIr(ruta);
+  };
+
+  return secciones.map((s, n) => {
+    const abierta = plegado || !s.titulo || !cerradas.has(s.titulo) || s.items.some((i) => i.a !== "/" && pathname.startsWith(i.a));
+    return (
+      <div key={s.titulo}>
+        {plegado && n > 0 && <Divider className={e.separador} />}
+        {!plegado && s.titulo && (
+          <Button
+            appearance="transparent"
+            size="small"
+            className={mergeClasses(e.seccion, tactil && e.itemTactil)}
+            aria-expanded={abierta}
+            iconPosition="after"
+            icon={<ChevronDownRegular className={mergeClasses(e.flecha, !abierta && e.flechaCerrada)} />}
+            onClick={() => alternar(s.titulo)}
+          >
+            {s.titulo}
+          </Button>
+        )}
+        {abierta &&
+          s.items.map((i) => {
+            const item = (
+              <NavItem
+                key={i.a}
+                href={i.a}
+                value={i.a}
+                icon={{ className: e.iconoItem, children: <i.icono /> }}
+                aria-label={plegado ? i.titulo : undefined}
+                className={mergeClasses(e.item, plegado && e.itemPlegado, tactil && e.itemTactil)}
+                onClick={ir(i.a)}
+              >
+                {plegado ? null : i.titulo}
+              </NavItem>
+            );
+            return plegado ? (
+              <Tooltip key={i.a} content={i.titulo} relationship="label" positioning="after">
+                {item}
+              </Tooltip>
+            ) : (
+              item
+            );
+          })}
+      </div>
+    );
+  });
+}
 
 export function Plantilla() {
+  const e = useEstilos();
   const { me, puede, cerrar } = useSesion();
   const { empresas, empresa, seleccionar } = useEmpresa();
   const navegar = useNavigate();
   const { pathname } = useLocation();
-  const [menuAbierto, setMenuAbierto] = useState(false);
-  const [cerradas, setCerradas] = useState(leerCerradas);
+  const [plegado, setPlegado] = useState(() => leer(PLEGADO, false));
+  const [masAbierto, setMasAbierto] = useState(false);
 
   const ficha = me?.colaborador_id ? `/colaboradores/${me.colaborador_id}` : null;
-  const destino = (a: string) => (a === "/mi-ficha" && ficha ? ficha : a);
   const directorio = !!me?.colaborador_id || puede("colaboradores:leer", "empresa");
   const secciones = SECCIONES.map((s) => ({
     ...s,
-    items: s.items.filter(
-      (i) =>
-        (!i.propio || !!me?.colaborador_id) &&
-        (!i.permiso || puede(i.permiso[0], i.permiso[1])) &&
-        (s.titulo !== "Nuestra gente" || directorio),
-    ),
+    items: s.items
+      .filter(
+        (i) =>
+          (!i.propio || !!me?.colaborador_id) &&
+          (!i.permiso || puede(i.permiso[0], i.permiso[1])) &&
+          (s.titulo !== "Nuestra gente" || directorio),
+      )
+      .map((i) => (i.a === "/mi-ficha" && ficha ? { ...i, a: ficha } : i)),
   })).filter((s) => s.items.length);
-  const activa = (s: (typeof secciones)[number]) => s.items.some((i) => destino(i.a) !== "/" && pathname.startsWith(destino(i.a)));
 
-  const alternar = (titulo: string) => {
-    const nuevas = new Set(cerradas);
-    if (nuevas.has(titulo)) nuevas.delete(titulo);
-    else nuevas.add(titulo);
-    setCerradas(nuevas);
-    try {
-      localStorage.setItem(CERRADAS, JSON.stringify([...nuevas]));
-    } catch {
-      /* preferencia opcional */
-    }
-  };
+  // Pantalla activa: la ruta más larga que coincide (/contratos/plantillas antes que /contratos).
+  const seleccionado = secciones
+    .flatMap((s) => s.items.map((i) => i.a))
+    .filter((a) => pathname === a || (a !== "/" && pathname.startsWith(`${a}/`)))
+    .sort((a, b) => b.length - a.length)[0];
 
   const salir = async () => {
     await cerrar();
     navegar("/login");
   };
+  const ir = (ruta: string) => {
+    setMasAbierto(false);
+    navegar(ruta);
+  };
 
   const paginas = [
-    ...secciones.flatMap((s) => s.items.map((i) => ({ a: destino(i.a), titulo: i.titulo, seccion: s.titulo || "General", icono: i.icono }))),
-    { a: "/cambiar-password", titulo: "Cambiar contraseña", seccion: "Mi cuenta", icono: KeyRound },
+    ...secciones.flatMap((s) => s.items.map((i) => ({ a: i.a, titulo: i.titulo, seccion: s.titulo || "General", icono: i.icono }))),
+    { a: "/cambiar-password", titulo: "Cambiar contraseña", seccion: "Mi cuenta", icono: KeyRegular },
   ];
-  const barraMovil = [
-    { a: "/", titulo: "Inicio", icono: Home },
-    { a: "/pendientes", titulo: "Pendientes", icono: Inbox },
-    ...(puede("novedades:solicitar") ? [{ a: "/novedades", titulo: "Solicitar", icono: CalendarDays }] : []),
-    ...(me?.colaborador_id && puede("asistencia:marcar") ? [{ a: "/marcar", titulo: "Marcar", icono: Fingerprint }] : directorio ? [{ a: "/directorio", titulo: "Personas", icono: Contact }] : []),
-    ...(ficha ? [{ a: ficha, titulo: "Mi ficha", icono: UserRound }] : []),
+  const barraMovil: { a: string; titulo: string; icono: FluentIcon }[] = [
+    { a: "/", titulo: "Inicio", icono: HomeRegular },
+    { a: "/pendientes", titulo: "Pendientes", icono: MailInboxRegular },
+    ...(puede("novedades:solicitar") ? [{ a: "/novedades", titulo: "Solicitar", icono: CalendarLtrRegular }] : []),
+    ...(me?.colaborador_id && puede("asistencia:marcar")
+      ? [{ a: "/marcar", titulo: "Marcar", icono: FingerprintRegular }]
+      : directorio
+        ? [{ a: "/directorio", titulo: "Personas", icono: ContactCardRegular }]
+        : []),
   ];
+  const enBarra = new Set(barraMovil.map((i) => i.a));
+  const resto = secciones.map((s) => ({ ...s, items: s.items.filter((i) => !enBarra.has(i.a)) })).filter((s) => s.items.length);
+
+  const selectorEmpresa = empresas.length > 0 && (
+    <Select value={empresa?.id ?? ""} onChange={(_, d) => seleccionar(d.value)} aria-label="Empresa activa" className={e.empresa}>
+      {empresas.map((x) => (
+        <option key={x.id} value={x.id}>
+          {x.razon_social}
+        </option>
+      ))}
+    </Select>
+  );
 
   return (
-    <div className="flex min-h-screen">
-      <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-slate-200 bg-white transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0",
-          menuAbierto ? "translate-x-0" : "-translate-x-full",
-        )}
-      >
-        <div className="flex h-14 items-center gap-2 border-b border-slate-200 px-4">
-          <div className="grid size-8 place-items-center rounded-md bg-marca-700 text-sm font-bold text-white">TH</div>
-          <span className="font-semibold">Talento Humano</span>
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-10 flex h-[52px] items-center gap-2 border-b border-[#e0e0e0] bg-white px-3 lg:h-12 lg:px-2">
+        <div className="hidden lg:block">
+          <Button
+            appearance="subtle"
+            icon={<NavigationRegular />}
+            aria-label={plegado ? "Expandir menú" : "Plegar menú"}
+            aria-expanded={!plegado}
+            onClick={() => {
+              setPlegado(!plegado);
+              guardar(PLEGADO, !plegado);
+            }}
+          />
         </div>
-        <nav className="flex-1 overflow-y-auto p-3" aria-label="Menú principal">
-          {secciones.map((s) => {
-            const abierta = !s.titulo || !cerradas.has(s.titulo) || activa(s);
-            return (
-              <div key={s.titulo} className="mb-3">
-                {s.titulo && (
-                  <button
-                    onClick={() => alternar(s.titulo)}
-                    aria-expanded={abierta}
-                    className="mb-1 flex w-full items-center justify-between rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-slate-400 hover:text-slate-600"
-                  >
-                    {s.titulo}
-                    <ChevronDown className={cn("size-3.5 transition-transform", !abierta && "-rotate-90")} />
-                  </button>
-                )}
-                {abierta &&
-                  s.items.map((i) => (
-                    <NavLink key={i.a} to={destino(i.a)} end={i.a === "/" || i.a === "/contratos" || i.a === "/colaboradores"} onClick={() => setMenuAbierto(false)} className={claseEnlace}>
-                      <i.icono className="size-4" />
-                      {i.titulo}
-                    </NavLink>
-                  ))}
-              </div>
-            );
-          })}
-        </nav>
-      </aside>
-      {menuAbierto && <div className="fixed inset-0 z-20 bg-slate-900/30 md:hidden" onClick={() => setMenuAbierto(false)} />}
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-slate-200 bg-white px-4">
-          <button className="rounded p-1.5 hover:bg-slate-100 md:hidden" onClick={() => setMenuAbierto(true)} aria-label="Abrir menú">
-            <Menu className="size-5" />
-          </button>
-          {empresas.length > 0 && (
-            <select
-              value={empresa?.id ?? ""}
-              onChange={(e) => seleccionar(e.target.value)}
-              className="h-8 min-w-0 max-w-[9rem] truncate rounded-md border border-slate-300 bg-white px-2 text-sm sm:max-w-[16rem]"
-              aria-label="Empresa activa"
-            >
-              {empresas.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.razon_social}
-                </option>
-              ))}
-            </select>
-          )}
+        <div className="lg:hidden">
+          <LogoEccosis alto={24} />
+        </div>
+        <div className="mr-4 hidden items-center gap-3 lg:flex">
+          {plegado ? <Isotipo alto={30} /> : <LogoEccosis alto={30} />}
+          <Text weight="semibold" wrap={false}>Talento Humano</Text>
+        </div>
+        <div className="hidden lg:block">{selectorEmpresa}</div>
+        <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-0 lg:flex-1">
           <BusquedaGlobal paginas={paginas} />
-          <div className="ml-auto flex shrink-0 items-center gap-1">
-            <span className="mr-2 hidden text-right text-xs leading-tight lg:block">
-              <span className="block font-medium text-slate-800">{me?.nombre}</span>
-              <span className="text-slate-500">{me?.roles.join(", ")}</span>
-            </span>
-            <CampanaNotificaciones />
-            <NavLink to="/cambiar-password" className="hidden rounded p-2 text-slate-600 hover:bg-slate-100 sm:block" title="Cambiar contraseña" aria-label="Cambiar contraseña">
-              <KeyRound className="size-4" />
-            </NavLink>
-            <button onClick={salir} className="rounded p-2 text-slate-600 hover:bg-slate-100" title="Cerrar sesión" aria-label="Cerrar sesión">
-              <LogOut className="size-4" />
-            </button>
+          <div className="hidden flex-1 lg:block" />
+          <CampanaNotificaciones />
+          <div className="hidden items-center gap-1 lg:flex">
+            <Tooltip content="Cambiar contraseña" relationship="label">
+              <Button appearance="subtle" icon={<KeyRegular />} onClick={() => navegar("/cambiar-password")} />
+            </Tooltip>
+            <Tooltip content="Cerrar sesión" relationship="label">
+              <Button appearance="subtle" icon={<SignOutRegular />} onClick={salir} />
+            </Tooltip>
+            <div className="ml-2 pr-2">
+              <Persona name={me?.nombre} secondaryText={me?.roles.join(", ")} size="small" avatar={{ color: "brand" }} />
+            </div>
           </div>
-        </header>
-        <main className="flex-1 p-4 pb-24 md:p-6">
-          <Outlet />
+          <div className="lg:hidden">
+            <Menu>
+              <MenuTrigger disableButtonEnhancement>
+                <Button appearance="subtle" shape="circular" className={e.tactil} aria-label="Mi cuenta" icon={<Avatar name={me?.nombre} color="brand" size={32} aria-hidden />} />
+              </MenuTrigger>
+              <MenuPopover>
+                <MenuList>
+                  <MenuItem className={e.itemTactil} icon={<KeyRegular />} onClick={() => navegar("/cambiar-password")}>Cambiar contraseña</MenuItem>
+                  <MenuItem className={e.itemTactil} icon={<SignOutRegular />} onClick={salir}>Cerrar sesión</MenuItem>
+                </MenuList>
+              </MenuPopover>
+            </Menu>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex">
+        <div className="sticky top-12 hidden h-[calc(100vh-48px)] shrink-0 lg:block">
+          <NavDrawer type="inline" open separator density="small" tabbable selectedValue={seleccionado ?? ""} aria-label="Menú principal" className={mergeClasses(e.cajon, plegado && e.cajonPlegado)}>
+            <NavDrawerBody className={mergeClasses(e.cuerpo, plegado && e.cuerpoPlegado)}>
+              <ItemsMenu secciones={secciones} plegado={plegado} onIr={ir} />
+            </NavDrawerBody>
+          </NavDrawer>
+        </div>
+        <main className="min-w-0 flex-1 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-6 lg:p-6">
+          <Suspense fallback={<Cargando />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Accesos rápidos">
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[#e0e0e0] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Accesos rápidos">
         {barraMovil.map((i) => (
-          <NavLink
-            key={i.a}
-            to={i.a}
-            end={i.a === "/"}
-            className={({ isActive }) => cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] text-slate-500", isActive && "font-medium text-marca-700")}
-          >
-            <i.icono className="size-5" />
+          <NavLink key={i.a} to={i.a} end={i.a === "/"} className={({ isActive }) => mergeClasses(e.barra, isActive && e.barraActiva)}>
+            <i.icono className={e.iconoBarra} />
             {i.titulo}
           </NavLink>
         ))}
+        <button type="button" className={mergeClasses(e.barra, (masAbierto || (!!seleccionado && !enBarra.has(seleccionado))) && e.barraActiva)} aria-haspopup="dialog" aria-expanded={masAbierto} onClick={() => setMasAbierto(true)}>
+          <MoreHorizontalRegular className={e.iconoBarra} />
+          Más
+        </button>
       </nav>
+      <NavDrawer type="overlay" position="end" open={masAbierto} onOpenChange={(_, d) => setMasAbierto(d.open)} tabbable selectedValue={seleccionado ?? ""} role="dialog" aria-label="Más opciones" className={e.mas}>
+        <NavDrawerHeader>
+          <div className="flex items-center justify-between py-2">
+            <Text weight="semibold" size={400}>Más opciones</Text>
+            <Button appearance="subtle" className={e.tactil} icon={<DismissRegular />} aria-label="Cerrar" onClick={() => setMasAbierto(false)} />
+          </div>
+          {selectorEmpresa}
+        </NavDrawerHeader>
+        <NavDrawerBody className={e.cuerpo}>
+          <ItemsMenu secciones={resto} tactil onIr={ir} />
+        </NavDrawerBody>
+      </NavDrawer>
     </div>
   );
 }

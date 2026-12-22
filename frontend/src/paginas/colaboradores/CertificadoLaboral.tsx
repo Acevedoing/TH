@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck, FileDown, ShieldX } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
+import { LogoEccosis } from "@/components/Marca";
 import { AlertaError, Boton, Campo, Cargando, Casilla, Dato, Dialogo, Entrada, PieFormulario, Tabla, Tarjeta } from "@/components/ui";
 import { abrirArchivo, api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
@@ -100,7 +101,7 @@ export function VerificarLaboral() {
   return (
     <div className="grid min-h-screen place-items-center bg-slate-100 p-4">
       <div className="w-full max-w-md space-y-4">
-        <div className="flex items-center gap-2"><div className="grid size-9 place-items-center rounded-lg bg-marca-700 text-sm font-bold text-white">TH</div><h1 className="text-lg font-semibold">Verificación de certificados laborales</h1></div>
+        <div className="space-y-3"><LogoEccosis alto={40} /><h1 className="text-lg font-semibold">Verificación de certificados laborales</h1></div>
         <form onSubmit={enviar} className="flex gap-2">
           <Entrada placeholder="Código, p. ej. ABCD-EFGH-JKLM" value={codigo} onChange={(e) => setCodigo(e.target.value)} className="font-mono uppercase" aria-label="Código de verificación" />
           <Boton type="submit">Verificar</Boton>

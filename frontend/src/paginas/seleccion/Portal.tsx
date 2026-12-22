@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Briefcase, CheckCircle2, MapPin, Search, Upload } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
+import { LogoEccosis } from "@/components/Marca";
 import { AreaTexto, Boton, Campo, Cargando, Casilla, Dialogo, Entrada, Seleccion, Tarjeta } from "@/components/ui";
 import { fecha } from "@/lib/formato";
 import type { EmpleoPublico } from "@/lib/tipos";
@@ -18,8 +19,8 @@ async function obtener<T>(ruta: string): Promise<T> {
 function Cabecera() {
   return (
     <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-4xl items-center gap-2 px-4 py-3">
-        <div className="grid size-8 place-items-center rounded-md bg-marca-700 text-sm font-bold text-white">TH</div>
+      <div className="mx-auto flex max-w-4xl items-center gap-4 px-4 py-3">
+        <LogoEccosis alto={32} />
         <Link to="/empleos" className="font-semibold">Trabaje con nosotros</Link>
       </div>
     </header>

@@ -33,6 +33,9 @@ E2E_PYTHON=/c/Users/a.acevedo/.venvs/th/Scripts/python npm run e2e   # Playwrigh
 - Demo local sin PostgreSQL: `python -m scripts.dev_sqlite` (backend) crea `backend/.env`, `dev.db` y datos ficticios. `.claude/launch.json` define los servidores `api` y `web`.
 - Tipos de la API en `src/lib/tipos.ts` (espejo manual de los schemas Pydantic: actualizarlos al cambiar un schema). Cliente en `src/lib/api.ts`: access token en memoria y refresh en cookie con una sola renovación a la vez (el backend revoca la familia si se reusa un refresh).
 - El menú y las rutas se filtran con `puede(permiso, alcance)` (`src/lib/sesion.tsx`), con el mismo criterio que el backend; el backend sigue siendo la autoridad.
+- **Migración a Fluent UI v9 en curso** (fases: 1 tema ✔, 2 marco de la aplicación ✔, 3 componentes compartidos, 4 pantallas por módulo, 5 validación y limpieza de Radix/Lucide). Tema en `src/theme/eccosisTheme.ts`; los tonos `marca-*` de `index.css` son los mismos: cambiarlos juntos. Tailwind solo en `<div>` de estructura; los componentes de Fluent se ajustan con `makeStyles` o sus props, nunca con clases de Tailwind. No usar `@fluentui/react` (v8).
+- Marco en `components/Plantilla.tsx` (≥1024 px: encabezado de 48 px y menú de 240/56 px; menos: barra inferior y panel «Más»); opciones y permisos del menú en `components/menu.ts`. Logos en `components/Marca.tsx` (el blanco, solo sobre `#0D2854`).
+- Las pantallas se cargan por partes con `perezosa()` en `Aplicacion.tsx`: una pantalla nueva se registra igual.
 - La empresa activa (selector del encabezado) vive en `src/lib/empresa.tsx`.
 - Pruebas de punta a punta en `frontend/e2e/` (Playwright). `backend/scripts/e2e_servidor.py` recrea `backend/.env.e2e`, `dev_e2e.db` y `archivos_e2e/` en cada corrida (`TH_ARCHIVO_ENV` cambia el archivo de entorno de la app) y quita el cambio obligatorio de contraseña del admin de demo. Al cambiar textos o etiquetas de pantallas que usan las pruebas, actualizarlas.
 

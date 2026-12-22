@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { LogoEccosis } from "@/components/Marca";
 import { AlertaError, Boton, Campo, Entrada } from "@/components/ui";
 import { useSesion } from "@/lib/sesion";
 
@@ -31,14 +32,12 @@ export function Login() {
   };
 
   return (
-    <div className="grid min-h-screen place-items-center bg-gradient-to-br from-marca-900 to-slate-900 p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-marca-900 p-4">
+      <LogoEccosis alto={64} blanco />
       <form onSubmit={enviar} className="w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="grid size-10 place-items-center rounded-lg bg-marca-700 font-bold text-white">TH</div>
-          <div>
-            <h1 className="text-lg font-semibold">Talento Humano</h1>
-            <p className="text-sm text-slate-500">Ingrese con su cuenta corporativa</p>
-          </div>
+        <div className="mb-6">
+          <h1 className="text-lg font-semibold">Talento Humano</h1>
+          <p className="text-sm text-slate-500">Ingrese con su cuenta corporativa</p>
         </div>
         <div className="space-y-4">
           <Campo etiqueta="Correo">

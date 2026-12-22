@@ -1,65 +1,83 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ProveedorDialogos } from "@/components/Dialogos";
 import { Cargando } from "@/components/ui";
+import { PantallaInicial } from "@/components/Marca";
 import { Plantilla } from "@/components/Plantilla";
 import { ProveedorEmpresa } from "@/lib/empresa";
 import { ProveedorSesion, useSesion } from "@/lib/sesion";
 import type { Alcance } from "@/lib/tipos";
-import { Auditoria } from "@/paginas/Auditoria";
-import { CambiarPassword } from "@/paginas/CambiarPassword";
-import { Bienestar } from "@/paginas/bienestar/Bienestar";
-import { Comites, Votaciones } from "@/paginas/comites/Comites";
-import { Convivencia } from "@/paginas/comites/Convivencia";
-import { CicloVida } from "@/paginas/ciclo_vida/CicloVida";
-import { DetalleProceso } from "@/paginas/ciclo_vida/DetalleProceso";
-import { PazSalvoPendientes } from "@/paginas/ciclo_vida/PazSalvoPendientes";
-import { Rotacion } from "@/paginas/ciclo_vida/Rotacion";
-import { DetalleColaborador } from "@/paginas/colaboradores/DetalleColaborador";
-import { Colaboradores } from "@/paginas/colaboradores/Colaboradores";
-import { ImportarColaboradores } from "@/paginas/colaboradores/Importar";
-import { Directorio, Organigrama } from "@/paginas/personas/Personas";
-import { Comunicados } from "@/paginas/cultura/Comunicados";
-import { Reconocimientos } from "@/paginas/cultura/Reconocimientos";
-import { Retroalimentacion, UnoAUno } from "@/paginas/desempeno/Continuo";
-import { PlanesAccion } from "@/paginas/encuestas/Planes";
-import { Jornadas, Marcar, PantallaPunto } from "@/paginas/tiempos/Asistencia";
-import { TableroAnaliticaPagina } from "@/paginas/analitica/Tablero";
-import { Empleo, Empleos } from "@/paginas/seleccion/Portal";
-import { DetalleVacante, Vacantes } from "@/paginas/seleccion/Seleccion";
-import { Contratos } from "@/paginas/contratos/Contratos";
-import { DetalleContrato } from "@/paginas/contratos/DetalleContrato";
-import { Plantillas } from "@/paginas/contratos/Plantillas";
-import { Vencimientos } from "@/paginas/contratos/Vencimientos";
-import { HabeasData } from "@/paginas/HabeasData";
-import { Inicio, MisPendientes } from "@/paginas/Inicio";
-import { VerificarLaboral } from "@/paginas/colaboradores/CertificadoLaboral";
-import { Calendario } from "@/paginas/tiempos/Calendario";
 import { Login } from "@/paginas/Login";
-import { Organizacion } from "@/paginas/Organizacion";
-import { Parametros } from "@/paginas/Parametros";
-import { Usuarios } from "@/paginas/Usuarios";
-import { Sst } from "@/paginas/sst/Sst";
-import { Desempeno } from "@/paginas/desempeno/Desempeno";
-import { DetalleEvaluacion } from "@/paginas/desempeno/DetalleEvaluacion";
-import { MisEvaluaciones } from "@/paginas/desempeno/MisEvaluaciones";
-import { Documentos } from "@/paginas/documentos/Documentos";
-import { Encuestas } from "@/paginas/encuestas/Encuestas";
-import { MisEncuestas } from "@/paginas/encuestas/MisEncuestas";
-import { ResultadosEncuesta } from "@/paginas/encuestas/Resultados";
-import { Formacion } from "@/paginas/formacion/Formacion";
-import { MiFormacion, RegistrarAsistencia, VerificarCertificado } from "@/paginas/formacion/Participante";
-import { DetalleSesion, ProyectarQr } from "@/paginas/formacion/Sesion";
-import { MisFirmas } from "@/paginas/documentos/MisFirmas";
-import { Horas } from "@/paginas/tiempos/Horas";
-import { Incapacidades } from "@/paginas/tiempos/Incapacidades";
-import { Novedades } from "@/paginas/tiempos/Novedades";
-import { Prenomina } from "@/paginas/tiempos/Prenomina";
+
+/** Cada pantalla se descarga la primera vez que se abre. */
+function perezosa<N extends string>(cargar: () => Promise<Record<N, ComponentType>>, nombre: N) {
+  return lazy(async () => ({ default: (await cargar())[nombre] }));
+}
+
+const Auditoria = perezosa(() => import("@/paginas/Auditoria"), "Auditoria");
+const CambiarPassword = perezosa(() => import("@/paginas/CambiarPassword"), "CambiarPassword");
+const Bienestar = perezosa(() => import("@/paginas/bienestar/Bienestar"), "Bienestar");
+const Comites = perezosa(() => import("@/paginas/comites/Comites"), "Comites");
+const Votaciones = perezosa(() => import("@/paginas/comites/Comites"), "Votaciones");
+const Convivencia = perezosa(() => import("@/paginas/comites/Convivencia"), "Convivencia");
+const CicloVida = perezosa(() => import("@/paginas/ciclo_vida/CicloVida"), "CicloVida");
+const DetalleProceso = perezosa(() => import("@/paginas/ciclo_vida/DetalleProceso"), "DetalleProceso");
+const PazSalvoPendientes = perezosa(() => import("@/paginas/ciclo_vida/PazSalvoPendientes"), "PazSalvoPendientes");
+const Rotacion = perezosa(() => import("@/paginas/ciclo_vida/Rotacion"), "Rotacion");
+const DetalleColaborador = perezosa(() => import("@/paginas/colaboradores/DetalleColaborador"), "DetalleColaborador");
+const Colaboradores = perezosa(() => import("@/paginas/colaboradores/Colaboradores"), "Colaboradores");
+const ImportarColaboradores = perezosa(() => import("@/paginas/colaboradores/Importar"), "ImportarColaboradores");
+const Directorio = perezosa(() => import("@/paginas/personas/Personas"), "Directorio");
+const Organigrama = perezosa(() => import("@/paginas/personas/Personas"), "Organigrama");
+const Comunicados = perezosa(() => import("@/paginas/cultura/Comunicados"), "Comunicados");
+const Reconocimientos = perezosa(() => import("@/paginas/cultura/Reconocimientos"), "Reconocimientos");
+const Retroalimentacion = perezosa(() => import("@/paginas/desempeno/Continuo"), "Retroalimentacion");
+const UnoAUno = perezosa(() => import("@/paginas/desempeno/Continuo"), "UnoAUno");
+const PlanesAccion = perezosa(() => import("@/paginas/encuestas/Planes"), "PlanesAccion");
+const Jornadas = perezosa(() => import("@/paginas/tiempos/Asistencia"), "Jornadas");
+const Marcar = perezosa(() => import("@/paginas/tiempos/Asistencia"), "Marcar");
+const PantallaPunto = perezosa(() => import("@/paginas/tiempos/Asistencia"), "PantallaPunto");
+const TableroAnaliticaPagina = perezosa(() => import("@/paginas/analitica/Tablero"), "TableroAnaliticaPagina");
+const Empleo = perezosa(() => import("@/paginas/seleccion/Portal"), "Empleo");
+const Empleos = perezosa(() => import("@/paginas/seleccion/Portal"), "Empleos");
+const DetalleVacante = perezosa(() => import("@/paginas/seleccion/Seleccion"), "DetalleVacante");
+const Vacantes = perezosa(() => import("@/paginas/seleccion/Seleccion"), "Vacantes");
+const Contratos = perezosa(() => import("@/paginas/contratos/Contratos"), "Contratos");
+const DetalleContrato = perezosa(() => import("@/paginas/contratos/DetalleContrato"), "DetalleContrato");
+const Plantillas = perezosa(() => import("@/paginas/contratos/Plantillas"), "Plantillas");
+const Vencimientos = perezosa(() => import("@/paginas/contratos/Vencimientos"), "Vencimientos");
+const HabeasData = perezosa(() => import("@/paginas/HabeasData"), "HabeasData");
+const Inicio = perezosa(() => import("@/paginas/Inicio"), "Inicio");
+const MisPendientes = perezosa(() => import("@/paginas/Inicio"), "MisPendientes");
+const VerificarLaboral = perezosa(() => import("@/paginas/colaboradores/CertificadoLaboral"), "VerificarLaboral");
+const Calendario = perezosa(() => import("@/paginas/tiempos/Calendario"), "Calendario");
+const Organizacion = perezosa(() => import("@/paginas/Organizacion"), "Organizacion");
+const Parametros = perezosa(() => import("@/paginas/Parametros"), "Parametros");
+const Usuarios = perezosa(() => import("@/paginas/Usuarios"), "Usuarios");
+const Sst = perezosa(() => import("@/paginas/sst/Sst"), "Sst");
+const Desempeno = perezosa(() => import("@/paginas/desempeno/Desempeno"), "Desempeno");
+const DetalleEvaluacion = perezosa(() => import("@/paginas/desempeno/DetalleEvaluacion"), "DetalleEvaluacion");
+const MisEvaluaciones = perezosa(() => import("@/paginas/desempeno/MisEvaluaciones"), "MisEvaluaciones");
+const Documentos = perezosa(() => import("@/paginas/documentos/Documentos"), "Documentos");
+const Encuestas = perezosa(() => import("@/paginas/encuestas/Encuestas"), "Encuestas");
+const MisEncuestas = perezosa(() => import("@/paginas/encuestas/MisEncuestas"), "MisEncuestas");
+const ResultadosEncuesta = perezosa(() => import("@/paginas/encuestas/Resultados"), "ResultadosEncuesta");
+const Formacion = perezosa(() => import("@/paginas/formacion/Formacion"), "Formacion");
+const MiFormacion = perezosa(() => import("@/paginas/formacion/Participante"), "MiFormacion");
+const RegistrarAsistencia = perezosa(() => import("@/paginas/formacion/Participante"), "RegistrarAsistencia");
+const VerificarCertificado = perezosa(() => import("@/paginas/formacion/Participante"), "VerificarCertificado");
+const DetalleSesion = perezosa(() => import("@/paginas/formacion/Sesion"), "DetalleSesion");
+const ProyectarQr = perezosa(() => import("@/paginas/formacion/Sesion"), "ProyectarQr");
+const MisFirmas = perezosa(() => import("@/paginas/documentos/MisFirmas"), "MisFirmas");
+const Horas = perezosa(() => import("@/paginas/tiempos/Horas"), "Horas");
+const Incapacidades = perezosa(() => import("@/paginas/tiempos/Incapacidades"), "Incapacidades");
+const Novedades = perezosa(() => import("@/paginas/tiempos/Novedades"), "Novedades");
+const Prenomina = perezosa(() => import("@/paginas/tiempos/Prenomina"), "Prenomina");
 
 function Protegida({ children }: { children: ReactNode }) {
   const { me, cargando } = useSesion();
   const ubicacion = useLocation();
-  if (cargando) return <Cargando texto="Verificando sesión…" />;
+  if (cargando) return <PantallaInicial />;
   if (!me) return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />;
   if (me.debe_cambiar_password && ubicacion.pathname !== "/cambiar-password") {
     return <Navigate to="/cambiar-password" replace />;
@@ -80,6 +98,7 @@ export function Aplicacion() {
     <BrowserRouter>
       <ProveedorSesion>
         <ProveedorDialogos />
+        <Suspense fallback={<Cargando />}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/verificar" element={<VerificarCertificado />} />
@@ -155,6 +174,7 @@ export function Aplicacion() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
+        </Suspense>
       </ProveedorSesion>
     </BrowserRouter>
   );
