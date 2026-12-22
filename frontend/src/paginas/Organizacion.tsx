@@ -71,7 +71,7 @@ function Catalogo<T extends Registro>({
             titulo: "",
             className: "w-10 text-right",
             celda: (f) => (
-              <Boton tamano="icono" variante="fantasma" onClick={() => abrir(f)} aria-label="Editar">
+              <Boton tamano="icono" variante="fantasma" onClick={() => abrir(f)} aria-label={`Editar ${titulo}`}>
                 <EditRegular />
               </Boton>
             ),
@@ -123,7 +123,7 @@ export function Organizacion() {
       }
       formulario={(register, editando) => (
         <>
-          <div className="grid grid-cols-[1fr_5rem] gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_5rem] gap-3">
             <Campo etiqueta="NIT (sin DV)">
               <Entrada required disabled={!!editando} inputMode="numeric" {...register("nit")} />
             </Campo>
@@ -155,6 +155,7 @@ export function Organizacion() {
     <>
       <EncabezadoPagina titulo="Organización" descripcion={`Estructura de ${empresa?.razon_social}`} />
       <Pestanas
+        parametro="ver"
         pestanas={[
           {
             id: "cargos",
@@ -172,8 +173,8 @@ export function Organizacion() {
                   { titulo: "Riesgo ARL", celda: (x) => <Insignia tono={x.nivel_riesgo_arl >= 4 ? "peligro" : "neutro"}>{RIESGOS[x.nivel_riesgo_arl - 1]}</Insignia> },
                   {
                     titulo: "Marcas",
-                    celda: (x) => (
-                      <div className="flex gap-1">
+                    celda: (x) => (x.es_critico || x.requiere_dotacion) && (
+                      <div className="flex flex-wrap gap-1">
                         {x.es_critico && <Insignia tono="aviso">Crítico</Insignia>}
                         {x.requiere_dotacion && <Insignia>Dotación</Insignia>}
                       </div>
@@ -218,7 +219,7 @@ export function Organizacion() {
                         {RIESGOS.map((r, i) => <option key={r} value={i + 1}>Riesgo {r}</option>)}
                       </Seleccion>
                     </Campo>
-                    <div className="flex gap-6">
+                    <div className="flex flex-wrap gap-x-6 gap-y-2">
                       <Casilla etiqueta="Cargo crítico" {...register("es_critico")} />
                       <Casilla etiqueta="Requiere dotación" {...register("requiere_dotacion")} />
                     </div>
@@ -300,8 +301,8 @@ export function Organizacion() {
                 filas={centros}
                 invalidar={inv("/organizacion/centros-costo")}
                 columnas={[
+                  { titulo: "Centro de costo", celda: (x) => <span className="font-medium">{x.nombre}</span> },
                   { titulo: "Código", celda: (x) => <span className="font-mono">{x.codigo}</span> },
-                  { titulo: "Nombre", celda: (x) => x.nombre },
                 ]}
                 valoresIniciales={(x) => ({ codigo: x?.codigo ?? "", nombre: x?.nombre ?? "" })}
                 aEnviar={(d, editando) => (editando ? { nombre: d.nombre } : { empresa_id: e, codigo: d.codigo, nombre: d.nombre })}

@@ -1,13 +1,17 @@
+import { Radio, RadioGroup } from "@fluentui/react-components";
 import { useQuery } from "@tanstack/react-query";
-import { AddRegular, ArrowLeftRegular, BoxRegular, CheckmarkCircleRegular, CircleRegular, KeyRegular, SubtractCircleRegular, WarningRegular } from "@fluentui/react-icons";
+import { AddRegular, ArrowLeftRegular, BoxRegular, CheckmarkCircleRegular, CircleRegular, KeyRegular, SubtractCircleRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { AlertaError, AreaTexto, Boton, Cargando, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Cargando, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
-import { cn, cop, etiqueta, fecha, fechaHora, hoyISO } from "@/lib/formato";
-import type { PazSalvo, ProcesoDetalle, TareaProceso, TipoActivo } from "@/lib/tipos";
+import { cn, contar, cop, etiqueta, fecha, fechaHora, hoyISO } from "@/lib/formato";
+import type { AreaResponsable, PazSalvo, ProcesoDetalle, TareaProceso, TipoActivo } from "@/lib/tipos";
 import { AREAS, Avance, EstadoProcesoInsignia } from "./CicloVida";
+
+/** La API nombra las áreas con su código («Paz y salvo sin firmar: ALMACEN»). */
+const textoBloqueo = (texto: string) => texto.replace(/^(Paz y salvo [^:]+: )(\w+)$/, (_, antes: string, area: string) => antes + (AREAS[area as AreaResponsable] ?? area));
 
 const INVALIDAR = [["proceso"], ["procesos"], ["paz-salvo-pendientes"]];
 
@@ -22,14 +26,14 @@ function Tarea({ t, abierto }: { t: TareaProceso; abierto: boolean }) {
       <button
         disabled={!abierto || cambiar.isPending}
         onClick={() => cambiar.mutate({ estado: t.estado === "pendiente" ? "completada" : "pendiente" })}
-        className="mt-0.5 disabled:cursor-not-allowed"
-        aria-label={t.estado === "pendiente" ? "Marcar como hecha" : "Marcar como pendiente"}
+        className="-m-2.5 grid size-11 shrink-0 place-items-center rounded-full disabled:cursor-not-allowed"
+        aria-label={`${t.estado === "pendiente" ? "Marcar como hecha" : "Marcar como pendiente"}: ${t.nombre}`}
       >
-        <Icono className={cn("size-5", t.estado === "completada" ? "text-emerald-600" : t.estado === "no_aplica" ? "text-slate-400" : "text-slate-300 hover:text-marca-600")} />
+        <Icono className={cn("size-5", t.estado === "completada" ? "text-emerald-600" : t.estado === "no_aplica" ? "text-slate-400" : "text-slate-400 hover:text-marca-600")} />
       </button>
       <div className="min-w-0 flex-1">
         <p className={cn("text-sm", t.estado !== "pendiente" && "text-slate-500", t.estado === "no_aplica" && "line-through")}>
-          {t.nombre} {!t.obligatoria && <span className="text-xs text-slate-400">(opcional)</span>}
+          {t.nombre} {!t.obligatoria && <span className="text-xs text-slate-500">(opcional)</span>}
         </p>
         <p className="text-xs text-slate-500">
           {AREAS[t.area_responsable]} · vence {fecha(t.vence_el)}
@@ -66,13 +70,13 @@ function FirmarPaz({ paz, alCerrar }: { paz: PazSalvo; alCerrar: () => void }) {
   );
   return (
     <div className="space-y-3">
-      <div className="flex gap-2">
-        <Boton variante={conPendientes ? "secundario" : "primario"} onClick={() => setConPendientes(false)}>A paz y salvo</Boton>
-        <Boton variante={conPendientes ? "primario" : "secundario"} onClick={() => setConPendientes(true)}>Con pendientes</Boton>
-      </div>
+      <RadioGroup aria-label="Resultado" value={conPendientes ? "pendientes" : "aprobado"} onChange={(_, d) => setConPendientes(d.value === "pendientes")}>
+        <Radio value="aprobado" label="A paz y salvo: no debe nada a esta área" />
+        <Radio value="pendientes" label="Con pendientes: falta devolver o resolver algo" />
+      </RadioGroup>
       {conPendientes && (
         <>
-          <Campo etiqueta="Pendientes (uno por línea)"><AreaTexto value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Falta devolver el carné" /></Campo>
+          <Campo etiqueta="Pendientes" ayuda="Escriba uno por línea."><AreaTexto value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Falta devolver el carné" /></Campo>
           <Campo etiqueta="Valor estimado (opcional)" ayuda="Solo informativo: descontarlo de la liquidación exige autorización escrita del trabajador (CST art. 149).">
             <Entrada type="number" min={0} value={descuento} onChange={(e) => setDescuento(e.target.value)} />
           </Campo>
@@ -94,8 +98,8 @@ export function TarjetaPazSalvo({ paz, abierto, mostrarColaborador }: { paz: Paz
     <Tarjeta className="p-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-medium">{AREAS[paz.area]}</p>
-          {mostrarColaborador && <p className="text-xs text-slate-600">{paz.colaborador_nombre}</p>}
+          <p className="text-sm font-medium">{mostrarColaborador ? paz.colaborador_nombre : AREAS[paz.area]}</p>
+          {mostrarColaborador && <p className="text-xs text-slate-600">{AREAS[paz.area]}</p>}
         </div>
         <Insignia tono={tono}>{paz.estado === "aprobado" ? "A paz y salvo" : paz.estado === "con_pendientes" ? "Con pendientes" : "Pendiente"}</Insignia>
       </div>
@@ -103,7 +107,7 @@ export function TarjetaPazSalvo({ paz, abierto, mostrarColaborador }: { paz: Paz
       {paz.valor_descuento && <p className="mt-1 text-xs text-slate-600">Valor estimado: {cop(paz.valor_descuento)}</p>}
       {paz.aprobador_nombre && <p className="mt-1 text-xs text-slate-500">Firmó {paz.aprobador_nombre} · {fechaHora(paz.firmado_at)}</p>}
       {abierto && paz.estado !== "aprobado" && <Boton className="mt-2!" tamano="sm" variante="secundario" onClick={() => setFirmando(true)}>Firmar</Boton>}
-      <Dialogo abierto={firmando} alCambiar={setFirmando} titulo={`Paz y salvo — ${AREAS[paz.area]}`}>
+      <Dialogo abierto={firmando} alCambiar={setFirmando} titulo={`Paz y salvo de ${AREAS[paz.area]}`} descripcion={paz.colaborador_nombre ?? undefined}>
         <FirmarPaz paz={paz} alCerrar={() => setFirmando(false)} />
       </Dialogo>
     </Tarjeta>
@@ -111,6 +115,8 @@ export function TarjetaPazSalvo({ paz, abierto, mostrarColaborador }: { paz: Paz
 }
 
 const TIPOS_ACTIVO: Record<TipoActivo, string> = { TI: "Equipo de cómputo", herramienta: "Herramienta", vehiculo: "Vehículo", llave: "Llave", tarjeta: "Tarjeta / carné", dotacion: "Dotación", otro: "Otro" };
+
+const ESTADO_DEVOLUCION: Record<string, string> = { bueno: "En buen estado", danado: "Dañado", perdido: "Perdido" };
 
 function NuevoActivo({ colaboradorId, alCerrar }: { colaboradorId: string; alCerrar: () => void }) {
   const [datos, setDatos] = useState({ tipo: "TI" as TipoActivo, descripcion: "", serial: "", entregado_el: hoyISO() });
@@ -157,7 +163,7 @@ export function DetalleProceso() {
 
   return (
     <>
-      <Link to="/ciclo-vida" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeftRegular className="size-4" /> Ingresos y retiros</Link>
+      <Link to={retiro ? "/ciclo-vida?ver=offboarding" : "/ciclo-vida"} className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeftRegular className="size-4" /> Ingresos y retiros</Link>
       <EncabezadoPagina
         titulo={`${retiro ? "Retiro" : "Ingreso"} de ${p.colaborador_nombre}`}
         descripcion={`${p.cargo_nombre ?? ""} · ${p.area_nombre ?? "sin área"} · contrato ${p.contrato_numero} · ${retiro ? "retiro" : "ingreso"} el ${fecha(p.fecha_evento)}${p.causal_retiro ? ` · ${etiqueta(p.causal_retiro)}` : ""}`}
@@ -170,14 +176,18 @@ export function DetalleProceso() {
       />
       <AlertaError error={cerrar.error ?? devolver.error ?? bloquear.error} />
       {abierto && p.bloqueos.length > 0 && (
-        <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          <p className="flex items-center gap-1.5 font-medium"><WarningRegular className="size-4" /> Falta para cerrar ({p.bloqueos.length})</p>
-          <ul className="mt-1 list-disc pl-6 text-xs">{p.bloqueos.slice(0, 8).map((b) => <li key={b}>{b}</li>)}{p.bloqueos.length > 8 && <li>y {p.bloqueos.length - 8} más…</li>}</ul>
+        <div className="mb-4">
+          <Aviso>
+            <details>
+              <summary className="cursor-pointer font-medium">Falta para cerrar: {contar(p.bloqueos.length, "pendiente")}</summary>
+              <ul className="mt-1 list-disc pl-5">{p.bloqueos.map((b) => <li key={b}>{textoBloqueo(b)}</li>)}</ul>
+            </details>
+          </Aviso>
         </div>
       )}
-      {p.estado === "cerrado" && <p className="mb-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800">Proceso cerrado el {fecha(p.cerrado_el)}.</p>}
+      {p.estado === "cerrado" && <div className="mb-4"><Aviso tono="exito">Proceso cerrado el {fecha(p.cerrado_el)}.</Aviso></div>}
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_22rem]">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Tarjeta>
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <h2 className="text-sm font-semibold">Lista de tareas</h2>
@@ -214,7 +224,7 @@ export function DetalleProceso() {
         <Tarjeta>
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <h2 className="flex items-center gap-1.5 text-sm font-semibold"><BoxRegular className="size-4" /> Activos asignados</h2>
-            {abierto && <Boton tamano="sm" variante="secundario" onClick={() => setDialogo("activo")}><AddRegular className="size-4" /> Asignar</Boton>}
+            {abierto && <Boton tamano="sm" variante="secundario" onClick={() => setDialogo("activo")}><AddRegular /> Asignar</Boton>}
           </div>
           <Tabla
             filas={p.activos}
@@ -223,14 +233,14 @@ export function DetalleProceso() {
             columnas={[
               { titulo: "Activo", celda: (a) => <><p>{a.descripcion}</p><p className="text-xs text-slate-500">{TIPOS_ACTIVO[a.tipo]}{a.serial && ` · ${a.serial}`}</p></> },
               { titulo: "Entregado", celda: (a) => fecha(a.entregado_el) },
-              { titulo: "Devolución", celda: (a) => a.devuelto_el ? <span className="text-xs">{fecha(a.devuelto_el)} · {a.estado_devolucion}</span> : abierto && retiro ? <Boton tamano="sm" variante="secundario" className="whitespace-nowrap!" onClick={() => devolver.mutate(a.id)}>Recibir hoy</Boton> : <Insignia>En uso</Insignia> },
+              { titulo: "Devolución", celda: (a) => a.devuelto_el ? <span>{fecha(a.devuelto_el)} · {ESTADO_DEVOLUCION[a.estado_devolucion ?? ""] ?? etiqueta(a.estado_devolucion)}</span> : abierto && retiro ? <Boton tamano="sm" variante="secundario" aria-label={`Recibir hoy: ${a.descripcion}`} onClick={() => devolver.mutate(a.id)}>Recibir hoy</Boton> : <Insignia>En uso</Insignia> },
             ]}
           />
         </Tarjeta>
         <Tarjeta>
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <h2 className="flex items-center gap-1.5 text-sm font-semibold"><KeyRegular className="size-4" /> Accesos a sistemas</h2>
-            {abierto && <Boton tamano="sm" variante="secundario" onClick={() => setDialogo("acceso")}><AddRegular className="size-4" /> Registrar</Boton>}
+            {abierto && <Boton tamano="sm" variante="secundario" onClick={() => setDialogo("acceso")}><AddRegular /> Registrar</Boton>}
           </div>
           <Tabla
             filas={p.accesos}
@@ -239,7 +249,7 @@ export function DetalleProceso() {
             columnas={[
               { titulo: "Sistema", celda: (a) => <><p>{a.sistema}</p>{a.usuario && <p className="font-mono text-xs text-slate-500">{a.usuario}</p>}</> },
               { titulo: "Otorgado", celda: (a) => fecha(a.otorgado_el) },
-              { titulo: "Bloqueo", celda: (a) => a.bloqueado_el ? <span className="text-xs">{fecha(a.bloqueado_el)}</span> : abierto && retiro ? <Boton tamano="sm" variante="peligro" className="whitespace-nowrap!" onClick={() => bloquear.mutate(a.id)}>Bloquear hoy</Boton> : <Insignia tono="exito">Activo</Insignia> },
+              { titulo: "Bloqueo", celda: (a) => a.bloqueado_el ? fecha(a.bloqueado_el) : abierto && retiro ? <Boton tamano="sm" variante="peligro" aria-label={`Bloquear hoy: ${a.sistema}`} onClick={() => bloquear.mutate(a.id)}>Bloquear hoy</Boton> : <Insignia tono="exito">Activo</Insignia> },
             ]}
           />
         </Tarjeta>

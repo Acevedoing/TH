@@ -23,8 +23,11 @@ export function PadFirma({ alCambiar }: { alCambiar: (png: string | null) => voi
   }, []);
 
   const punto = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    return [e.clientX - r.left, e.clientY - r.top] as const;
+    const c = e.currentTarget;
+    const r = c.getBoundingClientRect();
+    const escala = window.devicePixelRatio || 1;
+    // El lienzo conserva su tamaño inicial: si el celular se gira, se ajusta el punto al ancho que se ve.
+    return [((e.clientX - r.left) * c.width) / escala / r.width, ((e.clientY - r.top) * c.height) / escala / r.height] as const;
   };
 
   const iniciar = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -69,13 +72,14 @@ export function PadFirma({ alCambiar }: { alCambiar: (png: string | null) => voi
           onPointerMove={mover}
           onPointerUp={terminar}
           onPointerLeave={terminar}
+          onPointerCancel={terminar}
           aria-label="Área para firmar"
         />
-        {vacio && <span className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-slate-400">Firme aquí</span>}
+        {vacio && <span className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-slate-500">Firme aquí con el dedo o el mouse</span>}
         <div className="pointer-events-none absolute inset-x-6 bottom-8 border-b border-slate-300" />
       </div>
-      <Boton type="button" tamano="sm" variante="fantasma" className="mt-1!" onClick={limpiar}>
-        <EraserRegular /> Borrar
+      <Boton type="button" tamano="sm" variante="fantasma" className="mt-1!" onClick={limpiar} disabled={vacio}>
+        <EraserRegular /> Borrar y repetir
       </Boton>
     </div>
   );

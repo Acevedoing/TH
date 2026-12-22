@@ -2,17 +2,19 @@ import { useQuery } from "@tanstack/react-query";
 import { AddRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, Aviso, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { cop, fecha, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Festivo, Parametro, Smlmv } from "@/lib/tipos";
 
+const UNIDADES: Record<string, string> = { anios: "años", anio: "año", dias: "días", dias_habiles: "días hábiles" };
+
 function valorParametro(p: Parametro) {
   if (p.valor_texto) return p.valor_texto;
   const n = Number(p.valor);
-  return p.unidad === "fraccion" ? `${(n * 100).toLocaleString("es-CO", { maximumFractionDigits: 2 })} %` : `${n.toLocaleString("es-CO")} ${p.unidad.replace("_", " ")}`;
+  return p.unidad === "fraccion" ? `${(n * 100).toLocaleString("es-CO", { maximumFractionDigits: 2 })} %` : `${n.toLocaleString("es-CO")} ${UNIDADES[p.unidad] ?? p.unidad.replace(/_/g, " ")}`;
 }
 
 interface FormVigencia {
@@ -37,9 +39,9 @@ function NuevaVigencia({ codigo, alCerrar }: { codigo: string; alCerrar: () => v
   );
   return (
     <form onSubmit={handleSubmit((d) => crear.mutate(d, { onSuccess: alCerrar }))} className="space-y-3">
-      <p className="rounded-md bg-amber-50 p-3 text-xs text-amber-900">
+      <Aviso>
         Los valores legales nunca se editan: se registra una vigencia nueva desde la fecha en que rige la norma. Los hechos anteriores se siguen calculando con el valor anterior.
-      </p>
+      </Aviso>
       <Campo etiqueta="Código">
         <Entrada required pattern="[A-Z0-9_]+" {...register("codigo")} />
       </Campo>
@@ -62,7 +64,7 @@ function NuevaVigencia({ codigo, alCerrar }: { codigo: string; alCerrar: () => v
           <Entrada required placeholder="Ley, decreto o resolución" {...register("norma_fuente")} />
         </Campo>
       </div>
-      <Campo etiqueta="Observación">
+      <Campo etiqueta="Observación (opcional)">
         <Entrada {...register("observacion")} />
       </Campo>
       <AlertaError error={crear.error} />
@@ -122,11 +124,12 @@ export function Parametros() {
     <>
       <EncabezadoPagina titulo="Parámetros legales" descripcion="Valores normativos con vigencia. Cada cálculo usa el valor vigente en la fecha del hecho." />
       {faltaSmlmv && (
-        <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          No está registrado el SMLMV de {anioActual}: no se pueden crear contratos de ese año hasta registrarlo.
+        <div className="mb-4">
+          <Aviso>No está registrado el SMLMV de {anioActual}: no se pueden crear contratos de ese año hasta registrarlo.</Aviso>
         </div>
       )}
       <Pestanas
+        parametro="ver"
         pestanas={[
           {
             id: "vigentes",
@@ -144,11 +147,11 @@ export function Parametros() {
                   clave={(p) => p.id}
                   vacio="Ningún parámetro tiene vigencia en esa fecha."
                   columnas={[
-                    { titulo: "Código", celda: (p) => <span className="font-mono text-xs">{p.codigo}</span> },
+                    { titulo: "Código", celda: (p) => <span className="break-all font-mono text-xs md:whitespace-nowrap">{p.codigo}</span> },
                     { titulo: "Valor", celda: (p) => <span className="font-semibold">{valorParametro(p)}</span> },
-                    { titulo: "Vigencia", celda: (p) => `${fecha(p.vigente_desde)} → ${p.vigente_hasta ? fecha(p.vigente_hasta) : "sin fin"}` },
+                    { titulo: "Vigencia", celda: (p) => p.vigente_hasta ? `${fecha(p.vigente_desde)} a ${fecha(p.vigente_hasta)}` : `Desde ${fecha(p.vigente_desde)}` },
                     { titulo: "Norma", celda: (p) => p.norma_fuente },
-                    ...(gestiona ? [{ titulo: "", className: "text-right", celda: (p: Parametro) => <Boton tamano="sm" variante="fantasma" onClick={() => setNuevaVigencia(p.codigo)}>Nueva vigencia</Boton> }] : []),
+                    ...(gestiona ? [{ titulo: "", className: "text-right", celda: (p: Parametro) => <Boton tamano="sm" variante="fantasma" aria-label={`Nueva vigencia de ${p.codigo}`} onClick={() => setNuevaVigencia(p.codigo)}>Nueva vigencia</Boton> }] : []),
                   ]}
                 />
               </Tarjeta>
@@ -169,7 +172,7 @@ export function Parametros() {
                   cargando={historico.isLoading}
                   clave={(p) => p.id}
                   columnas={[
-                    { titulo: "Código", celda: (p) => <span className="font-mono text-xs">{p.codigo}</span> },
+                    { titulo: "Código", celda: (p) => <span className="break-all font-mono text-xs md:whitespace-nowrap">{p.codigo}</span> },
                     { titulo: "Valor", celda: valorParametro },
                     { titulo: "Desde", celda: (p) => fecha(p.vigente_desde) },
                     { titulo: "Hasta", celda: (p) => (p.vigente_hasta ? fecha(p.vigente_hasta) : <Insignia tono="exito">Abierta</Insignia>) },
@@ -222,9 +225,9 @@ export function Parametros() {
                   clave={(f) => f.fecha}
                   vacio="Sin festivos registrados para ese año."
                   columnas={[
+                    { titulo: "Festivo", celda: (f) => <span className="font-medium">{f.nombre}</span> },
                     { titulo: "Fecha", celda: (f) => fecha(f.fecha) },
                     { titulo: "Día", celda: (f) => new Date(`${f.fecha}T12:00:00`).toLocaleDateString("es-CO", { weekday: "long" }) },
-                    { titulo: "Festivo", celda: (f) => f.nombre },
                     { titulo: "Tipo", celda: (f) => <Insignia>{f.tipo === "emiliani" ? "Trasladable (Ley 51/1983)" : f.tipo === "pascua" ? "Según Pascua" : "Fijo"}</Insignia> },
                   ]}
                 />

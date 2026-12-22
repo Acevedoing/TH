@@ -6,6 +6,7 @@ import {
   AlertaError,
   Boton,
   Campo,
+  Casilla,
   Dialogo,
   EncabezadoPagina,
   Entrada,
@@ -40,10 +41,9 @@ function EditorRoles({ roles, valor, alCambiar }: { roles: Rol[]; valor: Asignac
         const refs = alcance === "sede" ? sedes : alcance === "area" ? areas : null;
         return (
           <div key={rol.codigo} className="flex flex-wrap items-center gap-2 px-3 py-2">
-            <label className="flex min-w-48 flex-1 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="size-4 accent-marca-700"
+            <div className="min-w-48 flex-1">
+              <Casilla
+                etiqueta={rol.nombre}
                 checked={!!a}
                 onChange={(e) =>
                   alCambiar(
@@ -53,10 +53,7 @@ function EditorRoles({ roles, valor, alCambiar }: { roles: Rol[]; valor: Asignac
                   )
                 }
               />
-              <span>
-                <span className="font-medium">{rol.nombre}</span> <span className="text-xs text-slate-500">{rol.codigo}</span>
-              </span>
-            </label>
+            </div>
             {a && (
               <>
                 <Seleccion
@@ -76,7 +73,7 @@ function EditorRoles({ roles, valor, alCambiar }: { roles: Rol[]; valor: Asignac
                     className="w-44!"
                     value={a.alcance_ref_id ?? ""}
                     onChange={(e) => actualizar(rol.codigo, { alcance_ref_id: e.target.value || null })}
-                    aria-label="Sede o área"
+                    aria-label={`${etiqueta(alcance)} de ${rol.nombre}`}
                   >
                     <option value="">Seleccione…</option>
                     {refs.map((r) => (
@@ -127,7 +124,7 @@ function NuevoUsuario({ roles, alCerrar }: { roles: Rol[]; alCerrar: () => void 
         <Campo etiqueta="Contraseña temporal" ayuda="Mínimo 10 caracteres, letras y números.">
           <Entrada type="password" autoComplete="new-password" required minLength={10} {...register("password")} />
         </Campo>
-        <Campo etiqueta="Colaborador vinculado" ayuda="Necesario para 'Mi expediente' y el alcance de equipo.">
+        <Campo etiqueta="Colaborador vinculado" ayuda="Necesario para que vea su ficha y para el alcance de equipo.">
           <Seleccion {...register("colaborador_id")}>
             <option value="">Ninguno</option>
             {colaboradores.data?.items.map((c) => (
@@ -197,7 +194,7 @@ export function Usuarios() {
   const tablaUsuarios = (
     <Tarjeta>
       <div className="border-b border-slate-100 p-3">
-        <Entrada placeholder="Buscar por nombre o correo…" value={buscar} onChange={(e) => setBuscar(e.target.value)} className="max-w-sm!" />
+        <Entrada placeholder="Buscar por nombre o correo…" value={buscar} onChange={(e) => setBuscar(e.target.value)} className="sm:max-w-sm!" aria-label="Buscar usuario" />
       </div>
       <AlertaError error={cambiarEstado.error} />
       <Tabla
@@ -211,8 +208,8 @@ export function Usuarios() {
             celda: (u) => (
               <div className="flex flex-wrap gap-1">
                 {u.roles.map((r) => (
-                  <Insignia key={r.rol} tono="info">
-                    {r.rol} · {etiqueta(r.alcance)}
+                  <Insignia key={r.rol} tono="info" className="whitespace-normal!">
+                    {roles.data?.find((x) => x.codigo === r.rol)?.nombre ?? r.rol} · {etiqueta(r.alcance)}
                   </Insignia>
                 ))}
               </div>
@@ -232,12 +229,12 @@ export function Usuarios() {
                 titulo: "",
                 className: "text-right whitespace-nowrap",
                 celda: (u: Usuario) => (
-                  <div className="flex justify-end gap-1">
-                    <Boton tamano="sm" variante="secundario" onClick={() => setEditando(u)} disabled={!roles.data}>
+                  <div className="flex flex-wrap gap-1 md:justify-end">
+                    <Boton tamano="sm" variante="secundario" aria-label={`Roles de ${u.nombre}`} onClick={() => setEditando(u)} disabled={!roles.data}>
                       Roles
                     </Boton>
                     {u.id !== me?.id && (
-                      <Boton tamano="sm" variante={u.activo ? "fantasma" : "secundario"} onClick={() => cambiarEstado.mutate(u)}>
+                      <Boton tamano="sm" variante={u.activo ? "fantasma" : "secundario"} aria-label={`${u.activo ? "Desactivar" : "Activar"} a ${u.nombre}`} onClick={() => cambiarEstado.mutate(u)}>
                         {u.activo ? "Desactivar" : "Activar"}
                       </Boton>
                     )}
@@ -276,7 +273,7 @@ export function Usuarios() {
           </Boton>
         )}
       />
-      <Pestanas pestanas={[{ id: "usuarios", titulo: "Usuarios", contenido: tablaUsuarios }, { id: "roles", titulo: "Roles y permisos", contenido: tablaRoles }]} />
+      <Pestanas parametro="ver" pestanas={[{ id: "usuarios", titulo: "Usuarios", contenido: tablaUsuarios }, { id: "roles", titulo: "Roles y permisos", contenido: tablaRoles }]} />
       <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo usuario" ancho="2xl">
         {roles.data && <NuevoUsuario roles={roles.data} alCerrar={() => setNuevo(false)} />}
       </Dialogo>

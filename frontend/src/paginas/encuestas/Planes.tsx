@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AddRegular, CheckmarkCircleRegular, CircleRegular, ClipboardTaskRegular, LockClosedRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { pedir } from "@/components/Dialogos";
-import { AlertaError, AreaTexto, Boton, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
+import { Aviso, AlertaError, AreaTexto, Boton, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -187,7 +187,7 @@ function TarjetaPlan({ p }: { p: PlanAccion }) {
           );
         })}
       </ul>
-      {p.cierre && <p className="mt-3 rounded-md bg-emerald-50 p-3 text-sm text-emerald-900">{p.cierre}</p>}
+      {p.cierre && <div className="mt-3"><Aviso tono="exito">{p.cierre}</Aviso></div>}
       <AlertaError error={error} />
       {editable && (
         <div className="mt-3 flex justify-end gap-2">

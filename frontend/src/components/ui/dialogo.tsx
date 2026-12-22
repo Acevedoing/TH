@@ -68,6 +68,18 @@ export function Pestanas({ pestanas, inicial, lateral = false, parametro }: { pe
   const [local, setLocal] = useState(inicial ?? pestanas[0]?.id);
   const elegida = (parametro && parametros.get(parametro)) || local;
   const actual = pestanas.find((p) => p.id === elegida) ?? pestanas[0];
+  const barra = useRef<HTMLDivElement>(null);
+  const activa = actual?.id;
+  // En el celular la pestaña abierta desde un enlace puede quedar fuera de la vista.
+  useEffect(() => {
+    const caja = barra.current;
+    const tab = caja?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (!caja || !tab) return;
+    const c = caja.getBoundingClientRect();
+    const t = tab.getBoundingClientRect();
+    if (t.right > c.right) caja.scrollLeft += t.right - c.right;
+    else if (t.left < c.left) caja.scrollLeft -= c.left - t.left;
+  }, [activa]);
   if (!actual) return null;
   if (pestanas.length === 1) return <>{actual.contenido}</>;
   const elegir = (id: string) => {
@@ -117,7 +129,7 @@ export function Pestanas({ pestanas, inicial, lateral = false, parametro }: { pe
   }
   return (
     <>
-      <div className="mb-4 overflow-x-auto border-b border-[#e0e0e0]">{lista}</div>
+      <div ref={barra} className="mb-4 overflow-x-auto border-b border-[#e0e0e0]">{lista}</div>
       {panel}
     </>
   );

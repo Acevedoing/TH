@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { LockClosedRegular, TableRegular } from "@fluentui/react-icons";
 import { useState } from "react";
-import { AlertaError, Cargando, EncabezadoPagina, Entrada, Seleccion, Tarjeta } from "@/components/ui";
+import { AlertaError, Boton, Cargando, EncabezadoPagina, Entrada, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { cn, fecha, hoyISO } from "@/lib/formato";
+import { contar, fecha, hoyISO } from "@/lib/formato";
 import type { TableroAnalitica } from "@/lib/tipos";
 
 const num = (v: string | number | null | undefined, sufijo = "") => (v === null || v === undefined ? "—" : `${Number(v).toLocaleString("es-CO", { maximumFractionDigits: 2 })}${sufijo}`);
@@ -22,11 +22,11 @@ const PERIODOS: Record<string, () => [string, string]> = {
 
 function Indicador({ titulo, valor, detalle, nota }: { titulo: string; valor: string; detalle?: string; nota?: string }) {
   return (
-    <Tarjeta className="p-4">
-      <p className="text-xs font-medium text-slate-500">{titulo}</p>
-      <p className="mt-1 text-3xl font-semibold tabular-nums text-slate-900">{valor}</p>
+    <Tarjeta className="p-3 sm:p-4">
+      <p className="text-xs font-medium text-slate-600">{titulo}</p>
+      <p className="mt-1 text-2xl sm:text-3xl font-semibold tabular-nums text-slate-900">{valor}</p>
       {detalle && <p className="mt-1 text-xs text-slate-600">{detalle}</p>}
-      {nota && <p className="mt-1 text-[11px] text-slate-400">{nota}</p>}
+      {nota && <p className="mt-1 text-xs text-slate-500">{nota}</p>}
     </Tarjeta>
   );
 }
@@ -57,7 +57,7 @@ function Barras({ titulo, datos, unidad = "" }: { titulo: string; datos: Record<
 /** Línea de una sola serie con eje propio (nunca doble eje) y tooltip al pasar el cursor. */
 function Linea({ titulo, ayuda, puntos }: { titulo: string; ayuda: string; puntos: { etiqueta: string; valor: number | null }[] }) {
   const [activo, setActivo] = useState<number | null>(null);
-  const W = 320, H = 150, M = { t: 10, r: 8, b: 22, l: 38 };
+  const W = 320, H = 150, M = { t: 10, r: 20, b: 22, l: 46 };
   const valores = puntos.map((p) => p.valor).filter((v): v is number => v !== null);
   const max = Math.max(1, ...valores) * 1.15;
   const x = (i: number) => M.l + (i * (W - M.l - M.r)) / Math.max(1, puntos.length - 1);
@@ -78,11 +78,11 @@ function Linea({ titulo, ayuda, puntos }: { titulo: string; ayuda: string; punto
           {marcas.map((v) => (
             <g key={v}>
               <line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} className="stroke-slate-200" strokeWidth={1} />
-              <text x={M.l - 6} y={y(v) + 3} textAnchor="end" className="fill-slate-500 text-[11px]">{v.toLocaleString("es-CO")} %</text>
+              <text x={M.l - 6} y={y(v) + 3} textAnchor="end" className="fill-slate-600 text-[11px] lg:text-[8px]">{v.toLocaleString("es-CO")} %</text>
             </g>
           ))}
           {puntos.map((p, i) => i % 2 === (puntos.length - 1) % 2 && (
-            <text key={p.etiqueta} x={x(i)} y={H - 8} textAnchor="middle" className="fill-slate-500 text-[11px]">{p.etiqueta}</text>
+            <text key={p.etiqueta} x={x(i)} y={H - 8} textAnchor="middle" className="fill-slate-600 text-[11px] lg:text-[8px]">{p.etiqueta}</text>
           ))}
           {activo !== null && <line x1={x(activo)} x2={x(activo)} y1={M.t} y2={H - M.b} className="stroke-slate-300" strokeWidth={1} />}
           <path d={d} fill="none" className="stroke-marca-600" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
@@ -119,34 +119,34 @@ export function TableroAnaliticaPagina() {
   return (
     <>
       <EncabezadoPagina titulo="Analítica de personas" descripcion="Planta, rotación, ausentismo, formación, clima y asistencia en un solo lugar." />
-      <div className="mb-4 flex flex-wrap items-end gap-2">
-        <div className="flex gap-1" role="group" aria-label="Periodo">
+      <div className="mb-4 grid grid-cols-2 items-center gap-2 md:flex md:flex-wrap">
+        <div className="col-span-2 flex flex-wrap gap-1" role="group" aria-label="Periodo">
           {Object.entries(PERIODOS).map(([nombre, f]) => {
             const [a, b] = f();
             const activo = periodo[0] === a && periodo[1] === b;
-            return <button key={nombre} onClick={() => setPeriodo([a, b])} aria-pressed={activo} className={cn("h-9 rounded-md border px-3 text-sm", activo ? "border-marca-600 bg-marca-50 font-medium text-marca-800" : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50")}>{nombre}</button>;
+            return <Boton key={nombre} type="button" tamano="sm" variante={activo ? "primario" : "secundario"} aria-pressed={activo} onClick={() => setPeriodo([a, b])}>{nombre}</Boton>;
           })}
         </div>
-        <Entrada type="date" className="w-40!" aria-label="Desde" value={periodo[0]} max={periodo[1]} onChange={(e) => setPeriodo([e.target.value, periodo[1]])} />
-        <Entrada type="date" className="w-40!" aria-label="Hasta" value={periodo[1]} min={periodo[0]} onChange={(e) => setPeriodo([periodo[0], e.target.value])} />
-        <Seleccion className="w-52!" aria-label="Área" value={area} onChange={(e) => setArea(e.target.value)}>
+        <Entrada type="date" className="md:w-40!" aria-label="Desde" value={periodo[0]} max={periodo[1]} onChange={(e) => setPeriodo([e.target.value, periodo[1]])} />
+        <Entrada type="date" className="md:w-40!" aria-label="Hasta" value={periodo[1]} min={periodo[0]} onChange={(e) => setPeriodo([periodo[0], e.target.value])} />
+        <div className="col-span-2 md:w-52"><Seleccion aria-label="Área" value={area} onChange={(e) => setArea(e.target.value)}>
           <option value="">Todas las áreas</option>
           {areas.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
-        </Seleccion>
+        </Seleccion></div>
       </div>
       {t.isLoading ? <Cargando /> : t.error ? <AlertaError error={t.error} /> : d && (
         <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            <Indicador titulo="Planta activa" valor={num(d.planta.activos)} detalle={`${d.planta.ingresos} ingresos y ${d.planta.retiros} retiros en el periodo`} nota={d.planta.antiguedad_promedio_anios ? `Antigüedad promedio: ${num(d.planta.antiguedad_promedio_anios)} años` : undefined} />
-            <Indicador titulo="Rotación (IR)" valor={num(d.rotacion.ir, " %")} detalle={`Voluntaria: ${num(d.rotacion.ir_voluntaria, " %")} · ${d.rotacion.retiros} retiros`} nota="Retiros ÷ planta promedio del periodo" />
-            <Indicador titulo="Ausentismo (IA)" valor={num(d.ausentismo.ia, " %")} detalle={`${num(d.ausentismo.horas_ausencia)} h de ${num(d.ausentismo.horas_programadas)} h programadas`} nota={`${d.ausentismo.eventos} eventos · ${d.ausentismo.dias_incapacidad} días de incapacidad`} />
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+            <Indicador titulo="Planta activa" valor={num(d.planta.activos)} detalle={`${contar(d.planta.ingresos, "ingreso")} y ${contar(d.planta.retiros, "retiro")} en el periodo`} nota={d.planta.antiguedad_promedio_anios ? `Antigüedad promedio: ${num(d.planta.antiguedad_promedio_anios)} años` : undefined} />
+            <Indicador titulo="Rotación (IR)" valor={num(d.rotacion.ir, " %")} detalle={`Voluntaria: ${num(d.rotacion.ir_voluntaria, " %")} · ${contar(d.rotacion.retiros, "retiro")}`} nota="Retiros ÷ planta promedio del periodo" />
+            <Indicador titulo="Ausentismo (IA)" valor={num(d.ausentismo.ia, " %")} detalle={`${num(d.ausentismo.horas_ausencia)} h de ${num(d.ausentismo.horas_programadas)} h programadas`} nota={`${contar(d.ausentismo.eventos, "evento")} · ${contar(d.ausentismo.dias_incapacidad, "día")} de incapacidad`} />
             <Indicador titulo="Formación obligatoria al día" valor={num(d.formacion.cumplimiento, " %")} detalle={`${d.formacion.al_dia} de ${d.formacion.requisitos} requisitos · ${d.formacion.vencidos} vencidos o atrasados`} />
             {d.clima.aviso ? (
               <Tarjeta className="p-4"><p className="text-xs font-medium text-slate-500">Clima</p><p className="mt-2 flex items-start gap-1.5 text-sm text-slate-600"><LockClosedRegular className="mt-0.5 size-4 shrink-0" />{d.clima.aviso}</p></Tarjeta>
             ) : (
-              <Indicador titulo="Clima: respuestas favorables" valor={num(d.clima.favorable, " %")} detalle={`eNPS ${num(d.clima.enps)} · ${d.clima.respuestas} respuestas`} nota={`${d.clima.encuesta} (hasta ${fecha(d.clima.hasta)})`} />
+              <Indicador titulo="Clima: respuestas favorables" valor={num(d.clima.favorable, " %")} detalle={`eNPS ${num(d.clima.enps)} · ${contar(Number(d.clima.respuestas), "respuesta")}`} nota={`${d.clima.encuesta} (hasta ${fecha(d.clima.hasta)})`} />
             )}
-            <Indicador titulo="Horas extra aprobadas" valor={num(d.asistencia.horas_extra_aprobadas)} detalle={`${d.asistencia.jornadas_aprobadas} jornadas marcadas aprobadas`} nota={`${d.asistencia.marcas_manuales} marcas corregidas a mano`} />
+            <Indicador titulo="Horas extra aprobadas" valor={num(d.asistencia.horas_extra_aprobadas)} detalle={`${contar(d.asistencia.jornadas_aprobadas, "jornada aprobada", "jornadas aprobadas")}`} nota={`${contar(d.asistencia.marcas_manuales, "marca corregida", "marcas corregidas")} a mano`} />
           </div>
 
           <div className="grid gap-3 lg:grid-cols-2">
@@ -154,19 +154,20 @@ export function TableroAnaliticaPagina() {
             <Linea titulo="Ausentismo mensual" ayuda="Horas de ausencia ÷ horas programadas de cada mes (%)" puntos={d.tendencia.map((m) => ({ etiqueta: m.etiqueta, valor: m.ia === null ? null : Number(m.ia) }))} />
           </div>
           <div>
-            <button onClick={() => setTabla(!tabla)} aria-expanded={tabla} className="inline-flex items-center gap-1.5 text-sm font-medium text-marca-700 hover:underline"><TableRegular className="size-4" /> {tabla ? "Ocultar" : "Ver"} la tendencia en tabla</button>
+            <Boton type="button" tamano="sm" variante="secundario" aria-expanded={tabla} onClick={() => setTabla(!tabla)}><TableRegular /> {tabla ? "Ocultar" : "Ver"} la tendencia en tabla</Boton>
             {tabla && (
-              <Tarjeta className="mt-2 overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-slate-50 text-left text-xs text-slate-500"><tr><th className="px-3 py-2">Mes</th><th className="px-3 py-2 text-right">Planta al cierre</th><th className="px-3 py-2 text-right">Retiros</th><th className="px-3 py-2 text-right">Rotación</th><th className="px-3 py-2 text-right">Ausentismo</th></tr></thead>
-                  <tbody>
-                    {d.tendencia.map((m) => (
-                      <tr key={m.etiqueta} className="border-t border-slate-100 tabular-nums">
-                        <td className="px-3 py-1.5">{m.etiqueta}</td><td className="px-3 py-1.5 text-right">{m.planta}</td><td className="px-3 py-1.5 text-right">{m.retiros}</td><td className="px-3 py-1.5 text-right">{num(m.ir, " %")}</td><td className="px-3 py-1.5 text-right">{num(m.ia, " %")}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <Tarjeta className="mt-2">
+                <Tabla
+                  filas={d.tendencia}
+                  clave={(m) => m.etiqueta}
+                  columnas={[
+                    { titulo: "Mes", celda: (m) => <span className="font-medium">{m.etiqueta}</span> },
+                    { titulo: "Planta al cierre", className: "text-right", celda: (m) => m.planta },
+                    { titulo: "Retiros", className: "text-right", celda: (m) => m.retiros },
+                    { titulo: "Rotación", className: "text-right", celda: (m) => num(m.ir, " %") },
+                    { titulo: "Ausentismo", className: "text-right", celda: (m) => num(m.ia, " %") },
+                  ]}
+                />
               </Tarjeta>
             )}
           </div>
@@ -177,7 +178,7 @@ export function TableroAnaliticaPagina() {
             <Barras titulo="Por sexo (según documento)" datos={d.planta.por_sexo} />
             <Barras titulo="Horas de ausencia por causa" datos={d.ausentismo.por_causa} unidad=" h" />
           </div>
-          <p className="text-xs text-slate-400">Indicadores agregados del periodo {fecha(d.desde)} – {fecha(d.hasta)}{d.area ? ` · área ${d.area}` : ""}. El ausentismo incluye incapacidades, licencias no remuneradas, ausencias y suspensiones (fórmula del SG-SST).</p>
+          <p className="text-xs text-slate-500">Indicadores agregados del periodo {fecha(d.desde)} – {fecha(d.hasta)}{d.area ? ` · área ${d.area}` : ""}. El ausentismo incluye incapacidades, licencias no remuneradas, ausencias y suspensiones (fórmula del SG-SST).</p>
         </div>
       )}
     </>

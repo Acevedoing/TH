@@ -6,7 +6,7 @@ import { AlertaError, AreaTexto, Boton, Campo, Casilla, Dialogo, EncabezadoPagin
 import { abrirArchivo, api, subirArchivo } from "@/lib/api";
 import { mensajeError, useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { etiqueta, fecha, fechaHora } from "@/lib/formato";
+import { contar, etiqueta, fecha, fechaHora, hoyISO, numero } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Archivo, Colaborador, EstadoFirma, Pagina, PorVencer, SolicitudFirma, TipoDocumento } from "@/lib/tipos";
 import { confirmar, pedir } from "@/components/Dialogos";
@@ -14,7 +14,7 @@ import { confirmar, pedir } from "@/components/Dialogos";
 export const TONO_FIRMA: Record<EstadoFirma, "aviso" | "exito" | "peligro" | "neutro"> = { pendiente: "aviso", firmada: "exito", rechazada: "peligro", anulada: "neutro" };
 
 function tamano(bytes: number) {
-  return bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
+  return bytes > 1024 * 1024 ? `${numero((bytes / 1024 / 1024).toFixed(1))} MB` : `${Math.ceil(bytes / 1024)} KB`;
 }
 
 /** Abre un documento; si es sensible y no es propio, pide la finalidad (queda registrada). */
@@ -76,7 +76,7 @@ function SubirDocumento({ colaboradorId, soloTitular, alCerrar }: { colaboradorI
       {tipo?.controla_vencimiento && (
         <Campo etiqueta="Vence el"><Entrada type="date" required value={vence} onChange={(e) => setVence(e.target.value)} /></Campo>
       )}
-      <Campo etiqueta="Descripción"><AreaTexto value={descripcion} onChange={(e) => setDescripcion(e.target.value)} /></Campo>
+      <Campo etiqueta="Descripción (opcional)"><AreaTexto value={descripcion} onChange={(e) => setDescripcion(e.target.value)} /></Campo>
       <AlertaError error={subir.error} />
       <PieFormulario>
         <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
@@ -104,11 +104,11 @@ function SolicitarFirmas({ archivo, colaboradorFijo, alCerrar }: { archivo: Arch
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-600">Documento: <strong>{archivo.nombre_original}</strong> · huella <span className="font-mono text-xs">{archivo.sha256.slice(0, 12)}…</span></p>
+      <p className="text-sm text-slate-600">Documento: <strong className="break-words">{archivo.descripcion || archivo.nombre_original}</strong></p>
       {!colaboradorFijo && (
         <div>
           <div className="mb-1 flex items-center justify-between">
-            <p className="text-sm font-medium text-slate-700">Firmantes ({seleccion.length})</p>
+            <p className="text-sm font-medium text-slate-700">Firmantes: {seleccion.length} de {lista.length}</p>
             <Boton tamano="sm" variante="fantasma" onClick={() => setSeleccion(seleccion.length === lista.length ? [] : lista.map((c) => c.id))}>
               {seleccion.length === lista.length ? "Quitar todos" : "Seleccionar todos"}
             </Boton>
@@ -120,7 +120,7 @@ function SolicitarFirmas({ archivo, colaboradorFijo, alCerrar }: { archivo: Arch
           </div>
         </div>
       )}
-      <Campo etiqueta="Mensaje para el firmante"><AreaTexto value={mensaje} onChange={(e) => setMensaje(e.target.value)} /></Campo>
+      <Campo etiqueta="Mensaje para el firmante (opcional)"><AreaTexto value={mensaje} onChange={(e) => setMensaje(e.target.value)} /></Campo>
       <Campo etiqueta="Fecha límite (opcional)"><Entrada type="date" value={vence} onChange={(e) => setVence(e.target.value)} /></Campo>
       <AlertaError error={enviar.error} />
       <PieFormulario>
@@ -131,7 +131,7 @@ function SolicitarFirmas({ archivo, colaboradorFijo, alCerrar }: { archivo: Arch
           onClick={() =>
             enviar.mutate(undefined, {
               onSuccess: (r) => {
-                toast.success(`${r.creadas.length} solicitudes de firma enviadas`);
+                toast.success(`${contar(r.creadas.length, "solicitud", "solicitudes")} de firma ${r.creadas.length === 1 ? "enviada" : "enviadas"}`);
                 r.omitidos.forEach((o) => toast.warning(o.motivo));
                 alCerrar();
               },
@@ -152,7 +152,7 @@ function FirmasDeArchivo({ archivo }: { archivo: Archivo }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        {Object.entries(resumen).map(([estado, n]) => <Insignia key={estado} tono={TONO_FIRMA[estado as EstadoFirma]}>{n} {estado}</Insignia>)}
+        {Object.entries(resumen).map(([estado, n]) => <Insignia key={estado} tono={TONO_FIRMA[estado as EstadoFirma]}>{contar(n, estado)}</Insignia>)}
       </div>
       <AlertaError error={anular.error} />
       <Tabla
@@ -186,7 +186,7 @@ export function PanelDocumentos({ colaboradorId }: { colaboradorId: string }) {
   return (
     <Tarjeta>
       {(gestiona || esTitular) && (
-        <div className="flex items-center justify-between border-b border-slate-100 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 p-3 sm:flex-nowrap">
           <p className="flex items-center gap-1.5 text-xs text-slate-500"><LockClosedRegular className="size-3.5 shrink-0" /> Los archivos se guardan cifrados; cada uno conserva su huella SHA-256.</p>
           <Boton tamano="sm" onClick={() => setSubir(true)}><AddRegular /> Cargar documento</Boton>
         </div>
@@ -200,12 +200,12 @@ export function PanelDocumentos({ colaboradorId }: { colaboradorId: string }) {
         columnas={[
           { titulo: "Documento", celda: (a) => (<><p className="font-medium">{a.tipo.nombre} {a.es_sensible && <Insignia tono="aviso">Sensible</Insignia>}</p><p className="text-xs text-slate-500">{a.nombre_original} · {tamano(a.tamano)}</p></>) },
           { titulo: "Cargado", celda: (a) => fecha(a.created_at) },
-          { titulo: "Vence", celda: (a) => (a.vence_el ? <Insignia tono={a.vence_el < new Date().toISOString().slice(0, 10) ? "peligro" : "neutro"}>{fecha(a.vence_el)}</Insignia> : "—") },
+          { titulo: "Vence", celda: (a) => (a.vence_el ? <Insignia tono={a.vence_el < hoyISO() ? "peligro" : "neutro"}>{fecha(a.vence_el)}</Insignia> : "—") },
           {
             titulo: "",
             className: "text-right whitespace-nowrap",
             celda: (a) => (
-              <div className="flex justify-end gap-1">
+              <div className="flex flex-wrap gap-1 md:flex-nowrap md:justify-end">
                 <Boton tamano="sm" variante="secundario" onClick={() => verDocumento(a, esTitular)}><EyeRegular /> Ver</Boton>
                 {puede("colaboradores:gestionar", "empresa") && (
                   <>
@@ -213,7 +213,7 @@ export function PanelDocumentos({ colaboradorId }: { colaboradorId: string }) {
                     <Boton tamano="sm" variante="fantasma" onClick={() => setVerFirmas(a)}>Estado</Boton>
                   </>
                 )}
-                {gestiona && <Boton tamano="icono" variante="fantasma" aria-label="Eliminar" onClick={() => void confirmar({ titulo: "¿Eliminar este documento?", peligro: true }).then((ok) => ok && eliminar.mutate(a))}><DeleteRegular /></Boton>}
+                {gestiona && <Boton tamano="icono" variante="fantasma" aria-label={`Eliminar ${a.tipo.nombre}`} onClick={() => void confirmar({ titulo: "¿Eliminar este documento?", peligro: true }).then((ok) => ok && eliminar.mutate(a))}><DeleteRegular /></Boton>}
               </div>
             ),
           },
@@ -252,12 +252,13 @@ export function Documentos() {
 
   return (
     <>
-      <EncabezadoPagina titulo="Documentos y firma electrónica" descripcion="Firma electrónica simple con lectura previa obligatoria, huella SHA-256 del documento y constancia (Ley 527/1999, Decreto 2364/2012)." />
+      <EncabezadoPagina titulo="Documentos y firma electrónica" descripcion="Cada firma exige leer antes el documento y deja una constancia (Ley 527/1999, Decreto 2364/2012)." />
       <Pestanas
+        parametro="ver"
         pestanas={[
           {
             id: "empresa",
-            titulo: "Políticas y documentos de la empresa",
+            titulo: "Documentos de la empresa",
             contenido: (
               <Tarjeta>
                 <div className="flex justify-end border-b border-slate-100 p-3">
@@ -275,7 +276,7 @@ export function Documentos() {
                       titulo: "",
                       className: "text-right whitespace-nowrap",
                       celda: (a) => (
-                        <div className="flex justify-end gap-1">
+                        <div className="flex flex-wrap gap-1 md:flex-nowrap md:justify-end">
                           <Boton tamano="sm" variante="secundario" onClick={() => verDocumento(a, false)}><EyeRegular /> Ver</Boton>
                           <Boton tamano="sm" onClick={() => setAFirma(a)}><PeopleRegular /> Enviar a firma</Boton>
                           <Boton tamano="sm" variante="fantasma" onClick={() => setVerFirmas(a)}>Seguimiento</Boton>
@@ -293,7 +294,7 @@ export function Documentos() {
             contenido: (
               <Tarjeta>
                 <div className="flex items-end gap-3 border-b border-slate-100 p-3">
-                  <Campo etiqueta="Horizonte">
+                  <Campo etiqueta="Vencen en los próximos">
                     <Seleccion value={dias} onChange={(e) => setDias(Number(e.target.value))}>
                       {[15, 30, 60, 90].map((d) => <option key={d} value={d}>{d} días</option>)}
                     </Seleccion>
@@ -303,12 +304,12 @@ export function Documentos() {
                   filas={vencen.data}
                   cargando={vencen.isLoading}
                   clave={(v) => v.archivo.id}
-                  vacio="Ningún documento vence en ese horizonte."
+                  vacio="Ningún documento vence en ese plazo."
                   columnas={[
                     { titulo: "Colaborador", celda: (v) => v.colaborador_nombre ?? "Empresa" },
                     { titulo: "Documento", celda: (v) => v.archivo.tipo.nombre },
                     { titulo: "Vence", celda: (v) => fecha(v.archivo.vence_el) },
-                    { titulo: "Estado", celda: (v) => (v.dias_para_vencer < 0 ? <Insignia tono="peligro">Vencido hace {-v.dias_para_vencer} días</Insignia> : <Insignia tono={v.dias_para_vencer <= 15 ? "peligro" : "aviso"}>En {v.dias_para_vencer} días</Insignia>) },
+                    { titulo: "Estado", celda: (v) => (v.dias_para_vencer < 0 ? <Insignia tono="peligro">Venció hace {contar(-v.dias_para_vencer, "día")}</Insignia> : <Insignia tono={v.dias_para_vencer <= 15 ? "peligro" : "aviso"}>{v.dias_para_vencer === 0 ? "Vence hoy" : `En ${contar(v.dias_para_vencer, "día")}`}</Insignia>) },
                   ]}
                 />
               </Tarjeta>

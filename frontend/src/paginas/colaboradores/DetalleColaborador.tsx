@@ -289,9 +289,9 @@ function HabeasDataColaborador({ c }: { c: Colaborador }) {
           {FINALIDADES.map((f) => (
             <Casilla key={f} etiqueta={f} checked={finalidades.includes(f)} onChange={(e) => setFinalidades(e.target.checked ? [...finalidades, f] : finalidades.filter((x) => x !== f))} />
           ))}
-          <div className="rounded-md border border-amber-200 bg-amber-50 p-3">
+          <div className="rounded-md border border-slate-200 p-3">
             <Casilla etiqueta="Autoriza el tratamiento de datos sensibles (salud, discapacidad, etnia…)" checked={sensibles} onChange={(e) => setSensibles(e.target.checked)} />
-            <p className="mt-1 pl-6 text-xs text-amber-900">Es facultativa: el titular no está obligado a autorizarla.</p>
+            <p className="mt-1 pl-6 text-xs text-slate-600">Es facultativa: el titular no está obligado a autorizarla.</p>
           </div>
           {!esTitular && (
             <Campo etiqueta="Canal">
