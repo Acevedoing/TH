@@ -43,7 +43,7 @@ export function EncabezadoPagina({ titulo, descripcion, acciones }: { titulo: st
   );
 }
 
-export type Tono = "neutro" | "exito" | "aviso" | "peligro" | "info";
+type Tono = "neutro" | "exito" | "aviso" | "peligro" | "info";
 
 /** Etiqueta de estado. Es un <span> para poder ir dentro de un párrafo (Badge de Fluent es un <div>). */
 export function Insignia({ tono, className, ...props }: ComponentProps<"span"> & { tono?: Tono | null }) {

@@ -60,7 +60,7 @@ export function Empleos() {
         <h1 className="text-2xl">Vacantes abiertas</h1>
         <p className="mb-5 text-slate-600">Conozca las oportunidades disponibles y postúlese en línea.</p>
         <div className="relative mb-4">
-          <Entrada antes={<SearchRegular className="size-4 text-slate-400" />} placeholder="Buscar por cargo, área o ciudad" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar vacantes" />
+          <Entrada antes={<SearchRegular className="size-4 text-slate-500" />} placeholder="Buscar por cargo, área o ciudad" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar vacantes" />
         </div>
         {lista.isLoading ? <Cargando /> : lista.error ? <AlertaError error={lista.error} /> : filtrados.length === 0 ? (
           <Tarjeta className="p-8 text-center text-slate-500">En este momento no hay vacantes abiertas{t ? " con esa búsqueda" : ""}.</Tarjeta>

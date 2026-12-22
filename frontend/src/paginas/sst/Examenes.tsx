@@ -11,7 +11,7 @@ import { useSesion } from "@/lib/sesion";
 import type { AlertasSst, ConceptoAptitud, EstadoOrden, MomentoExamen, OrdenExamen, RestriccionMedica } from "@/lib/tipos";
 import { pedir } from "@/components/Dialogos";
 
-export const MOMENTOS: Record<MomentoExamen, string> = {
+const MOMENTOS: Record<MomentoExamen, string> = {
   ingreso: "Ingreso",
   periodico: "Periódico",
   egreso: "Egreso",

@@ -50,7 +50,7 @@ function DetalleReunion({ r }: { r: ReunionUnoAUno }) {
       {r.soy_jefe && (
         <Campo etiqueta="Notas privadas" ayuda="Solo usted las ve. Se guardan cifradas.">
           <div className="relative">
-            <LockClosedRegular className="absolute right-2 top-2 size-3.5 text-slate-400" />
+            <LockClosedRegular className="absolute right-2 top-2 size-3.5 text-slate-500" />
             <AreaTexto rows={3} value={privadas} onChange={(e) => setPrivadas(e.target.value)} />
           </div>
         </Campo>
@@ -73,7 +73,7 @@ function DetalleReunion({ r }: { r: ReunionUnoAUno }) {
                     {a.cumplido_el ? <CheckboxCheckedRegular className="size-5" /> : <CheckboxUncheckedRegular className="size-5" />}
                   </button>
                   <span className="flex-1">
-                    <span className={cn(a.cumplido_el && "text-slate-400 line-through")}>{a.descripcion}</span>
+                    <span className={cn(a.cumplido_el && "text-slate-500 line-through")}>{a.descripcion}</span>
                     <span className="block text-xs text-slate-500">
                       {nombres[a.responsable_id]}{a.fecha_limite && ` · hasta ${fecha(a.fecha_limite)}`}
                       {vencido && <Insignia tono="peligro" className="ml-1!">Vencido</Insignia>}
@@ -187,7 +187,7 @@ function TarjetaFeedback({ f, recibido }: { f: Feedback; recibido: boolean }) {
           <p><span className="font-medium">{recibido ? f.de_nombre : `Para ${f.para_nombre}`}</span> <span className="text-xs text-slate-500">· {fecha(f.fecha)} · {f.tipo === "reconocer" ? "Fortaleza" : "Oportunidad de mejora"}</span></p>
           {f.pregunta && <p className="mt-1 text-xs italic text-slate-500">«{f.pregunta}»</p>}
           <p className="mt-1 whitespace-pre-line text-slate-700">{f.mensaje}</p>
-          {f.compartir_con_jefe && <p className="mt-1 text-xs text-slate-400">Compartida con el jefe inmediato</p>}
+          {f.compartir_con_jefe && <p className="mt-1 text-xs text-slate-500">Compartida con el jefe inmediato</p>}
         </div>
       </div>
     </Tarjeta>
@@ -248,7 +248,7 @@ function Solicitudes() {
           {lista.data.map((x) => (
             <Tarjeta key={x.id} className="flex flex-wrap items-center gap-3 p-4">
               <Iniciales nombre={x.solicitante_nombre} />
-              <div className="min-w-0 flex-1 text-sm"><p className="font-medium">{x.solicitante_nombre}</p><p className="text-slate-600">«{x.pregunta}»</p><p className="text-xs text-slate-400">{fecha(x.fecha)}</p></div>
+              <div className="min-w-0 flex-1 text-sm"><p className="font-medium">{x.solicitante_nombre}</p><p className="text-slate-600">«{x.pregunta}»</p><p className="text-xs text-slate-500">{fecha(x.fecha)}</p></div>
               <Boton tamano="sm" variante="fantasma" onClick={() => void declinar(x.id)}>Declinar</Boton>
               <Boton tamano="sm" onClick={() => setRespondiendo(x)}>Responder</Boton>
             </Tarjeta>

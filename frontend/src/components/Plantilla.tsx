@@ -34,7 +34,7 @@ import {
   type FluentIcon,
 } from "@fluentui/react-icons";
 import { letras } from "@/components/Iniciales";
-import { Suspense, useState, type MouseEvent } from "react";
+import { Suspense, useEffect, useRef, useState, type MouseEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { BusquedaGlobal } from "@/components/Busqueda";
 import { Isotipo, LogoEccosis } from "@/components/Marca";
@@ -206,6 +206,20 @@ export function Plantilla() {
     .filter((a) => pathname === a || (a !== "/" && pathname.startsWith(`${a}/`)))
     .sort((a, b) => b.length - a.length)[0];
 
+  // Título de la pestaña y foco en el contenido al cambiar de pantalla (teclado y lectores de pantalla).
+  const contenido = useRef<HTMLElement>(null);
+  const rutaPrevia = useRef(pathname);
+  const titulo = pathname === "/cambiar-password" ? "Cambiar contraseña" : secciones.flatMap((s) => s.items).find((i) => i.a === seleccionado)?.titulo;
+  useEffect(() => {
+    document.title = titulo ? `${titulo} · Talento Humano` : "Talento Humano";
+    return () => { document.title = "Talento Humano"; };
+  }, [titulo]);
+  useEffect(() => {
+    if (rutaPrevia.current === pathname) return;
+    rutaPrevia.current = pathname;
+    contenido.current?.focus({ preventScroll: true });
+  }, [pathname]);
+
   const salir = async () => {
     await cerrar();
     navegar("/login");
@@ -244,6 +258,13 @@ export function Plantilla() {
 
   return (
     <div className="min-h-screen">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-marca-800 focus:shadow-lg"
+        onClick={(ev) => { ev.preventDefault(); contenido.current?.focus(); }}
+      >
+        Saltar al contenido
+      </a>
       <header className="sticky top-0 z-10 flex h-[52px] items-center gap-2 border-b border-[#e0e0e0] bg-white px-3 lg:h-12 lg:px-2">
         <div className="hidden lg:block">
           <Button
@@ -304,7 +325,7 @@ export function Plantilla() {
             </NavDrawerBody>
           </NavDrawer>
         </div>
-        <main className="min-w-0 flex-1 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-6 lg:p-6">
+        <main ref={contenido} id="contenido" tabIndex={-1} className="min-w-0 outline-none flex-1 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-6 lg:p-6">
           <Suspense fallback={<Cargando />}>
             <Outlet />
           </Suspense>

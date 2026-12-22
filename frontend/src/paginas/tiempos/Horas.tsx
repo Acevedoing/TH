@@ -83,7 +83,7 @@ export function Horas() {
           clave={(r) => r.id}
           vacio="Sin registros en el periodo."
           columnas={[
-            { titulo: "Colaborador", celda: (r) => <span className={r.anulado ? "text-slate-400 line-through" : "font-medium"}>{r.colaborador_nombre}</span> },
+            { titulo: "Colaborador", celda: (r) => <span className={r.anulado ? "text-slate-500 line-through" : "font-medium"}>{r.colaborador_nombre}</span> },
             { titulo: "Fecha", celda: (r) => fecha(r.fecha) },
             { titulo: "Horario", celda: (r) => `${r.hora_inicio.slice(0, 5)} – ${r.hora_fin.slice(0, 5)}` },
             { titulo: "Tipo", celda: (r) => <Insignia tono={r.es_extra ? "aviso" : "neutro"}>{r.es_extra ? "Extra" : "Ordinaria"}</Insignia> },

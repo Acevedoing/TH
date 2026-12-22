@@ -12,6 +12,9 @@
   --color-marca-700: #16468c;
   --color-marca-800: #113873;
   --color-marca-900: #0d2854;
+
+  /* Texto secundario: un poco más oscuro que el de Tailwind para leerse (4,5:1) también sobre gris y azul claro. */
+  --color-slate-500: #5b6b84;
 }
 
 @layer base {

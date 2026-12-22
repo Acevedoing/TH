@@ -8,7 +8,7 @@ function leerEnv(): Record<string, string> {
   return Object.fromEntries(texto.split(/\r?\n/).filter((l) => l.includes("=") && !l.startsWith("#")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 }
 
-export function credenciales(quien: "admin" | "colaboradora") {
+function credenciales(quien: "admin" | "colaboradora") {
   const env = leerEnv();
   return quien === "admin"
     ? { email: env.ADMIN_EMAIL, password: env.ADMIN_PASSWORD }

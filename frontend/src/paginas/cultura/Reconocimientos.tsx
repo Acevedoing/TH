@@ -139,7 +139,7 @@ function Muro() {
               ))}
             </ul>
           ) : <p className="text-sm text-slate-500">No hay aniversarios laborales en los próximos 30 días.</p>}
-          <p className="mt-3 text-xs text-slate-400">Los cumpleaños no se publican sin la autorización de cada persona.</p>
+          <p className="mt-3 text-xs text-slate-500">Los cumpleaños no se publican sin la autorización de cada persona.</p>
         </Tarjeta>
       </div>
     </div>
@@ -165,7 +165,7 @@ function Valores() {
           {valores.data?.map((v) => (
             <li key={v.id} className="flex items-start gap-2 py-2 text-sm">
               <span className="flex-1"><span className="font-medium">{v.nombre}</span>{v.descripcion && <span className="block text-xs text-slate-500">{v.descripcion}</span>}</span>
-              <button aria-label={`Retirar ${v.nombre}`} className="rounded p-1 text-slate-400 hover:text-red-700" onClick={() => void confirmar({ titulo: `¿Retirar el valor «${v.nombre}»?`, peligro: true, accion: "Retirar" }).then((ok) => ok && retirar.mutate(v.id))}><DeleteRegular className="size-4" /></button>
+              <button aria-label={`Retirar ${v.nombre}`} className="rounded p-1 text-slate-500 hover:text-red-700" onClick={() => void confirmar({ titulo: `¿Retirar el valor «${v.nombre}»?`, peligro: true, accion: "Retirar" }).then((ok) => ok && retirar.mutate(v.id))}><DeleteRegular className="size-4" /></button>
             </li>
           ))}
         </ul>

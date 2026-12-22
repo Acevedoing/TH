@@ -104,7 +104,7 @@ export function LineaTiempo({ colaboradorId }: { colaboradorId: string }) {
                 <span className={cn("absolute -left-[2.15rem] grid size-7 place-items-center rounded-full ring-4 ring-white", TONOS[e.categoria])}>
                   <Icono className="size-3.5" />
                 </span>
-                <p className="text-xs text-slate-400">{fecha(e.fecha)}</p>
+                <p className="text-xs text-slate-500">{fecha(e.fecha)}</p>
                 {e.enlace ? <Link to={e.enlace} className="block hover:text-marca-700">{contenido}</Link> : contenido}
               </li>
             );
@@ -176,7 +176,7 @@ export function Directorio() {
       />
       <div className="mb-4 flex flex-wrap gap-2">
         <div className="relative min-w-60 flex-1">
-          <Entrada antes={<SearchRegular className="size-4 text-slate-400" />} placeholder="Buscar por nombre, cargo, área o sede" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar en el directorio" />
+          <Entrada antes={<SearchRegular className="size-4 text-slate-500" />} placeholder="Buscar por nombre, cargo, área o sede" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar en el directorio" />
         </div>
         <Seleccion className="w-56!" value={area} onChange={(e) => setArea(e.target.value)} aria-label="Área">
           <option value="">Todas las áreas</option>

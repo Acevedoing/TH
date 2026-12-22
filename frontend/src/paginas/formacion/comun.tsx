@@ -63,7 +63,7 @@ export function Evaluacion({ sesionId, momento, alTerminar }: { sesionId: string
   if (resultado) {
     return (
       <div className="space-y-4 text-center">
-        {resultado.aprobado ? <CheckmarkCircleRegular className="mx-auto size-12 text-emerald-600" /> : <DismissCircleRegular className="mx-auto size-12 text-red-500" />}
+        {resultado.aprobado ? <CheckmarkCircleRegular className="mx-auto size-12 text-emerald-600" /> : <DismissCircleRegular className="mx-auto size-12 text-red-600" />}
         <p className="text-3xl font-semibold">{numero(resultado.puntaje)}/100</p>
         <p className="text-sm text-slate-600">
           {resultado.correctas} de {resultado.total} respuestas correctas.{" "}

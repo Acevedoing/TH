@@ -29,7 +29,7 @@ function Tarea({ t, abierto }: { t: TareaProceso; abierto: boolean }) {
         className="-m-2.5 grid size-11 shrink-0 place-items-center rounded-full disabled:cursor-not-allowed"
         aria-label={`${t.estado === "pendiente" ? "Marcar como hecha" : "Marcar como pendiente"}: ${t.nombre}`}
       >
-        <Icono className={cn("size-5", t.estado === "completada" ? "text-emerald-600" : t.estado === "no_aplica" ? "text-slate-400" : "text-slate-400 hover:text-marca-600")} />
+        <Icono className={cn("size-5", t.estado === "completada" ? "text-emerald-600" : t.estado === "no_aplica" ? "text-slate-500" : "text-slate-500 hover:text-marca-600")} />
       </button>
       <div className="min-w-0 flex-1">
         <p className={cn("text-sm", t.estado !== "pendiente" && "text-slate-500", t.estado === "no_aplica" && "line-through")}>

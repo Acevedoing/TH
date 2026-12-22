@@ -9,7 +9,7 @@ import { AreaTexto, Boton, Campo, Dialogo, Entrada, PieFormulario } from "./ui";
  *   const datos = await pedir({ titulo: "Evidencia", campos: [{ nombre: "evidencia", etiqueta: "Evidencia" }] });
  */
 
-export interface CampoPedido {
+interface CampoPedido {
   nombre: string;
   etiqueta: string;
   tipo?: "texto" | "numero" | "area";

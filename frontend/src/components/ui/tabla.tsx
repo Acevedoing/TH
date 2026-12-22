@@ -52,7 +52,7 @@ export interface Columna<T> {
 const alineacion = (className?: string) => (className?.includes("text-right") ? "derecha" : className?.includes("text-center") ? "centro" : undefined);
 
 /** Silueta con las mismas columnas de la tabla que se está cargando. */
-export function SiluetaTabla({ columnas, filas = 5 }: { columnas: number; filas?: number }) {
+function SiluetaTabla({ columnas, filas = 5 }: { columnas: number; filas?: number }) {
   return (
     <Skeleton aria-label="Cargando…">
       <div className="space-y-4 p-4">

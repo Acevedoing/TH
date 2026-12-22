@@ -46,7 +46,7 @@ function ComunicadoLector({ c }: { c: Comunicado }) {
           </span>
           <span className="text-xs text-slate-500">Publicado el {fecha(c.publicado_el)}{c.vence_el ? ` · vigente hasta ${fecha(c.vence_el)}` : ""}</span>
         </span>
-        <ChevronDownRegular className={cn("size-4 shrink-0 text-slate-400 transition-transform", abierto && "rotate-180")} />
+        <ChevronDownRegular className={cn("size-4 shrink-0 text-slate-500 transition-transform", abierto && "rotate-180")} />
       </button>
       {abierto && (
         <div className="border-t border-slate-100 px-4 pb-4 pt-3 sm:pl-12">

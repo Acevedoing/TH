@@ -13,6 +13,7 @@ const valor = (v: unknown) => (v === null || v === undefined || v === "" ? "vac�
 function Diferencias({ c }: { c: Cambio }) {
   const claves = Object.keys(c.despues ?? c.antes ?? {});
   return (
+    <>
     <dl className="grid max-w-xl grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-xs">
       {claves.slice(0, 8).map((k) => (
         <div key={k} className="contents">
@@ -23,8 +24,9 @@ function Diferencias({ c }: { c: Cambio }) {
           </dd>
         </div>
       ))}
-      {claves.length > 8 && <dd className="col-span-2 text-slate-500">y {contar(claves.length - 8, "campo")} más</dd>}
     </dl>
+    {claves.length > 8 && <p className="text-xs text-slate-500">y {contar(claves.length - 8, "campo")} más</p>}
+    </>
   );
 }
 

@@ -116,10 +116,10 @@ function PlanAnual() {
       ) : (
         <>
           <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
-            <Tarjeta className="p-4"><Dato titulo="Presupuesto">{cop(plan.presupuesto_total)}<span className="block text-xs text-slate-500">programado {cop(plan.presupuesto_programado)}</span></Dato></Tarjeta>
-            <Tarjeta className="p-4"><Dato titulo="Ejecutado">{cop(plan.costo_ejecutado)}<span className="mt-1 block h-1.5 overflow-hidden rounded bg-slate-100"><span className="block h-full bg-marca-600" style={{ width: `${Math.min(100, ejecutado)}%` }} /></span><span className="text-xs text-slate-500">{ejecutado} % del presupuesto</span></Dato></Tarjeta>
-            <Tarjeta className="p-4"><Dato titulo="Actividades">{plan.realizadas} de {plan.actividades} realizadas</Dato></Tarjeta>
-            <Tarjeta className="p-4"><Dato titulo="Cobertura">{plan.cobertura_pct ? `${Number(plan.cobertura_pct).toLocaleString("es-CO")} %` : "—"}<span className="block text-xs text-slate-500">{plan.participaciones} participaciones</span></Dato></Tarjeta>
+            <Tarjeta className="p-4"><dl><Dato titulo="Presupuesto">{cop(plan.presupuesto_total)}<span className="block text-xs text-slate-500">programado {cop(plan.presupuesto_programado)}</span></Dato></dl></Tarjeta>
+            <Tarjeta className="p-4"><dl><Dato titulo="Ejecutado">{cop(plan.costo_ejecutado)}<span className="mt-1 block h-1.5 overflow-hidden rounded bg-slate-100"><span className="block h-full bg-marca-600" style={{ width: `${Math.min(100, ejecutado)}%` }} /></span><span className="text-xs text-slate-500">{ejecutado} % del presupuesto</span></Dato></dl></Tarjeta>
+            <Tarjeta className="p-4"><dl><Dato titulo="Actividades">{plan.realizadas} de {plan.actividades} realizadas</Dato></dl></Tarjeta>
+            <Tarjeta className="p-4"><dl><Dato titulo="Cobertura">{plan.cobertura_pct ? `${Number(plan.cobertura_pct).toLocaleString("es-CO")} %` : "—"}<span className="block text-xs text-slate-500">{plan.participaciones} participaciones</span></Dato></dl></Tarjeta>
           </div>
           <AlertaError error={cambiar.error ?? satisfaccion.error} />
           <Tarjeta>

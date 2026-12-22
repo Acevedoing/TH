@@ -93,7 +93,7 @@ export function Calendario() {
               <tr>
                 <th className="sticky left-0 z-10 w-48 bg-white px-3 py-2 text-left font-semibold text-slate-500">Persona</th>
                 {dias.map((d) => (
-                  <th key={d.getDate()} className={cn("w-7 py-1 text-center font-normal", (d.getDay() === 0 || d.getDay() === 6) && "bg-slate-50 text-slate-400", iso(d) === hoyIso && "text-marca-700")}>
+                  <th key={d.getDate()} className={cn("w-7 py-1 text-center font-normal", (d.getDay() === 0 || d.getDay() === 6) && "bg-slate-50 text-slate-500", iso(d) === hoyIso && "text-marca-700")}>
                     <span className="block">{DIAS[d.getDay()]}</span>
                     <span className={cn("block font-semibold", iso(d) === hoyIso && "mx-auto grid size-5 place-items-center rounded-full bg-marca-700 text-white")}>{d.getDate()}</span>
                   </th>

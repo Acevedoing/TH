@@ -226,7 +226,7 @@ export function FamiliaYContactos({ c }: { c: Colaborador }) {
         ]}
         columnas={[
           { titulo: "Familiar", celda: (r) => <><p>{String(r.nombres)}</p><p className="text-xs text-slate-500">{PARENTESCOS[String(r.parentesco)]}{r.edad !== null && r.edad !== undefined && ` · ${r.edad} años`}</p></> },
-          { titulo: "Beneficiario", celda: (r) => <div className="flex flex-wrap gap-1">{r.beneficiario_eps ? <Insignia tono="info">EPS</Insignia> : null}{r.beneficiario_ccf ? <Insignia tono="info">Caja</Insignia> : null}{!r.beneficiario_eps && !r.beneficiario_ccf && <span className="text-xs text-slate-400">No</span>}</div> },
+          { titulo: "Beneficiario", celda: (r) => <div className="flex flex-wrap gap-1">{r.beneficiario_eps ? <Insignia tono="info">EPS</Insignia> : null}{r.beneficiario_ccf ? <Insignia tono="info">Caja</Insignia> : null}{!r.beneficiario_eps && !r.beneficiario_ccf && <span className="text-xs text-slate-500">No</span>}</div> },
           { titulo: "Revisar", celda: (r) => (r.advertencias as string[]).length ? <ul className="text-xs text-amber-800">{(r.advertencias as string[]).map((a) => <li key={a} className="flex gap-1"><WarningRegular className="mt-0.5 size-3 shrink-0" />{a}</li>)}</ul> : null },
         ]}
       />
@@ -258,7 +258,7 @@ export function HojaDeVida({ c }: { c: Colaborador }) {
           { titulo: "Estudio", celda: (r) => <><p>{String(r.titulo)}</p><p className="text-xs text-slate-500">{NIVELES[String(r.nivel)]} · {String(r.institucion)}</p></> },
           { titulo: "Grado", celda: (r) => (r.en_curso ? <Insignia tono="info">En curso</Insignia> : fecha(r.fecha_grado as string | null)) },
           { titulo: "Tarjeta", celda: (r) => (r.tarjeta_profesional as string) ?? "—" },
-          { titulo: "Soporte", celda: (r) => (r.archivo_id ? <Insignia tono="exito">Adjunto</Insignia> : <span className="text-xs text-slate-400">Sin soporte</span>) },
+          { titulo: "Soporte", celda: (r) => (r.archivo_id ? <Insignia tono="exito">Adjunto</Insignia> : <span className="text-xs text-slate-500">Sin soporte</span>) },
         ]}
       />
       <Seccion
@@ -279,7 +279,7 @@ export function HojaDeVida({ c }: { c: Colaborador }) {
           { titulo: "Cargo", celda: (r) => <><p>{String(r.cargo)}</p><p className="text-xs text-slate-500">{String(r.empresa)}</p></> },
           { titulo: "Periodo", celda: (r) => <span className="text-xs">{fecha(r.desde as string)} – {r.hasta ? fecha(r.hasta as string) : "actual"}</span> },
           { titulo: "Duración", celda: (r) => { const m = r.meses as number; return `${Math.floor(m / 12) ? `${Math.floor(m / 12)} a ` : ""}${m % 12} m`; } },
-          { titulo: "Soporte", celda: (r) => (r.archivo_id ? <Insignia tono="exito">Adjunto</Insignia> : <span className="text-xs text-slate-400">Sin soporte</span>) },
+          { titulo: "Soporte", celda: (r) => (r.archivo_id ? <Insignia tono="exito">Adjunto</Insignia> : <span className="text-xs text-slate-500">Sin soporte</span>) },
         ]}
       />
     </div>

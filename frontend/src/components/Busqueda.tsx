@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { useEmpresa } from "@/lib/empresa";
 import type { ResultadoBusqueda } from "@/lib/tipos";
 
-export interface PaginaBuscable {
+interface PaginaBuscable {
   a: string;
   titulo: string;
   seccion: string;
@@ -16,7 +16,8 @@ export interface PaginaBuscable {
 
 const useEstilos = makeStyles({
   disparador: { width: "256px", justifyContent: "flex-start", color: tokens.colorNeutralForeground3, fontWeight: tokens.fontWeightRegular },
-  atajo: { marginLeft: "auto", color: tokens.colorNeutralForeground3 },
+  // El atajo va como adorno: el nombre del botón sigue siendo lo que se lee en él.
+  atajo: { marginLeft: "auto", color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase100, fontWeight: tokens.fontWeightRegular, "::after": { content: "'Ctrl K'" } },
   tactil: { minWidth: "44px", minHeight: "44px" },
   superficie: { maxWidth: "576px", marginTop: "12vh", padding: "8px" },
   campo: { width: "100%", maxWidth: "none" },
@@ -119,9 +120,9 @@ export function BusquedaGlobal({ paginas }: { paginas: PaginaBuscable[] }) {
   return (
     <>
       <div className="hidden lg:block">
-        <Button className={e.disparador} icon={<SearchRegular />} onClick={() => setAbierta(true)} aria-label="Buscar personas y pantallas">
-          Buscar…
-          <Text size={100} className={e.atajo}>Ctrl K</Text>
+        <Button className={e.disparador} icon={<SearchRegular />} onClick={() => setAbierta(true)} aria-label="Buscar personas y pantallas" aria-keyshortcuts="Control+K">
+          Buscar
+          <span className={e.atajo} />
         </Button>
       </div>
       <div className="lg:hidden">

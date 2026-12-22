@@ -102,7 +102,7 @@ function Diagnostico() {
             ))}
           </ul>
         )}
-        <p className="mt-3 text-xs text-slate-400">En ámbar, las dimensiones por debajo de 60 % favorable (referencia sugerida para priorizar).</p>
+        <p className="mt-3 text-xs text-slate-500">En ámbar, las dimensiones por debajo de 60 % favorable (referencia sugerida para priorizar).</p>
       </Tarjeta>
       <Dialogo abierto={!!elegida} alCambiar={(a) => !a && setElegida(null)} titulo="Nuevo plan de acción" ancho="xl">
         {elegida && <NuevoPlan aplicacionId={actual} d={elegida} segmentarPor={segmentar} alCerrar={() => setElegida(null)} />}

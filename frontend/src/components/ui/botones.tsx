@@ -33,7 +33,7 @@ const useEstilos = makeStyles({
 
 const APARIENCIA = { primario: "primary", secundario: "secondary", fantasma: "subtle", peligro: "primary", aprobar: "primary" } as const;
 
-export interface BotonProps extends Omit<ComponentProps<"button">, "ref"> {
+interface BotonProps extends Omit<ComponentProps<"button">, "ref"> {
   /** `aprobar` (verde) es exclusivo de aprobar permisos, vacaciones, jornadas o nómina: use BotonAprobar. */
   variante?: keyof typeof APARIENCIA;
   tamano?: "md" | "sm" | "icono";

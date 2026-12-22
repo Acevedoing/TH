@@ -23,7 +23,7 @@ const METODOLOGIAS: Record<Metodologia, string> = {
 };
 
 export function Puntaje({ valor }: { valor: string | null }) {
-  if (valor === null) return <span className="text-slate-400">—</span>;
+  if (valor === null) return <span className="text-slate-500">—</span>;
   const n = Number(valor);
   return <span className={`font-semibold tabular-nums ${n >= 80 ? "text-emerald-700" : n >= 60 ? "text-amber-700" : "text-red-600"}`}>{n.toLocaleString("es-CO")}</span>;
 }

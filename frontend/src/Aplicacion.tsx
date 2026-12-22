@@ -1,19 +1,23 @@
 import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ProveedorDialogos } from "@/components/Dialogos";
-import { Cargando } from "@/components/ui";
 import { PantallaInicial } from "@/components/Marca";
-import { Plantilla } from "@/components/Plantilla";
 import { ProveedorEmpresa } from "@/lib/empresa";
 import { ProveedorSesion, useSesion } from "@/lib/sesion";
 import type { Alcance } from "@/lib/tipos";
-import { Login } from "@/paginas/Login";
 
 /** Cada pantalla se descarga la primera vez que se abre. */
 function perezosa<N extends string>(cargar: () => Promise<Record<N, ComponentType>>, nombre: N) {
   return lazy(async () => ({ default: (await cargar())[nombre] }));
 }
 
+// El marco (menú, búsqueda, avisos) no se descarga en el ingreso ni en las páginas públicas. En las demás
+// se pide de una vez, sin esperar a que se confirme la sesión.
+const cargarPlantilla = () => import("@/components/Plantilla");
+const Plantilla = perezosa(cargarPlantilla, "Plantilla");
+if (!/^\/(login|empleos|verificar)/.test(window.location.pathname)) cargarPlantilla().catch(() => undefined);
+
+const Login = perezosa(() => import("@/paginas/Login"), "Login");
 const Auditoria = perezosa(() => import("@/paginas/Auditoria"), "Auditoria");
 const CambiarPassword = perezosa(() => import("@/paginas/CambiarPassword"), "CambiarPassword");
 const Bienestar = perezosa(() => import("@/paginas/bienestar/Bienestar"), "Bienestar");
@@ -98,7 +102,7 @@ export function Aplicacion() {
     <BrowserRouter>
       <ProveedorSesion>
         <ProveedorDialogos />
-        <Suspense fallback={<Cargando />}>
+        <Suspense fallback={<PantallaInicial />}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/verificar" element={<VerificarCertificado />} />

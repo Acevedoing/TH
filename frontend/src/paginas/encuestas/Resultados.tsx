@@ -27,7 +27,7 @@ function Pregunta({ p }: { p: AgregadoPregunta }) {
     <Tarjeta className="p-4">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          {p.dimension && <p className="text-xs uppercase tracking-wide text-slate-400">{p.dimension}</p>}
+          {p.dimension && <p className="text-xs uppercase tracking-wide text-slate-500">{p.dimension}</p>}
           <p className="text-sm font-medium">{p.texto}</p>
         </div>
         <div className="shrink-0 whitespace-nowrap text-right">

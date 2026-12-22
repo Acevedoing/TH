@@ -1,4 +1,4 @@
-import { createDarkTheme, createLightTheme, type BrandVariants, type Theme } from "@fluentui/react-components";
+import { createLightTheme, type BrandVariants, type Theme } from "@fluentui/react-components";
 
 /** Paleta de marca ECCOSIS. `--color-marca-*` de index.css usa estos mismos tonos: cámbielos juntos. */
 const eccosisBrand: BrandVariants = {
@@ -31,6 +31,3 @@ export const eccosisLightTheme: Theme = {
   colorStatusSuccessBackground1: "#E8F7EF",
   colorStatusSuccessBorder1: "#A7E3C2",
 };
-
-/** Reservado para un modo oscuro futuro. */
-export const eccosisDarkTheme: Theme = { ...createDarkTheme(eccosisBrand), fontFamilyBase };

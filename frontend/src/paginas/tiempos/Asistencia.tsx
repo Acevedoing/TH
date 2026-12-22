@@ -99,7 +99,7 @@ export function Marcar() {
         {!estado.data?.marcas.length ? <p className="text-sm text-slate-500">Aún no ha marcado hoy.</p> : (
           <ul className="divide-y divide-slate-100 text-sm">
             {estado.data.marcas.map((m) => (
-              <li key={m.id} className={cn("flex items-center gap-2 py-2", m.anulada && "text-slate-400 line-through")}>
+              <li key={m.id} className={cn("flex items-center gap-2 py-2", m.anulada && "text-slate-500 line-through")}>
                 {m.tipo === "entrada" ? <ArrowEnterRegular className="size-4 text-emerald-600" /> : <SignOutRegular className="size-4 text-slate-500" />}
                 <span className="font-medium tabular-nums">{m.hora_local.slice(11)}</span>
                 <span className="flex-1 capitalize">{m.tipo}</span>
@@ -190,7 +190,7 @@ function ListaJornadas() {
             { titulo: "Colaborador", celda: (j) => <span className="font-medium">{j.colaborador_nombre}</span> },
             { titulo: "Fecha", celda: (j) => fecha(j.fecha) },
             { titulo: "Tramos", celda: (j) => j.intervalos.length ? <div className="flex flex-wrap gap-x-3">{j.intervalos.map(([a, b]) => <span key={a} className="whitespace-nowrap">{a}–{b}</span>)}</div> : "—" },
-            { titulo: "Horas", className: "md:whitespace-nowrap", celda: (j) => <span className="tabular-nums">{Number(j.horas).toLocaleString("es-CO")}{j.ordinarias && <span className="text-xs text-slate-400"> / {Number(j.ordinarias).toLocaleString("es-CO")}</span>}</span> },
+            { titulo: "Horas", className: "md:whitespace-nowrap", celda: (j) => <span className="tabular-nums">{Number(j.horas).toLocaleString("es-CO")}{j.ordinarias && <span className="text-xs text-slate-500"> / {Number(j.ordinarias).toLocaleString("es-CO")}</span>}</span> },
             { titulo: "Por encima", celda: (j) => (Number(j.extra) > 0 ? <span className="font-medium tabular-nums text-amber-700">{Number(j.extra).toLocaleString("es-CO")} h</span> : "—") },
             {
               titulo: "Estado",

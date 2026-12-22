@@ -16,7 +16,7 @@ const useEstilos = makeStyles({
 });
 
 /** Datos del panel que ya tiene la lista desde la que se abre (el resto llega con el resumen). */
-export type PersonaPanel = Pick<Persona, "id" | "nombre"> & Partial<Persona> & { jefe?: string };
+type PersonaPanel = Pick<Persona, "id" | "nombre"> & Partial<Persona> & { jefe?: string };
 
 /**
  * Resumen de una persona sin salir de la lista. Si la persona está en el alcance del usuario muestra su

@@ -52,7 +52,7 @@ function Responder({ encuesta, alCerrar }: { encuesta: EncuestaPendiente; alCerr
       </p>
       {encuesta.preguntas.map((p, i) => (
         <div key={p.id}>
-          <p className="mb-2 text-sm font-medium">{i + 1}. {p.texto}{p.tipo !== "abierta" && p.obligatoria !== false && <span className="text-red-500"> *</span>}</p>
+          <p className="mb-2 text-sm font-medium">{i + 1}. {p.texto}{p.tipo !== "abierta" && p.obligatoria !== false && <span className="text-red-600"> *</span>}</p>
           <Campo p={p} valor={respuestas[p.id]} alCambiar={(v) => setRespuestas({ ...respuestas, [p.id]: v })} />
         </div>
       ))}

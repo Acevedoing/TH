@@ -8,7 +8,7 @@ import { Boton, BotonAprobar, Cargando, Insignia } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { cn, fecha } from "@/lib/formato";
+import { conFechas, cn, fecha } from "@/lib/formato";
 import type { Pendiente } from "@/lib/tipos";
 
 const ICONOS: Record<Pendiente["tipo"], ComponentType<{ className?: string }>> = {
@@ -62,7 +62,7 @@ function Fila({ p }: { p: Pendiente }) {
       <Link to={p.enlace} className="min-w-0 flex-1 group">
         <p className="truncate text-sm font-medium group-hover:text-marca-800">{p.titulo}</p>
         <p className="truncate text-xs text-slate-500">
-          {p.detalle}
+          {conFechas(p.detalle ?? "")}
           {p.fecha && <>{p.detalle && " · "}{p.urgente ? "vence " : "hasta "}{fecha(p.fecha)}</>}
         </p>
       </Link>
@@ -73,7 +73,7 @@ function Fila({ p }: { p: Pendiente }) {
           <Boton tamano="sm" variante="secundario" title="Rechazar" aria-label={`Rechazar: ${p.titulo}`} onClick={() => decidir.mutate(false)}><DismissRegular className="size-4" /></Boton>
         </div>
       ) : (
-        <Link to={p.enlace} className="shrink-0 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={`Abrir: ${p.titulo}`}><ChevronRightRegular className="size-4" /></Link>
+        <Link to={p.enlace} className="shrink-0 rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label={`Abrir: ${p.titulo}`}><ChevronRightRegular className="size-4" /></Link>
       )}
     </li>
   );
