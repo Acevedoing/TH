@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { AlertaError, Boton, Cargando, Insignia, PieFormulario } from "@/components/ui";
 import { abrirArchivo, api } from "@/lib/api";
 import { mensajeError, useAccion } from "@/lib/consultas";
+import { fechaHora, numero } from "@/lib/formato";
 import type { CategoriaCurso, Certificado, CumplimientoItem, EvaluacionPublica, ResultadoEvaluacion } from "@/lib/tipos";
 
 export const CATEGORIAS: Record<CategoriaCurso, string> = {
@@ -35,9 +36,7 @@ export function aIsoBogota(local: string) {
   return `${local}:00-05:00`;
 }
 
-export function horaBogota(iso: string) {
-  return new Date(iso).toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "medium", timeStyle: "short" });
-}
+export const horaBogota = (iso: string) => fechaHora(iso);
 
 export function abrirCertificado(c: Certificado) {
   abrirArchivo(`/formacion/certificados/${c.id}/pdf`).catch((e) => toast.error(mensajeError(e)));
@@ -65,7 +64,7 @@ export function Evaluacion({ sesionId, momento, alTerminar }: { sesionId: string
     return (
       <div className="space-y-4 text-center">
         {resultado.aprobado ? <CheckmarkCircleRegular className="mx-auto size-12 text-emerald-600" /> : <DismissCircleRegular className="mx-auto size-12 text-red-500" />}
-        <p className="text-3xl font-semibold">{Number(resultado.puntaje)}/100</p>
+        <p className="text-3xl font-semibold">{numero(resultado.puntaje)}/100</p>
         <p className="text-sm text-slate-600">
           {resultado.correctas} de {resultado.total} respuestas correctas.{" "}
           {momento === "pre" ? "Este resultado sirve para medir lo aprendido en la sesión." : resultado.aprobado ? "¡Aprobó!" : `El mínimo es ${datos.puntaje_minimo}.`}
@@ -81,14 +80,14 @@ export function Evaluacion({ sesionId, momento, alTerminar }: { sesionId: string
   return (
     <div className="space-y-5">
       <p className="text-xs text-slate-500">
-        {momento === "pre" ? "Evaluación inicial (un intento)." : `Evaluación final: mínimo ${datos.puntaje_minimo} puntos · ${datos.intentos_restantes} intento(s) disponible(s).`}
+        {momento === "pre" ? "Evaluación inicial (un intento)." : `Evaluación final: mínimo ${datos.puntaje_minimo} puntos · ${datos.intentos_restantes === 1 ? "queda 1 intento" : `quedan ${datos.intentos_restantes} intentos`}.`}
       </p>
       {datos.preguntas.map((p, i) => (
         <fieldset key={i}>
           <legend className="mb-2 text-sm font-medium">{i + 1}. {p.texto}</legend>
           <div className="space-y-1">
             {p.opciones.map((o, j) => (
-              <label key={j} className="flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50 has-[:checked]:border-marca-600 has-[:checked]:bg-marca-50">
+              <label key={j} className="flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 px-3 py-2.5 text-sm hover:bg-slate-50 has-[:checked]:border-marca-600 has-[:checked]:bg-marca-50">
                 <input type="radio" name={`p${i}`} className="accent-marca-700" checked={respuestas[i] === j} onChange={() => setRespuestas({ ...respuestas, [i]: j })} />
                 {o}
               </label>

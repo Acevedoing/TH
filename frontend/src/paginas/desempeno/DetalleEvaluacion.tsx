@@ -2,16 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { AddRegular, ArrowLeftRegular, DeleteRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { AlertaError, AreaTexto, Boton, Campo, Cargando, Casilla, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Campo, Cargando, Casilla, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { fecha } from "@/lib/formato";
+import { fecha, hoyISO, numero } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { BrechaDesempeno, Curso, Decision, EvaluacionDetalle, SesionFormacion } from "@/lib/tipos";
 import { ESTADO_EVALUACION, Puntaje } from "./Desempeno";
 import { pedir } from "@/components/Dialogos";
-import { hoyISO } from "@/lib/formato";
 import { FeedbackDelPeriodo } from "./Continuo";
 
 const RELACIONES: Record<string, string> = { jefe: "Jefe", auto: "Auto", par: "Pares", colaborador: "Colaboradores", otros: "Pares y colaboradores" };
@@ -33,15 +32,15 @@ function Objetivos({ e }: { e: EvaluacionDetalle }) {
       {editando ? (
         <div className="space-y-2 p-3">
           {lista.map((o, i) => (
-            <div key={i} className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_10rem_7rem_4.5rem_auto]">
+            <div key={i} className="grid grid-cols-2 gap-2 border-b border-slate-100 pb-2 sm:border-0 sm:pb-0 sm:grid-cols-[1fr_10rem_7rem_4.5rem_auto]">
               <Entrada placeholder="Objetivo" value={o.descripcion} onChange={(x) => setLista(lista.map((y, j) => (j === i ? { ...y, descripcion: x.target.value } : y)))} aria-label="Objetivo" />
               <Entrada placeholder="Indicador" value={o.indicador} onChange={(x) => setLista(lista.map((y, j) => (j === i ? { ...y, indicador: x.target.value } : y)))} aria-label="Indicador" />
               <Entrada placeholder="Meta" value={o.meta} onChange={(x) => setLista(lista.map((y, j) => (j === i ? { ...y, meta: x.target.value } : y)))} aria-label="Meta" />
               <Entrada type="number" min={1} max={100} value={o.peso} onChange={(x) => setLista(lista.map((y, j) => (j === i ? { ...y, peso: Number(x.target.value) } : y)))} aria-label="Peso" />
-              <button className="rounded p-1 text-slate-400 hover:text-red-600" onClick={() => setLista(lista.filter((_, j) => j !== i))} aria-label="Quitar"><DeleteRegular className="size-4" /></button>
+              <Boton tamano="icono" variante="fantasma" onClick={() => setLista(lista.filter((_, j) => j !== i))} aria-label={`Quitar objetivo ${i + 1}`}><DeleteRegular /></Boton>
             </div>
           ))}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Boton tamano="sm" variante="secundario" onClick={() => setLista([...lista, { descripcion: "", indicador: "", meta: "", peso: 0 }])}><AddRegular className="size-4" /> Objetivo</Boton>
             <span className={`text-xs ${total === 100 ? "text-emerald-700" : "text-amber-700"}`}>Pesos: {total} % (deben sumar 100)</span>
             <Boton tamano="sm" className="ml-auto!" variante="secundario" onClick={() => setEditando(false)}>Cancelar</Boton>
@@ -56,11 +55,11 @@ function Objetivos({ e }: { e: EvaluacionDetalle }) {
           vacio={e.pesos.objetivos ? "Sin objetivos: el puntaje será solo de competencias." : "Este ciclo solo evalúa competencias."}
           columnas={[
             { titulo: "Objetivo", celda: (o) => <><p>{o.descripcion}</p><p className="text-xs text-slate-500">{o.indicador} · meta {o.meta}</p></> },
-            { titulo: "Peso", celda: (o) => `${Number(o.peso)} %` },
+            { titulo: "Peso", celda: (o) => `${numero(o.peso)} %` },
             {
               titulo: "Cumplimiento",
               celda: (o) => o.cumplimiento_pct !== null
-                ? <span className="text-sm">{Number(o.cumplimiento_pct)} %<span className="block text-xs text-slate-500">{o.resultado}</span></span>
+                ? <span className="text-sm">{numero(o.cumplimiento_pct)} %<span className="block text-xs text-slate-500">{o.resultado}</span></span>
                 : editable && <Boton tamano="sm" variante="secundario" onClick={async () => {
                     const datos = await pedir({
                       titulo: o.descripcion,
@@ -92,10 +91,10 @@ function Consolidar({ e, alCerrar }: { e: EvaluacionDetalle; alCerrar: () => voi
     <div className="space-y-3">
       <p className="text-sm text-slate-600">Se calcula el puntaje con lo calificado y se registran las brechas frente al nivel esperado del cargo.</p>
       {pendientes > 0 && (
-        <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-          Faltan {pendientes} evaluadores.{" "}
+        <Aviso>
+          {pendientes === 1 ? "Falta 1 evaluador." : `Faltan ${pendientes} evaluadores.`}{" "}
           {puede("desempeno:gestionar", "empresa") ? <Casilla etiqueta="Consolidar sin ellos" checked={forzar} onChange={(x) => setForzar(x.target.checked)} /> : "Espere a que califiquen."}
-        </p>
+        </Aviso>
       )}
       {e.tipo === "periodo_prueba" && (
         <Campo etiqueta="¿Continúa después del periodo de prueba?">
@@ -197,7 +196,7 @@ export function DetalleEvaluacion() {
         }
       />
       <AlertaError error={calibrar.error} />
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Tarjeta className="p-4"><Dato titulo="Puntaje final"><span className="text-2xl"><Puntaje valor={e.puntaje_final ?? e.puntaje_calculado} /></span>{e.estado === "en_curso" && <span className="block text-xs text-slate-500">parcial, con lo calificado hasta hoy</span>}</Dato></Tarjeta>
         <Tarjeta className="p-4"><Dato titulo="Competencias"><Puntaje valor={e.puntaje_competencias} /></Dato></Tarjeta>
         <Tarjeta className="p-4"><Dato titulo="Objetivos"><Puntaje valor={e.puntaje_objetivos} /></Dato></Tarjeta>
@@ -209,7 +208,7 @@ export function DetalleEvaluacion() {
           <FeedbackDelPeriodo colaboradorId={e.evaluado_id} desde={haceUnAnio()} hasta={hoyISO()} />
         </div>
       )}
-      {e.comentario_calibracion && <p className="mb-4 rounded-md border border-marca-100 bg-marca-50 p-3 text-sm">Calibrada de {Number(e.puntaje_calculado)} a {Number(e.puntaje_final)}: {e.comentario_calibracion}</p>}
+      {e.comentario_calibracion && <div className="mb-4"><Aviso tono="info">Calibrada de {numero(e.puntaje_calculado ?? 0)} a {numero(e.puntaje_final ?? 0)}: {e.comentario_calibracion}</Aviso></div>}
 
       <div className="grid gap-4 xl:grid-cols-[1fr_20rem]">
         <div className="space-y-4">

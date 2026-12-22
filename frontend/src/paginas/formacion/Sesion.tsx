@@ -3,13 +3,21 @@ import { QRCodeSVG } from "qrcode.react";
 import { ArrowLeftRegular, PersonAddRegular, PersonAvailableRegular, QrCodeRegular } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { AlertaError, Boton, Campo, Cargando, Casilla, Dialogo, EncabezadoPagina, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, Boton, BotonEnlace, Campo, Cargando, Casilla, Dialogo, EncabezadoPagina, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
+import { numero } from "@/lib/formato";
 import type { Colaborador, DetalleSesion as Detalle, Pagina } from "@/lib/tipos";
 import { horaBogota } from "./comun";
 import { confirmar } from "@/components/Dialogos";
+
+/** «22 dic 2026, 10:16 a. m. – 1:31 p. m.»: la fecha se repite solo si la sesión termina otro día. */
+function horario(inicio: string, fin: string) {
+  const [a, b] = [horaBogota(inicio), horaBogota(fin)];
+  const dia = a.split(", ")[0];
+  return `${a} – ${b.startsWith(`${dia}, `) ? b.slice(dia.length + 2) : b}`;
+}
 
 function Indicador({ titulo, valor, sufijo = "" }: { titulo: string; valor: string | number | null; sufijo?: string }) {
   return (
@@ -50,13 +58,13 @@ export function DetalleSesion() {
 
   return (
     <>
-      <Link to="/formacion" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeftRegular className="size-4" /> Formación</Link>
+      <Link to="/formacion?ver=sesiones" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeftRegular className="size-4" /> Formación</Link>
       <EncabezadoPagina
         titulo={sesion.curso_nombre ?? "Sesión"}
-        descripcion={`${horaBogota(sesion.inicio)} – ${horaBogota(sesion.fin)} · ${sesion.lugar} · ${sesion.facilitador}`}
+        descripcion={`${horario(sesion.inicio, sesion.fin)} · ${sesion.lugar} · ${sesion.facilitador}`}
         acciones={sesion.estado !== "cancelada" && (
           <>
-            <Link to={`/formacion/sesiones/${id}/qr`}><Boton><QrCodeRegular /> Proyectar QR</Boton></Link>
+            <BotonEnlace a={`/formacion/sesiones/${id}/qr`}><QrCodeRegular /> Proyectar QR</BotonEnlace>
             <Boton variante="secundario" onClick={() => abrir("convocar")}><PersonAddRegular /> Convocar</Boton>
             <Boton variante="secundario" onClick={() => abrir("manual")}><PersonAvailableRegular /> Asistencia manual</Boton>
             {sesion.estado === "programada" && <Boton variante="fantasma" onClick={() => estado.mutate("realizada")}>Marcar realizada</Boton>}
@@ -65,7 +73,7 @@ export function DetalleSesion() {
         )}
       />
       <AlertaError error={estado.error} />
-      <div className="mb-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Indicador titulo="Convocados" valor={eficacia.convocados} />
         <Indicador titulo="Asistencia" valor={eficacia.porcentaje_asistencia} sufijo=" %" />
         <Indicador titulo="Promedio pre-test" valor={eficacia.promedio_pre} />
@@ -81,8 +89,8 @@ export function DetalleSesion() {
           columnas={[
             { titulo: "Participante", celda: (p) => <span className="font-medium">{p.nombre}</span> },
             { titulo: "Asistencia", celda: (p) => (p.asistio ? <Insignia tono="exito">{p.metodo === "qr" ? "QR + firma" : "Manual"}</Insignia> : <Insignia>Pendiente</Insignia>) },
-            { titulo: "Pre-test", celda: (p) => (p.pre !== null ? Number(p.pre) : "—") },
-            { titulo: "Post-test", celda: (p) => (p.post !== null ? <span className={p.aprobado ? "text-emerald-700" : "text-red-600"}>{Number(p.post)}</span> : "—") },
+            { titulo: "Pre-test", celda: (p) => (p.pre !== null ? numero(p.pre) : "—") },
+            { titulo: "Post-test", celda: (p) => (p.post !== null ? <span className={p.aprobado ? "text-emerald-700" : "text-red-600"}>{numero(p.post)}</span> : "—") },
             { titulo: "Certificado", celda: (p) => (p.certificado ? <span className="font-mono text-xs">{p.certificado}</span> : "—") },
           ]}
         />
@@ -138,7 +146,7 @@ export function ProyectarQr() {
   return (
     <div className="flex flex-col items-center gap-4 py-6 text-center">
       <Link to={`/formacion/sesiones/${id}`} className="self-start text-sm text-slate-500 hover:text-slate-800">← Volver a la sesión</Link>
-      <h1 className="text-2xl font-semibold">{detalle.data?.sesion.curso_nombre}</h1>
+      <h1 className="text-2xl">{detalle.data?.sesion.curso_nombre}</h1>
       <p className="text-slate-600">Escanee con el celular, inicie sesión y firme para registrar su asistencia.</p>
       <AlertaError error={qr.error} />
       {qr.data && (

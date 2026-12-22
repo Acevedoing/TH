@@ -115,6 +115,7 @@ export function Encuestas() {
         acciones={<Boton onClick={() => setNueva(true)}><AddRegular /> Nueva encuesta</Boton>}
       />
       <Pestanas
+        parametro="ver"
         pestanas={[
           {
             id: "aplicaciones",
@@ -132,7 +133,7 @@ export function Encuestas() {
                     { titulo: "Periodo", celda: (a) => `${fecha(a.desde)} – ${fecha(a.hasta)}` },
                     { titulo: "Participación", celda: (a) => `${a.respondieron} / ${a.invitados} (${a.invitados ? Math.round((a.respondieron * 100) / a.invitados) : 0} %)` },
                     { titulo: "Privacidad", celda: (a) => (a.anonima ? <Insignia tono="info"><LockClosedRegular className="mr-1 size-3" />Anónima</Insignia> : <Insignia>Identificada</Insignia>) },
-                    { titulo: "Estado", celda: (a) => <Insignia tono={a.estado === "abierta" ? "exito" : "neutro"}>{etiqueta(a.estado)}</Insignia> },
+                    { titulo: "Estado", celda: (a) => a.estado === "abierta" && a.desde > hoyISO() ? <Insignia tono="info">Programada</Insignia> : <Insignia tono={a.estado === "abierta" ? "exito" : "neutro"}>{etiqueta(a.estado)}</Insignia> },
                   ]}
                 />
               </Tarjeta>
@@ -156,7 +157,7 @@ export function Encuestas() {
                     { titulo: "", className: "text-right", celda: (e) => e.tipo !== "retiro" && <Boton tamano="sm" onClick={() => setLanzando(e)}><RocketRegular /> Lanzar</Boton> },
                   ]}
                 />
-                <p className="border-t border-slate-100 p-3 text-xs text-slate-500">La entrevista de retiro se envía a cada persona al registrar su terminación de contrato (próximo módulo de rotación).</p>
+                <p className="border-t border-slate-100 p-3 text-xs text-slate-500">La entrevista de retiro se envía a cada persona al registrar la terminación de su contrato.</p>
               </Tarjeta>
             ),
           },

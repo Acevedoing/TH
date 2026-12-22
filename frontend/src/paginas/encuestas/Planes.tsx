@@ -6,7 +6,7 @@ import { AlertaError, AreaTexto, Boton, Campo, Cargando, Dialogo, EncabezadoPagi
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { cn, fecha, hoyISO } from "@/lib/formato";
+import { cn, fecha, hoyISO, numero } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { AplicacionEncuesta, DimensionEncuesta, PlanAccion } from "@/lib/tipos";
 import { useDirectorio } from "../personas/Personas";
@@ -47,7 +47,7 @@ function NuevoPlan({ aplicacionId, d, segmentarPor, alCerrar }: { aplicacionId: 
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); crear.mutate(undefined, { onSuccess: alCerrar }); }}>
       <p className="rounded-md bg-slate-50 p-3 text-sm">
-        <span className="font-medium">{d.dimension}</span>{segmentarPor && ` · ${d.segmento}`}: {Number(d.favorable ?? 0).toLocaleString("es-CO")} % favorable ({d.n} respuestas)
+        <span className="font-medium">{d.dimension}</span>{segmentarPor && ` · ${d.segmento}`}: {numero(d.favorable ?? 0)} % favorable ({d.n} respuestas)
       </p>
       <Campo etiqueta="Objetivo" ayuda="Qué quiere lograr. Ej.: que la información llegue a tiempo a todos los turnos."><AreaTexto required minLength={10} rows={2} value={objetivo} onChange={(e) => setObjetivo(e.target.value)} /></Campo>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -89,14 +89,14 @@ function Diagnostico() {
         </Seleccion>
       </div>
       <Tarjeta className="p-5">
-        <p className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"><LockClosedRegular className="size-3.5" /> Solo aparecen los grupos con el mínimo de respuestas que protege el anonimato.</p>
+        <p className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"><LockClosedRegular className="size-3.5 shrink-0" /> Solo aparecen los grupos con el mínimo de respuestas que protege el anonimato.</p>
         {dims.isLoading ? <Cargando /> : !dims.data?.length ? <p className="text-sm text-slate-500">Aún no hay resultados publicables para esta encuesta.</p> : (
-          <ul className="space-y-2">
+          <ul className="space-y-3 sm:space-y-2">
             {dims.data.map((d) => (
-              <li key={d.segmento + d.dimension} className="flex items-center gap-3">
-                <span className="w-48 shrink-0 text-sm"><span className="font-medium">{d.dimension}</span>{segmentar && <span className="block text-xs text-slate-500">{d.segmento}</span>}</span>
+              <li key={d.segmento + d.dimension} className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
+                <span className="w-full shrink-0 text-sm sm:w-48"><span className="font-medium">{d.dimension}</span>{segmentar && <span className="block text-xs text-slate-500">{d.segmento}</span>}</span>
                 <span className="h-2.5 flex-1 rounded bg-slate-100"><span className={cn("block h-2.5 rounded", d.bajo ? "bg-amber-500" : "bg-emerald-500")} style={{ width: `${Number(d.favorable ?? 0)}%` }} /></span>
-                <span className="w-14 text-right text-sm tabular-nums">{Number(d.favorable).toLocaleString("es-CO")}%</span>
+                <span className="w-16 text-right text-sm tabular-nums">{numero(d.favorable ?? 0)} %</span>
                 <Boton tamano="sm" variante={d.bajo ? "primario" : "secundario"} onClick={() => setElegida(d)}><AddRegular className="size-4" /> Plan</Boton>
               </li>
             ))}
@@ -162,11 +162,11 @@ function TarjetaPlan({ p }: { p: PlanAccion }) {
       <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-semibold">{p.dimension}{p.segmento && <span className="font-normal text-slate-500"> · {p.segmento.replace(/^\w+: /, "")}</span>}</p>
-          <p className="text-xs text-slate-500">{p.encuesta} · partió de {Number(p.favorable_inicial ?? 0).toLocaleString("es-CO")}% favorable ({p.n_respuestas} respuestas)</p>
+          <p className="text-xs text-slate-500">{p.encuesta} · partió de {numero(p.favorable_inicial ?? 0)} % favorable ({p.n_respuestas} respuestas)</p>
         </div>
         <div className="flex items-center gap-2">
           {vencido && <Insignia tono="peligro">Vencido</Insignia>}
-          <Insignia tono={p.estado === "cerrado" ? "exito" : "info"}>{p.estado === "cerrado" ? "Cerrado" : `${p.avance}% avance`}</Insignia>
+          <Insignia tono={p.estado === "cerrado" ? "exito" : "info"}>{p.estado === "cerrado" ? "Cerrado" : `${p.avance} % de avance`}</Insignia>
         </div>
       </div>
       <p className="text-sm text-slate-700">{p.objetivo}</p>
@@ -221,6 +221,7 @@ export function PlanesAccion() {
       <EncabezadoPagina titulo="Planes de acción" descripcion="Convierta los resultados de clima en acciones concretas, con responsables y fechas." />
       {gestiona ? (
         <Pestanas
+          parametro="ver"
           pestanas={[
             { id: "planes", titulo: "Planes", contenido: <ListaPlanes propios={false} /> },
             ...(puede("encuestas:gestionar", "empresa") ? [{ id: "diagnostico", titulo: "Diagnóstico", contenido: <Diagnostico /> }] : []),

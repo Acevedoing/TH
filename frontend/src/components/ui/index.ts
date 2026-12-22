@@ -3,4 +3,5 @@ export * from "./botones";
 export * from "./campos";
 export * from "./contenedores";
 export * from "./dialogo";
+export * from "./escala";
 export * from "./tabla";

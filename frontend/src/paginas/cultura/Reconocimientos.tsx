@@ -57,7 +57,7 @@ function Reconocer() {
                   aria-checked={valor === v.id}
                   title={v.descripcion ?? undefined}
                   onClick={() => setValor(valor === v.id ? "" : v.id)}
-                  className={cn("rounded-full border px-3 py-1 text-xs", valor === v.id ? "border-marca-600 bg-marca-50 font-medium text-marca-800" : "border-slate-200 text-slate-600 hover:bg-slate-50")}
+                  className={cn("rounded-full border px-3 py-1.5 text-xs", valor === v.id ? "border-marca-600 bg-marca-50 font-medium text-marca-800" : "border-slate-200 text-slate-600 hover:bg-slate-50")}
                 >
                   {v.nombre}
                 </button>
@@ -90,14 +90,14 @@ function TarjetaReconocimiento({ r, moderar }: { r: Reconocimiento; moderar: boo
         <Iniciales nombre={r.para_nombre} />
         <div className="min-w-0 flex-1">
           <p className="text-sm"><span className="font-semibold">{r.de_nombre}</span> reconoció a <span className="font-semibold">{r.para_nombre}</span></p>
-          <p className="text-xs text-slate-500">{fecha(r.fecha)}{r.valor && <> · <Insignia tono="info" className="ml-1!">{r.valor}</Insignia></>}{r.oculto && <Insignia tono="peligro" className="ml-1!">Oculto</Insignia>}</p>
+          <p className="text-xs text-slate-500">{fecha(r.fecha)}{r.valor && <Insignia tono="info" className="ml-2!">{r.valor}</Insignia>}{r.oculto && <Insignia tono="peligro" className="ml-1!">Oculto</Insignia>}</p>
           <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{r.mensaje}</p>
           <div className="mt-3 flex items-center gap-2">
             <button
               onClick={() => aplaudir.mutate(undefined)}
               disabled={r.oculto || aplaudir.isPending}
               aria-pressed={r.aplaudido}
-              className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs", r.aplaudido ? "border-marca-600 bg-marca-50 text-marca-800" : "border-slate-200 text-slate-600 hover:bg-slate-50")}
+              className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs", r.aplaudido ? "border-marca-600 bg-marca-50 text-marca-800" : "border-slate-200 text-slate-600 hover:bg-slate-50")}
             >
               <BalloonRegular className="size-3.5" /> {r.aplausos > 0 ? r.aplausos : ""} {r.aplaudido ? "Aplaudido" : "Aplaudir"}
             </button>
@@ -120,12 +120,13 @@ function Muro() {
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-3">
+        <Boton className="w-full! lg:hidden!" onClick={() => document.getElementById("reconocer")?.scrollIntoView({ behavior: "smooth" })}><RibbonRegular className="size-4" /> Reconocer a un compañero</Boton>
         {lista.isLoading ? <Cargando /> : lista.error ? <AlertaError error={lista.error} /> : lista.data!.length === 0 ? (
           <Tarjeta className="p-6 text-center text-sm text-slate-500">Aún no hay reconocimientos. ¡Sea el primero en reconocer a un compañero!</Tarjeta>
         ) : lista.data!.map((r) => <TarjetaReconocimiento key={r.id} r={r} moderar={moderar} />)}
       </div>
       <div className="space-y-4">
-        <Reconocer />
+        <div id="reconocer" className="scroll-mt-16"><Reconocer /></div>
         <Tarjeta className="p-5">
           <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><BalloonRegular className="size-4 text-amber-600" /> Aniversarios del próximo mes</h2>
           {fiestas.data?.length ? (
@@ -208,7 +209,7 @@ export function Reconocimientos() {
     <>
       <EncabezadoPagina titulo="Reconocimientos" descripcion="Celebre el buen trabajo de sus compañeros y los valores que nos unen." />
       {puede("cultura:gestionar", "empresa") ? (
-        <Pestanas pestanas={[{ id: "muro", titulo: "Muro", contenido: <Muro /> }, { id: "valores", titulo: "Valores y resumen", contenido: <Valores /> }]} />
+        <Pestanas parametro="ver" pestanas={[{ id: "muro", titulo: "Muro", contenido: <Muro /> }, { id: "valores", titulo: "Valores y resumen", contenido: <Valores /> }]} />
       ) : <Muro />}
     </>
   );

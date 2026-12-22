@@ -38,7 +38,7 @@ export function EncabezadoPagina({ titulo, descripcion, acciones }: { titulo: st
         <h1 className="text-xl text-slate-900">{titulo}</h1>
         {descripcion && <p className="mt-0.5 text-sm text-slate-600">{descripcion}</p>}
       </div>
-      {acciones && <div className="flex shrink-0 flex-wrap gap-2">{acciones}</div>}
+      {acciones && <div className="flex flex-wrap items-center gap-2 lg:shrink-0">{acciones}</div>}
     </div>
   );
 }
@@ -71,10 +71,10 @@ export function AlertaError({ error }: { error: unknown }) {
   );
 }
 
-/** Mensaje fijo en la pantalla: advertencia o información (los errores van en AlertaError). */
-export function Aviso({ tono = "aviso", children }: { tono?: "aviso" | "info"; children: ReactNode }) {
+/** Mensaje fijo en la pantalla: advertencia, información o confirmación (los errores van en AlertaError). */
+export function Aviso({ tono = "aviso", children }: { tono?: "aviso" | "info" | "exito"; children: ReactNode }) {
   return (
-    <MessageBar intent={tono === "aviso" ? "warning" : "info"} layout="multiline">
+    <MessageBar intent={tono === "aviso" ? "warning" : tono === "exito" ? "success" : "info"} layout="multiline">
       <MessageBarBody>{children}</MessageBarBody>
     </MessageBar>
   );

@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { CheckmarkCircleRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertaError, AreaTexto, Boton, Cargando, Dialogo, EncabezadoPagina, Insignia, PieFormulario, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Cargando, Dialogo, EncabezadoPagina, Escala, Insignia, PieFormulario, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
-import { cn, fecha } from "@/lib/formato";
+import { fecha } from "@/lib/formato";
 import type { EvaluacionResumen, MiEvaluacion } from "@/lib/tipos";
 import { ESTADO_EVALUACION, Puntaje } from "./Desempeno";
 
@@ -23,28 +22,20 @@ function Formulario({ m, alCerrar }: { m: MiEvaluacion; alCerrar: (enviado: bool
   );
   return (
     <div className="space-y-5">
-      {(m.relacion === "par" || m.relacion === "colaborador") && <p className="rounded-md bg-marca-50 p-3 text-sm text-marca-900">Su calificación es anónima: el evaluado ve el promedio, nunca su nombre.</p>}
+      {(m.relacion === "par" || m.relacion === "colaborador") && <Aviso tono="info">Su calificación es anónima: el evaluado ve el promedio, nunca su nombre.</Aviso>}
       {m.competencias.map((c) => (
         <div key={c.id}>
           <p className="text-sm font-medium">{c.nombre} <span className="text-xs font-normal text-slate-500">· nivel esperado {c.nivel_esperado}</span></p>
           {c.descripcion && <p className="mb-1 text-xs text-slate-500">{c.descripcion}</p>}
-          <div className="mt-1 flex flex-wrap gap-1">
-            {Array.from({ length: m.escala_max }, (_, i) => i + 1).map((n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setNotas({ ...notas, [c.id]: { comentario: notas[c.id]?.comentario ?? "", puntaje: n } })}
-                className={cn("size-9 rounded-md border text-sm font-medium", notas[c.id]?.puntaje === n ? "border-marca-700 bg-marca-700 text-white" : "border-slate-300 bg-white hover:bg-slate-50")}
-              >
-                {n}
-              </button>
-            ))}
+          <div className="mt-1">
+            <Escala etiqueta={c.nombre} hasta={m.escala_max} valor={notas[c.id]?.puntaje} alCambiar={(n) => setNotas({ ...notas, [c.id]: { comentario: notas[c.id]?.comentario ?? "", puntaje: n } })} />
           </div>
-          <AreaTexto className="mt-2! min-h-12!" placeholder="Comentario (opcional)" value={notas[c.id]?.comentario ?? ""} onChange={(e) => setNotas({ ...notas, [c.id]: { ...notas[c.id], comentario: e.target.value } })} />
+          <AreaTexto className="mt-2! min-h-12!" aria-label={`Comentario sobre ${c.nombre}`} placeholder="Comentario (opcional)" value={notas[c.id]?.comentario ?? ""} onChange={(e) => setNotas({ ...notas, [c.id]: { ...notas[c.id], comentario: e.target.value } })} />
         </div>
       ))}
       <AlertaError error={enviar.error} />
       <PieFormulario>
+        {faltan > 0 && <span className="mr-auto self-center text-xs text-slate-500">{faltan === 1 ? "Falta 1 competencia" : `Faltan ${faltan} competencias`}</span>}
         <Boton variante="secundario" onClick={() => alCerrar(false)}>Cancelar</Boton>
         <Boton disabled={faltan > 0} cargando={enviar.isPending} onClick={() => enviar.mutate(undefined, { onSuccess: () => alCerrar(true) })}>Enviar calificación</Boton>
       </PieFormulario>
@@ -63,7 +54,7 @@ export function MisEvaluaciones() {
   return (
     <>
       <EncabezadoPagina titulo="Mis evaluaciones" descripcion="Evaluaciones de desempeño que debe diligenciar y sus resultados." />
-      {gracias && <p className="mb-4 flex items-center gap-2 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800"><CheckmarkCircleRegular className="size-4" /> Calificación enviada.</p>}
+      {gracias && <div className="mb-4"><Aviso tono="exito">Calificación enviada.</Aviso></div>}
       <h2 className="mb-2 text-sm font-semibold">Por diligenciar</h2>
       {mias.isLoading ? <Cargando /> : pendientes.length ? (
         <div className="mb-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">

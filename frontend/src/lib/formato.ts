@@ -30,7 +30,10 @@ export function fecha(valor: string | null | undefined) {
 
 export function fechaHora(valor: string | null | undefined) {
   if (!valor) return "—";
-  return new Date(valor).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" });
+  // Siempre en hora de Colombia, aunque el equipo tenga otra zona.
+  const d = new Date(valor);
+  const zona = { timeZone: "America/Bogota" };
+  return `${fecha(d.toLocaleDateString("en-CA", zona))}, ${d.toLocaleTimeString("es-CO", { ...zona, timeStyle: "short" })}`;
 }
 
 export function hoyISO() {

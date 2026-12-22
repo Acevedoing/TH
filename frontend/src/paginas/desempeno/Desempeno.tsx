@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { AddRegular, DeleteRegular, RocketRegular } from "@fluentui/react-icons";
+import { AddRegular, ChevronDownRegular, DeleteRegular, RocketRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, Aviso, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { fecha } from "@/lib/formato";
+import { cn, fecha } from "@/lib/formato";
 import type { CicloDesempeno, Competencia, CompetenciaCargo, EstadoEvaluacion, EvaluacionResumen, Metodologia, PeriodoPrueba } from "@/lib/tipos";
 import { confirmar } from "@/components/Dialogos";
 
@@ -85,24 +85,27 @@ function Ciclos() {
   const cerrar = useAccion((id: string) => api(`/desempeno/ciclos/${id}/cerrar`, { method: "POST" }), { exito: "Ciclo cerrado", invalidar: [["ciclos"]] });
   return (
     <>
-      <div className="mb-3 flex items-center gap-3">
+      <div className="mb-3 flex flex-wrap items-center gap-3 sm:flex-nowrap">
         <p className="text-sm text-slate-600">Cada evaluado se califica en las competencias de su cargo; el jefe fija y mide sus objetivos.</p>
         <Boton className="ml-auto!" onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Nuevo ciclo</Boton>
       </div>
       <AlertaError error={cerrar.error} />
       {lanzar.data && lanzar.data.omitidos.length > 0 && (
-        <div className="mb-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="mb-3"><Aviso>
           <p className="font-medium">{lanzar.data.evaluaciones} evaluaciones creadas; {lanzar.data.omitidos.length} personas omitidas:</p>
           <ul className="mt-1 list-disc pl-5 text-xs">{lanzar.data.omitidos.map((o) => <li key={o.colaborador_nombre}>{o.colaborador_nombre}: {o.motivo}</li>)}</ul>
-        </div>
+        </Aviso></div>
       )}
       <div className="space-y-3">
         {ciclos.data?.map((c) => (
           <Tarjeta key={c.id}>
             <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <button className="text-left" onClick={() => setAbierto(abierto === c.id ? null : c.id)}>
-                <p className="font-medium">{c.nombre}</p>
-                <p className="text-xs text-slate-500">{fecha(c.desde)} – {fecha(c.hasta)} · {METODOLOGIAS[c.metodologia]} · objetivos {c.pesos.objetivos} % / competencias {c.pesos.competencias} %</p>
+              <button type="button" className="flex min-w-0 items-start gap-2 text-left" aria-expanded={abierto === c.id} onClick={() => setAbierto(abierto === c.id ? null : c.id)}>
+                <ChevronDownRegular className={cn("mt-0.5 size-4 shrink-0 text-slate-500 transition-transform", abierto !== c.id && "-rotate-90")} />
+                <span>
+                <span className="block font-medium">{c.nombre}</span>
+                <span className="block text-xs text-slate-500">{fecha(c.desde)} – {fecha(c.hasta)} · {METODOLOGIAS[c.metodologia]} · objetivos {c.pesos.objetivos} % / competencias {c.pesos.competencias} %</span>
+                </span>
               </button>
               <span className="ml-auto text-sm tabular-nums text-slate-600">{c.completadas}/{c.evaluaciones} consolidadas</span>
               <Insignia tono={c.estado === "abierto" ? "info" : c.estado === "cerrado" ? "exito" : "neutro"}>{c.estado === "borrador" ? "Borrador" : c.estado === "abierto" ? "Abierto" : "Cerrado"}</Insignia>
@@ -120,7 +123,7 @@ function Ciclos() {
           <div className="flex flex-wrap gap-1.5">
             {areas.map((a) => {
               const activo = areaIds.includes(a.id);
-              return <button key={a.id} type="button" onClick={() => setAreaIds(activo ? areaIds.filter((x) => x !== a.id) : [...areaIds, a.id])} className={`rounded-full border px-2.5 py-1 text-xs ${activo ? "border-marca-600 bg-marca-50 text-marca-800" : "border-slate-300 text-slate-600"}`}>{a.nombre}</button>;
+              return <button key={a.id} type="button" aria-pressed={activo} onClick={() => setAreaIds(activo ? areaIds.filter((x) => x !== a.id) : [...areaIds, a.id])} className={`rounded-full border px-3 py-1.5 text-xs ${activo ? "border-marca-600 bg-marca-50 text-marca-800" : "border-slate-300 text-slate-600"}`}>{a.nombre}</button>;
             })}
           </div>
         </Campo>
@@ -184,7 +187,7 @@ function Competencias() {
     <div className="grid gap-4 lg:grid-cols-2">
       <Tarjeta>
         <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Catálogo de competencias</h2>
-        <div className="grid grid-cols-[1fr_1fr_auto] gap-2 border-b border-slate-100 p-3">
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] border-b border-slate-100 p-3">
           <Entrada placeholder="Nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} aria-label="Nombre" />
           <Entrada placeholder="Descripción (opcional)" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} aria-label="Descripción" />
           <Boton disabled={nombre.length < 2} cargando={crear.isPending} onClick={() => crear.mutate(undefined, { onSuccess: () => { setNombre(""); setDescripcion(""); } })}>Crear</Boton>
@@ -194,7 +197,7 @@ function Competencias() {
       </Tarjeta>
       <Tarjeta>
         <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Competencias por cargo y nivel esperado</h2>
-        <div className="grid grid-cols-[1fr_1fr_4.5rem_auto] gap-2 border-b border-slate-100 p-3">
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_4.5rem_auto] border-b border-slate-100 p-3">
           <Seleccion value={fila.cargo_id} onChange={(e) => setFila({ ...fila, cargo_id: e.target.value })} aria-label="Cargo"><option value="">Cargo…</option>{cargos.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Seleccion>
           <Seleccion value={fila.competencia_id} onChange={(e) => setFila({ ...fila, competencia_id: e.target.value })} aria-label="Competencia"><option value="">Competencia…</option>{lista.data?.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Seleccion>
           <Entrada type="number" min={1} max={10} value={fila.nivel_esperado} onChange={(e) => setFila({ ...fila, nivel_esperado: Number(e.target.value) })} aria-label="Nivel esperado" />
@@ -210,7 +213,7 @@ function Competencias() {
             { titulo: "Cargo", celda: (m) => m.cargo_nombre },
             { titulo: "Competencia", celda: (m) => m.competencia_nombre },
             { titulo: "Nivel", celda: (m) => m.nivel_esperado },
-            { titulo: "", celda: (m) => <button className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-red-600" onClick={() => quitar.mutate(m.id)} aria-label="Quitar"><DeleteRegular className="size-4" /></button> },
+            { titulo: "", className: "text-right", celda: (m) => <Boton tamano="icono" variante="fantasma" onClick={() => quitar.mutate(m.id)} aria-label={`Quitar ${m.competencia_nombre} de ${m.cargo_nombre}`}><DeleteRegular /></Boton> },
           ]}
         />
       </Tarjeta>
@@ -223,6 +226,7 @@ export function Desempeno() {
     <>
       <EncabezadoPagina titulo="Desempeño" descripcion="Ciclos de evaluación 90°, 180° y 360°, periodo de prueba y competencias por cargo." />
       <Pestanas
+        parametro="ver"
         pestanas={[
           { id: "ciclos", titulo: "Ciclos", contenido: <Ciclos /> },
           { id: "prueba", titulo: "Periodo de prueba", contenido: <PeriodosPrueba /> },

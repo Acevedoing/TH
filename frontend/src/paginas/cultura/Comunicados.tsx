@@ -40,8 +40,7 @@ function ComunicadoLector({ c }: { c: Comunicado }) {
         <MegaphoneRegular className={cn("mt-0.5 size-5 shrink-0", c.categoria === "urgente" ? "text-red-600" : "text-marca-700")} />
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
-            {c.fijado && <PinRegular className="size-3.5 text-slate-500" aria-label="Fijado" />}
-            <span className={cn("text-sm", !c.leido_at ? "font-semibold" : "font-medium")}>{c.titulo}</span>
+            <span className={cn("text-sm", !c.leido_at ? "font-semibold" : "font-medium")}>{c.fijado && <PinRegular className="mr-1.5 inline size-3.5 align-text-bottom text-slate-500" aria-label="Fijado" />}{c.titulo}</span>
             <Insignia tono={CATEGORIAS[c.categoria].tono}>{CATEGORIAS[c.categoria].titulo}</Insignia>
             {!c.leido_at && <span className="size-2 rounded-full bg-marca-600" aria-label="Sin leer" />}
           </span>
@@ -50,7 +49,7 @@ function ComunicadoLector({ c }: { c: Comunicado }) {
         <ChevronDownRegular className={cn("size-4 shrink-0 text-slate-400 transition-transform", abierto && "rotate-180")} />
       </button>
       {abierto && (
-        <div className="border-t border-slate-100 px-4 pb-4 pl-12 pt-3">
+        <div className="border-t border-slate-100 px-4 pb-4 pt-3 sm:pl-12">
           <p className="whitespace-pre-line text-sm text-slate-700">{c.cuerpo}</p>
           {c.requiere_confirmacion && (
             <div className="mt-4 flex flex-wrap items-center gap-3 rounded-md bg-slate-50 p-3">
@@ -58,7 +57,7 @@ function ComunicadoLector({ c }: { c: Comunicado }) {
                 <p className="flex items-center gap-1.5 text-sm text-emerald-700"><CheckmarkCircleRegular className="size-4" /> Confirmó la lectura el {fechaHora(c.confirmado_at)}</p>
               ) : (
                 <>
-                  <p className="flex-1 text-sm text-slate-600">Este comunicado requiere que confirme que lo leyó y lo entendió.</p>
+                  <p className="flex-1 basis-60 text-sm text-slate-600">Este comunicado requiere que confirme que lo leyó y lo entendió.</p>
                   <Boton tamano="sm" cargando={confirmarLectura.isPending} onClick={() => confirmarLectura.mutate(undefined, { onSuccess: () => void refrescar() })}>Leí y entendí</Boton>
                 </>
               )}
@@ -146,14 +145,15 @@ function Gestion() {
                 const meta = c.requiere_confirmacion ? c.confirmados ?? 0 : c.leidos ?? 0;
                 const pct = c.audiencia ? Math.round((meta * 100) / c.audiencia) : 0;
                 return (
-                  <button onClick={() => setDetalle(c)} className="w-40 text-left" title="Ver quién falta">
-                    <span className="flex justify-between text-xs"><span>{meta} de {c.audiencia} {c.requiere_confirmacion ? "confirmaron" : "leyeron"}</span><span>{pct}%</span></span>
+                  <button onClick={() => setDetalle(c)} type="button" className="w-44 text-left">
+                    <span className="flex justify-between text-xs"><span>{meta} de {c.audiencia} {c.requiere_confirmacion ? "confirmaron" : "leyeron"}</span><span>{pct} %</span></span>
                     <span className="mt-1 block h-1.5 rounded bg-slate-100"><span className="block h-1.5 rounded bg-marca-600" style={{ width: `${pct}%` }} /></span>
+                    <span className="mt-1 block text-xs text-marca-800 hover:underline">Ver quién falta</span>
                   </button>
                 );
               },
             },
-            { titulo: "", celda: (c) => <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar «${c.titulo}»?`, mensaje: "Dejará de verse; las lecturas registradas se conservan.", accion: "Retirar", peligro: true }).then((ok) => ok && retirar.mutate(c.id))}>Retirar</Boton> },
+            { titulo: "", className: "text-right", celda: (c) => <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar «${c.titulo}»?`, mensaje: "Dejará de verse; las lecturas registradas se conservan.", accion: "Retirar", peligro: true }).then((ok) => ok && retirar.mutate(c.id))}>Retirar</Boton> },
           ]}
         />
       </Tarjeta>
@@ -172,7 +172,7 @@ export function Comunicados() {
     <>
       <EncabezadoPagina titulo="Comunicados" descripcion="Noticias y políticas de la empresa. Algunas requieren que confirme la lectura." />
       {gestiona ? (
-        <Pestanas pestanas={[...(me?.colaborador_id ? [{ id: "mios", titulo: "Para mí", contenido: <MisComunicados /> }] : []), { id: "gestion", titulo: "Publicar y seguimiento", contenido: <Gestion /> }]} />
+        <Pestanas parametro="ver" pestanas={[...(me?.colaborador_id ? [{ id: "mios", titulo: "Para mí", contenido: <MisComunicados /> }] : []), { id: "gestion", titulo: "Publicar y seguimiento", contenido: <Gestion /> }]} />
       ) : <MisComunicados />}
     </>
   );

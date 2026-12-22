@@ -7,7 +7,7 @@ import { AlertaError, AreaTexto, Boton, Campo, Dialogo, EncabezadoPagina, Entrad
 import { api } from "@/lib/api";
 import { nombrePor, useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { etiqueta, fecha } from "@/lib/formato";
+import { cn, etiqueta, fecha, numero } from "@/lib/formato";
 import type { CategoriaCurso, CumplimientoItem, Curso, Pregunta, Requisito, SesionFormacion } from "@/lib/tipos";
 import { aIsoBogota, CATEGORIAS, horaBogota, Semaforo } from "./comun";
 
@@ -117,10 +117,10 @@ function Cursos({ cursos }: { cursos: Curso[] | undefined }) {
         columnas={[
           { titulo: "Curso", celda: (c) => (<><p className="font-medium">{c.nombre}</p><p className="font-mono text-xs text-slate-500">{c.codigo}</p></>) },
           { titulo: "Categoría", celda: (c) => <Insignia tono={c.categoria === "certificacion_critica" ? "aviso" : "neutro"}>{CATEGORIAS[c.categoria]}</Insignia> },
-          { titulo: "Horas", celda: (c) => Number(c.horas) },
+          { titulo: "Horas", celda: (c) => numero(c.horas) },
           { titulo: "Vigencia", celda: (c) => (c.vigencia_meses ? `${c.vigencia_meses} meses` : "No vence") },
           { titulo: "Evaluación", celda: (c) => (c.evaluacion.length ? `${c.evaluacion.length} preguntas · mín. ${c.puntaje_minimo}` : "Sin evaluación") },
-          { titulo: "", className: "text-right", celda: (c) => <Boton tamano="icono" variante="fantasma" aria-label="Editar" onClick={() => setEditando(c)}><EditRegular /></Boton> },
+          { titulo: "", className: "text-right", celda: (c) => <Boton tamano="icono" variante="fantasma" aria-label={`Editar ${c.nombre}`} onClick={() => setEditando(c)}><EditRegular /></Boton> },
         ]}
       />
       <Dialogo abierto={editando !== null} alCambiar={() => setEditando(null)} titulo={editando === "nuevo" ? "Nuevo curso" : "Editar curso"} ancho="2xl">
@@ -158,7 +158,7 @@ function Matriz({ cursos }: { cursos: Curso[] | undefined }) {
           { titulo: "Cargo", celda: (r) => <span className="font-medium">{nombrePor(cargos, r.cargo_id, "nombre")}</span> },
           { titulo: "Curso", celda: (r) => r.curso_nombre },
           { titulo: "Plazo desde el ingreso", celda: (r) => `${r.plazo_dias_ingreso} días` },
-          { titulo: "", className: "text-right", celda: (r) => <Boton tamano="icono" variante="fantasma" aria-label="Eliminar" onClick={() => eliminar.mutate(r)}><DeleteRegular /></Boton> },
+          { titulo: "", className: "text-right", celda: (r) => <Boton tamano="icono" variante="fantasma" aria-label={`Quitar ${r.curso_nombre}`} onClick={() => eliminar.mutate(r)}><DeleteRegular /></Boton> },
         ]}
       />
     </Tarjeta>
@@ -242,8 +242,8 @@ function Cumplimiento({ cursos }: { cursos: Curso[] | undefined }) {
     <Tarjeta>
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3">
         {(["vencido", "atrasado", "por_vencer", "pendiente", "vigente"] as const).map((e) => (
-          <button key={e} onClick={() => setEstado(estado === e ? "" : e)} className={estado === e ? "rounded-full ring-2 ring-marca-600" : ""}>
-            <Semaforo estado={e} /> <span className="text-xs text-slate-500">{conteo(e)}</span>
+          <button key={e} type="button" aria-pressed={estado === e} title="Filtrar por este estado" onClick={() => setEstado(estado === e ? "" : e)} className={cn("rounded-full py-1 pl-1 pr-2 hover:bg-slate-50", estado === e && "bg-marca-50 ring-2 ring-marca-600")}>
+            <Semaforo estado={e} /> <span className="text-xs tabular-nums text-slate-600">{conteo(e)}</span>
           </button>
         ))}
         <Boton tamano="sm" variante="secundario" className="ml-auto!" onClick={() => setExterno(true)}><AddRegular /> Certificado externo</Boton>
@@ -252,7 +252,7 @@ function Cumplimiento({ cursos }: { cursos: Curso[] | undefined }) {
         filas={filas}
         cargando={datos.isLoading}
         clave={(d) => `${d.colaborador_id}-${d.curso_id}`}
-        vacio="Sin requisitos para los colaboradores activos."
+        vacio={estado ? "Nadie está en este estado." : "Sin requisitos para los colaboradores activos."}
         columnas={[
           { titulo: "Colaborador", celda: (d) => (<><p className="font-medium">{d.colaborador_nombre}</p><p className="text-xs text-slate-500">{d.cargo}</p></>) },
           { titulo: "Curso", celda: (d) => (<><p>{d.curso_nombre}</p>{d.categoria === "certificacion_critica" && <Insignia tono="aviso">Crítica</Insignia>}</>) },
@@ -287,6 +287,7 @@ export function Formacion() {
     <>
       <EncabezadoPagina titulo="Formación y capacitación" descripcion="Matriz por cargo, sesiones con asistencia por QR, evaluación de eficacia y certificados verificables." />
       <Pestanas
+        parametro="ver"
         pestanas={[
           { id: "cumplimiento", titulo: "Cumplimiento", contenido: <Cumplimiento cursos={cursos.data} /> },
           { id: "sesiones", titulo: "Sesiones", contenido: <Sesiones cursos={cursos.data} /> },

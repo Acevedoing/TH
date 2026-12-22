@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { AddRegular, PeopleRegular, PollRegular } from "@fluentui/react-icons";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { SelectorColaborador, useColaboradoresActivos } from "@/components/SelectorColaborador";
-import { AlertaError, AreaTexto, Boton, Campo, Casilla, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Boton, BotonEnlace, Campo, Casilla, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -116,7 +115,7 @@ function PlanAnual() {
         </Tarjeta>
       ) : (
         <>
-          <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Tarjeta className="p-4"><Dato titulo="Presupuesto">{cop(plan.presupuesto_total)}<span className="block text-xs text-slate-500">programado {cop(plan.presupuesto_programado)}</span></Dato></Tarjeta>
             <Tarjeta className="p-4"><Dato titulo="Ejecutado">{cop(plan.costo_ejecutado)}<span className="mt-1 block h-1.5 overflow-hidden rounded bg-slate-100"><span className="block h-full bg-marca-600" style={{ width: `${Math.min(100, ejecutado)}%` }} /></span><span className="text-xs text-slate-500">{ejecutado} % del presupuesto</span></Dato></Tarjeta>
             <Tarjeta className="p-4"><Dato titulo="Actividades">{plan.realizadas} de {plan.actividades} realizadas</Dato></Tarjeta>
@@ -138,12 +137,12 @@ function PlanAnual() {
                 {
                   titulo: "",
                   celda: (a) => (
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap items-center gap-1">
                       {a.estado !== "cancelada" && <Boton tamano="sm" variante="secundario" onClick={() => setAsistencia(a)}><PeopleRegular className="size-4" /> Asistencia</Boton>}
                       {a.estado === "programada" && <Boton tamano="sm" onClick={() => cambiar.mutate({ id: a.id, estado: "realizada" })}>Realizada</Boton>}
                       {a.estado === "programada" && <Boton tamano="sm" variante="fantasma" onClick={() => cambiar.mutate({ id: a.id, estado: "cancelada" })}>Cancelar</Boton>}
                       {a.estado === "realizada" && !a.aplicacion_encuesta_id && <Boton tamano="sm" variante="secundario" title="Encuesta anónima a los asistentes (mínimo 5)" onClick={() => satisfaccion.mutate(a.id)}><PollRegular className="size-4" /> Satisfacción</Boton>}
-                      {a.aplicacion_encuesta_id && <Link className="text-xs text-marca-800 hover:underline" to={`/encuestas/aplicaciones/${a.aplicacion_encuesta_id}`}>Ver satisfacción</Link>}
+                      {a.aplicacion_encuesta_id && <BotonEnlace tamano="sm" variante="fantasma" a={`/encuestas/aplicaciones/${a.aplicacion_encuesta_id}`}>Ver satisfacción</BotonEnlace>}
                     </div>
                   ),
                 },
@@ -204,11 +203,11 @@ function Beneficios() {
           clave={(o) => o.id}
           vacio="Aún no se han otorgado beneficios este año."
           columnas={[
+            { titulo: "Colaborador", celda: (o) => <span className="font-medium">{o.colaborador_nombre}</span> },
             { titulo: "Fecha", celda: (o) => fecha(o.fecha) },
-            { titulo: "Colaborador", celda: (o) => o.colaborador_nombre },
             { titulo: "Beneficio", celda: (o) => <><p>{o.beneficio_nombre}</p><p className="text-xs text-slate-500">{o.motivo}</p></> },
             { titulo: "Valor", celda: (o) => <span className="text-xs">{o.valor ? cop(o.valor) : "—"}{o.genera_novedad_prenomina && <Insignia className="ml-1!" tono="info">Prenómina</Insignia>}</span> },
-            { titulo: "", celda: (o) => o.anulado ? <Insignia>Anulado</Insignia> : <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Anular el beneficio otorgado?", peligro: true }).then((ok) => ok && anular.mutate(o.id))}>Anular</Boton> },
+            { titulo: "", className: "text-right", celda: (o) => o.anulado ? <Insignia>Anulado</Insignia> : <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Anular el beneficio otorgado?", peligro: true }).then((ok) => ok && anular.mutate(o.id))}>Anular</Boton> },
           ]}
         />
       </Tarjeta>
@@ -232,7 +231,7 @@ export function Bienestar() {
   return (
     <>
       <EncabezadoPagina titulo="Bienestar" descripcion="Plan anual de bienestar, actividades con asistencia y satisfacción, y beneficios." />
-      <Pestanas pestanas={[{ id: "plan", titulo: "Plan y actividades", contenido: <PlanAnual /> }, { id: "beneficios", titulo: "Beneficios", contenido: <Beneficios /> }]} />
+      <Pestanas parametro="ver" pestanas={[{ id: "plan", titulo: "Plan y actividades", contenido: <PlanAnual /> }, { id: "beneficios", titulo: "Beneficios", contenido: <Beneficios /> }]} />
     </>
   );
 }

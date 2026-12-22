@@ -68,9 +68,9 @@ function DetalleReunion({ r }: { r: ReunionUnoAUno }) {
             {r.acuerdos.map((a) => {
               const vencido = !a.cumplido_el && a.fecha_limite && a.fecha_limite < hoyISO();
               return (
-                <li key={a.id} className="flex items-start gap-2 text-sm">
-                  <button onClick={() => cumplir.mutate(a.id)} aria-label={a.cumplido_el ? "Marcar como pendiente" : "Marcar como cumplido"} className="mt-0.5 text-marca-700">
-                    {a.cumplido_el ? <CheckboxCheckedRegular className="size-4" /> : <CheckboxUncheckedRegular className="size-4" />}
+                <li key={a.id} className="flex items-start gap-3 py-1 text-sm">
+                  <button onClick={() => cumplir.mutate(a.id)} aria-label={a.cumplido_el ? "Marcar como pendiente" : "Marcar como cumplido"} className="-m-2 p-2 text-marca-700">
+                    {a.cumplido_el ? <CheckboxCheckedRegular className="size-5" /> : <CheckboxUncheckedRegular className="size-5" />}
                   </button>
                   <span className="flex-1">
                     <span className={cn(a.cumplido_el && "text-slate-400 line-through")}>{a.descripcion}</span>
@@ -149,11 +149,11 @@ export function UnoAUno() {
               const otro = r.soy_jefe ? r.colaborador_nombre : r.jefe_nombre;
               const abiertos = r.acuerdos.filter((a) => !a.cumplido_el).length;
               return (
-                <button key={r.id} onClick={() => setSel(r.id)} className={cn("flex w-full items-center gap-2 px-3 py-2.5 text-left hover:bg-slate-50", actual?.id === r.id && "bg-marca-50")}>
+                <button key={r.id} type="button" aria-current={actual?.id === r.id} onClick={() => setSel(r.id)} className={cn("flex w-full items-center gap-2 px-3 py-2.5 text-left hover:bg-slate-50", actual?.id === r.id && "bg-marca-50")}>
                   <Iniciales nombre={otro} tamano={32} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{otro}</span>
-                    <span className="text-xs text-slate-500">{fecha(r.fecha)}{abiertos ? ` · ${abiertos} acuerdos abiertos` : ""}</span>
+                    <span className="text-xs text-slate-500">{fecha(r.fecha)}{abiertos ? ` · ${abiertos} ${abiertos === 1 ? "acuerdo abierto" : "acuerdos abiertos"}` : ""}</span>
                   </span>
                 </button>
               );
@@ -284,10 +284,13 @@ function Pedir() {
           </Campo>
           <div className="max-h-56 space-y-1 overflow-y-auto rounded-md border border-slate-200 p-2">
             {candidatos.map((p) => (
-              <label key={p.id} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={elegidos.includes(p.id)} disabled={!elegidos.includes(p.id) && elegidos.length >= 10} onChange={(e) => setElegidos(e.target.checked ? [...elegidos, p.id] : elegidos.filter((x) => x !== p.id))} />
-                {p.nombre} <span className="text-xs text-slate-500">{p.cargo}</span>
-              </label>
+              <Casilla
+                key={p.id}
+                etiqueta={p.cargo ? `${p.nombre} — ${p.cargo}` : p.nombre}
+                checked={elegidos.includes(p.id)} 
+                disabled={!elegidos.includes(p.id) && elegidos.length >= 10}
+                onChange={(e) => setElegidos(e.target.checked ? [...elegidos, p.id] : elegidos.filter((x) => x !== p.id))}
+              />
             ))}
           </div>
           <AlertaError error={pedirla.error} />
@@ -324,6 +327,7 @@ export function Retroalimentacion() {
     <>
       <EncabezadoPagina titulo="Retroalimentación" descripcion="Dé, pida y reciba retroalimentación en cualquier momento, no solo en la evaluación anual." />
       <Pestanas
+        parametro="ver"
         pestanas={[
           { id: "recibida", titulo: "Recibida", contenido: <Lista recibido /> },
           { id: "dar", titulo: "Dar", contenido: <Tarjeta className="max-w-2xl p-5"><Dar /></Tarjeta> },

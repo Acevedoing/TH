@@ -8,7 +8,7 @@ import { AlertaError, Boton, Cargando, Dato, Dialogo, EncabezadoPagina, Entrada,
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { fecha } from "@/lib/formato";
+import { fecha, numero } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Certificado, CumplimientoItem, MiSesion, SesionFormacion, Verificacion } from "@/lib/tipos";
 import { abrirCertificado, Evaluacion, horaBogota, Semaforo } from "./comun";
@@ -83,7 +83,7 @@ export function MiFormacion() {
             { titulo: "Curso", celda: (m) => <span className="font-medium">{m.sesion.curso_nombre}</span> },
             { titulo: "Cuándo y dónde", celda: (m) => (<><p>{horaBogota(m.sesion.inicio)}</p><p className="text-xs text-slate-500">{m.sesion.lugar}</p></>) },
             { titulo: "Asistencia", celda: (m) => (m.asistio ? <Insignia tono="exito">Registrada</Insignia> : <Insignia>Pendiente</Insignia>) },
-            { titulo: "Resultado", celda: (m) => (m.post !== null ? <Insignia tono={m.aprobado ? "exito" : "peligro"}>{Number(m.post)}/100</Insignia> : "—") },
+            { titulo: "Resultado", celda: (m) => (m.post !== null ? <Insignia tono={m.aprobado ? "exito" : "peligro"}>{numero(m.post)}/100</Insignia> : "—") },
             {
               titulo: "",
               className: "text-right whitespace-nowrap",
@@ -124,7 +124,7 @@ export function RegistrarAsistencia() {
     <div className="mx-auto max-w-md">
       <Tarjeta className="p-5">
         <p className="text-xs uppercase tracking-wide text-slate-500">Registro de asistencia</p>
-        <h1 className="text-lg font-semibold">{sesion.data.curso_nombre}</h1>
+        <h1 className="text-lg">{sesion.data.curso_nombre}</h1>
         <p className="mb-4 text-sm text-slate-500">{horaBogota(sesion.data.inicio)} · {sesion.data.lugar}</p>
         {hecho ? (
           <div className="space-y-3 text-center">
@@ -162,7 +162,7 @@ export function VerificarCertificado() {
   return (
     <div className="grid min-h-screen place-items-center bg-slate-100 p-4">
       <div className="w-full max-w-md space-y-4">
-        <div className="space-y-3"><LogoEccosis alto={40} /><h1 className="text-lg font-semibold">Verificación de certificados</h1></div>
+        <div className="space-y-3"><LogoEccosis alto={40} /><h1 className="text-lg">Verificación de certificados</h1></div>
         <form onSubmit={enviar} className="flex gap-2">
           <Entrada placeholder="Código, p. ej. ABCD-EFGH-JKLM" value={codigo} onChange={(e) => setCodigo(e.target.value)} className="font-mono! uppercase!" />
           <Boton type="submit">Verificar</Boton>
@@ -180,7 +180,7 @@ export function VerificarCertificado() {
                 <Dato titulo="Titular">{v.data.titular}</Dato>
                 <Dato titulo="Documento">{v.data.documento}</Dato>
                 <Dato titulo="Curso">{v.data.curso}</Dato>
-                <Dato titulo="Intensidad">{v.data.horas ? `${Number(v.data.horas)} horas` : ""}</Dato>
+                <Dato titulo="Intensidad">{v.data.horas ? `${numero(v.data.horas)} horas` : ""}</Dato>
                 <Dato titulo="Expedido">{fecha(v.data.emitido_el)}</Dato>
                 <Dato titulo="Vence">{v.data.vence_el ? fecha(v.data.vence_el) : "No vence"}</Dato>
                 <Dato titulo="Empresa">{v.data.empresa}</Dato>
