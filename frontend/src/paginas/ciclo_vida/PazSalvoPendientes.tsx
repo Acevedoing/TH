@@ -9,7 +9,7 @@ export function PazSalvoPendientes() {
   const pendientes = useQuery({ queryKey: ["paz-salvo-pendientes"], queryFn: () => api<PazSalvo[]>("/ciclo-vida/paz-salvo/pendientes") });
   return (
     <>
-      <EncabezadoPagina titulo="Paz y salvo por firmar" descripcion="Retiros en curso que esperan su firma." />
+      <EncabezadoPagina titulo="Paz y salvo por firmar" />
       <AlertaError error={pendientes.error} />
       {pendientes.isLoading ? (
         <Cargando />
@@ -18,7 +18,7 @@ export function PazSalvoPendientes() {
           {pendientes.data.map((p) => <TarjetaPazSalvo key={p.id} paz={p} abierto mostrarColaborador />)}
         </div>
       ) : pendientes.data && (
-        <Tarjeta className="p-5 text-sm text-slate-600">No tiene paz y salvo pendientes.</Tarjeta>
+        <Tarjeta className="p-5 text-sm text-slate-600">Sin pendientes</Tarjeta>
       )}
     </>
   );

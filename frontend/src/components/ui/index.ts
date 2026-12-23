@@ -1,4 +1,5 @@
 /** Componentes compartidos sobre Fluent UI v9. Las pantallas importan siempre desde "@/components/ui". */
+export * from "./ayuda";
 export * from "./botones";
 export * from "./campos";
 export * from "./contenedores";

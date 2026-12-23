@@ -21,13 +21,13 @@ function NuevaPolitica({ alCerrar }: { alCerrar: () => void }) {
   return (
     <form onSubmit={handleSubmit((d) => crear.mutate(d, { onSuccess: alCerrar }))} className="space-y-3">
       <Aviso>
-        Al publicar una versión nueva, las autorizaciones de la versión anterior dejan de habilitar el registro de datos sensibles: cada colaborador debe autorizar de nuevo.
+        Cada colaborador deberá autorizar de nuevo.
       </Aviso>
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo etiqueta="Versión"><Entrada required placeholder="1.0" {...register("numero_version")} /></Campo>
         <Campo etiqueta="Vigente desde"><Entrada type="date" required {...register("vigente_desde")} /></Campo>
       </div>
-      <Campo etiqueta="Texto de la política" ayuda="Se guarda una huella SHA-256 como prueba de lo que el titular aceptó.">
+      <Campo etiqueta="Texto de la política" ayuda="Se guarda una huella SHA-256 como prueba de lo aceptado.">
         <AreaTexto required minLength={50} rows={10} {...register("texto")} />
       </Campo>
       <AlertaError error={crear.error} />
@@ -74,9 +74,9 @@ export function HabeasData() {
 
   return (
     <>
-      <EncabezadoPagina titulo="Habeas data y entidades" descripcion="Política de tratamiento de datos (Ley 1581/2012) y entidades de seguridad social." />
+      <EncabezadoPagina titulo="Habeas data y entidades" />
       {politicas.data && !vigente && (
-        <div className="mb-4"><Aviso>No hay una política vigente: mientras tanto no se pueden registrar autorizaciones.</Aviso></div>
+        <div className="mb-4"><Aviso>Sin política vigente: no se pueden registrar autorizaciones.</Aviso></div>
       )}
       <Pestanas
         parametro="ver"
@@ -108,7 +108,7 @@ export function HabeasData() {
           },
           {
             id: "entidades",
-            titulo: "Entidades de seguridad social",
+            titulo: "Entidades",
             contenido: (
               <Tarjeta>
                 <div className="flex justify-end border-b border-slate-100 p-3">

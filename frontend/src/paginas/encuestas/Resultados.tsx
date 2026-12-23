@@ -50,7 +50,7 @@ function Pregunta({ p }: { p: AgregadoPregunta }) {
       {p.tipo === "abierta" && (p.textos ? (
         p.textos.length ? <ul className="max-h-60 space-y-1 overflow-y-auto text-sm">{p.textos.map((t, i) => <li key={i} className="rounded bg-slate-50 px-3 py-1.5">“{t}”</li>)}</ul> : <p className="text-xs text-slate-500">Sin comentarios.</p>
       ) : (
-        <p className="flex items-center gap-1.5 text-xs text-slate-500"><EyeOffRegular className="size-3" /> Los comentarios solo se muestran en el total, nunca por segmento.</p>
+        <p className="flex items-center gap-1.5 text-xs text-slate-500"><EyeOffRegular className="size-3" /> Solo en el total</p>
       ))}
     </Tarjeta>
   );
@@ -83,12 +83,12 @@ export function ResultadosEncuesta() {
       <EncabezadoPagina
         titulo={a.encuesta_nombre ?? "Resultados"}
         descripcion={`${fecha(a.desde)} – ${fecha(a.hasta)} · ${a.respondieron} de ${a.invitados} respondieron (${numero(r.tasa_respuesta ?? 0)}\u00a0%)`}
-        acciones={a.estado === "abierta" && puede("encuestas:gestionar", "empresa") && <Boton variante="secundario" cargando={cerrar.isPending} onClick={() => void confirmar({ titulo: "Al cerrar se publican las respuestas en espera y nadie más podrá responder. ¿Cerrar?" }).then((ok) => ok && cerrar.mutate(undefined))}>Cerrar encuesta</Boton>}
+        acciones={a.estado === "abierta" && puede("encuestas:gestionar", "empresa") && <Boton variante="secundario" cargando={cerrar.isPending} onClick={() => void confirmar({ titulo: "¿Cerrar la encuesta? Nadie más podrá responder." }).then((ok) => ok && cerrar.mutate(undefined))}>Cerrar encuesta</Boton>}
       />
       <AlertaError error={cerrar.error} />
       {a.anonima && (
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-marca-100 bg-marca-50 p-3 text-sm text-marca-900">
-          <span className="min-w-0 flex-1 basis-60"><LockClosedRegular className="mr-1.5 inline size-4 align-text-bottom" />Anónima · {r.publicadas} respuestas publicadas{r.en_espera > 0 && `, ${r.en_espera} en espera de completar un lote de 5`} · grupos con menos de {a.umbral_minimo_reporte} respuestas no se muestran.</span>
+          <span className="min-w-0 flex-1 basis-60"><LockClosedRegular className="mr-1.5 inline size-4 align-text-bottom" />Anónima · {r.publicadas} respuestas publicadas{r.en_espera > 0 && `, ${r.en_espera} en espera`} · mínimo {a.umbral_minimo_reporte} por grupo</span>
           <Seleccion className="ml-auto! w-48! bg-white!" value={segmento} onChange={(e) => setSegmento(e.target.value)} aria-label="Segmentar por">
             <option value="">Total</option>
             <option value="area">Por área</option>
@@ -102,7 +102,7 @@ export function ResultadosEncuesta() {
         <section key={g.segmento} className="mb-6">
           {r.segmentado_por && <h2 className="mb-2 text-sm font-semibold">{g.segmento} <span className="font-normal text-slate-500">· {g.suprimido ? "menos de " + a.umbral_minimo_reporte : g.n} respuestas</span></h2>}
           {g.suprimido ? (
-            <p className="flex items-center gap-1.5 rounded-md bg-slate-100 p-3 text-sm text-slate-600"><EyeOffRegular className="size-4" /> Resultados ocultos para proteger el anonimato de este grupo.</p>
+            <p className="flex items-center gap-1.5 rounded-md bg-slate-100 p-3 text-sm text-slate-600"><EyeOffRegular className="size-4" /> Ocultos por anonimato</p>
           ) : (
             <div className="grid gap-3 lg:grid-cols-2">{g.preguntas.map((p) => <Pregunta key={p.pregunta_id} p={p} />)}</div>
           )}
@@ -115,7 +115,7 @@ export function ResultadosEncuesta() {
             filas={identificadas.data}
             cargando={identificadas.isLoading}
             clave={(x) => x.colaborador_id}
-            vacio="Sin respuestas."
+            vacio="Sin respuestas"
             columnas={[
               { titulo: "Colaborador", celda: (x) => <span className="font-medium">{x.colaborador_nombre}</span> },
               { titulo: "Fecha", celda: (x) => fecha(x.fecha) },

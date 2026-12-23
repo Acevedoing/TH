@@ -39,14 +39,14 @@ export function CambiarPassword() {
     <div className="max-w-md">
       <EncabezadoPagina
         titulo="Cambiar contraseña"
-        descripcion={me?.debe_cambiar_password ? "Debe definir una contraseña propia antes de continuar." : undefined}
+        descripcion={me?.debe_cambiar_password ? "Defina una contraseña propia" : undefined}
       />
       <Tarjeta className="p-5">
         <form onSubmit={enviar} className="space-y-4">
           <Campo etiqueta="Contraseña actual">
             <Entrada type="password" autoComplete="current-password" required value={actual} onChange={(e) => setActual(e.target.value)} />
           </Campo>
-          <Campo etiqueta="Nueva contraseña" ayuda="Mínimo 10 caracteres, con letras y números.">
+          <Campo etiqueta="Nueva contraseña">
             <Entrada type="password" autoComplete="new-password" required minLength={10} value={nueva} onChange={(e) => setNueva(e.target.value)} />
           </Campo>
           <Campo etiqueta="Confirmar nueva contraseña">

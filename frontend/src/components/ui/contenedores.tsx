@@ -2,6 +2,7 @@ import { makeStyles, mergeClasses, MessageBar, MessageBarBody, MessageBarTitle, 
 import type { ComponentProps, ReactNode } from "react";
 import { detallesError, mensajeError } from "@/lib/consultas";
 import { cn } from "@/lib/formato";
+import { Ayuda } from "./ayuda";
 
 const useEstilos = makeStyles({
   insignia: {
@@ -26,16 +27,20 @@ const useEstilos = makeStyles({
   dato: { margin: "2px 0 0", fontSize: tokens.fontSizeBase300, fontVariantNumeric: "tabular-nums" },
 });
 
-/** Superficie blanca con la elevación de Fluent. Es un contenedor: admite clases de estructura. */
+/** Superficie blanca de borde fino y sombra mínima. Es un contenedor: admite clases de estructura. */
 export function Tarjeta({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-lg border border-transparent bg-white shadow-[var(--shadow4)]", className)} {...props} />;
+  return <div className={cn("rounded-xl border border-gray-200/70 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)]", className)} {...props} />;
 }
 
-export function EncabezadoPagina({ titulo, descripcion, acciones }: { titulo: string; descripcion?: string; acciones?: ReactNode }) {
+/** `descripcion` es solo para datos (fechas, cantidades), nunca para explicar la pantalla; lo técnico va en `ayuda`. */
+export function EncabezadoPagina({ titulo, descripcion, ayuda, acciones }: { titulo: string; descripcion?: string; ayuda?: string; acciones?: ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3 lg:flex-nowrap">
       <div className="min-w-0">
-        <h1 className="text-xl text-slate-900">{titulo}</h1>
+        <div className="flex items-center gap-1">
+          <h1 className="text-xl text-slate-900">{titulo}</h1>
+          {ayuda && <Ayuda>{ayuda}</Ayuda>}
+        </div>
         {descripcion && <p className="mt-0.5 text-sm text-slate-600">{descripcion}</p>}
       </div>
       {acciones && <div className="flex flex-wrap items-center gap-2 lg:shrink-0">{acciones}</div>}

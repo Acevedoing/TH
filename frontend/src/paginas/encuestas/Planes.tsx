@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AddRegular, CheckmarkCircleRegular, CircleRegular, ClipboardTaskRegular, LockClosedRegular } from "@fluentui/react-icons";
+import { AddRegular, CheckmarkCircleRegular, CircleRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { pedir } from "@/components/Dialogos";
 import { Aviso, AlertaError, AreaTexto, Boton, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
@@ -49,12 +49,12 @@ function NuevoPlan({ aplicacionId, d, segmentarPor, alCerrar }: { aplicacionId: 
       <p className="rounded-md bg-slate-50 p-3 text-sm">
         <span className="font-medium">{d.dimension}</span>{segmentarPor && ` · ${d.segmento}`}: {numero(d.favorable ?? 0)} % favorable ({d.n} respuestas)
       </p>
-      <Campo etiqueta="Objetivo" ayuda="Qué quiere lograr. Ej.: que la información llegue a tiempo a todos los turnos."><AreaTexto required minLength={10} rows={2} value={objetivo} onChange={(e) => setObjetivo(e.target.value)} /></Campo>
+      <Campo etiqueta="Objetivo"><AreaTexto required minLength={10} rows={2} value={objetivo} onChange={(e) => setObjetivo(e.target.value)} /></Campo>
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo etiqueta="Responsable del plan"><SelectorPersona value={responsable} onChange={setResponsable} /></Campo>
         <Campo etiqueta="Fecha límite"><Entrada type="date" required min={hoyISO()} value={limite} onChange={(e) => setLimite(e.target.value)} /></Campo>
       </div>
-      <Campo etiqueta="Primera acción (opcional)" ayuda="Podrá agregar más acciones después."><Entrada value={accion} onChange={(e) => setAccion(e.target.value)} /></Campo>
+      <Campo etiqueta="Primera acción (opcional)"><Entrada value={accion} onChange={(e) => setAccion(e.target.value)} /></Campo>
       <AlertaError error={crear.error} />
       <PieFormulario><Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton><Boton type="submit" cargando={crear.isPending}>Crear plan</Boton></PieFormulario>
     </form>
@@ -77,7 +77,7 @@ function Diagnostico() {
   });
   const [elegida, setElegida] = useState<DimensionEncuesta | null>(null);
   if (aplicaciones.isLoading) return <Cargando />;
-  if (!anonimas.length) return <Tarjeta className="p-6 text-center text-sm text-slate-500">Aún no hay encuestas de clima o pulso aplicadas.</Tarjeta>;
+  if (!anonimas.length) return <Tarjeta className="p-6 text-center text-sm text-slate-500">Sin encuestas de clima</Tarjeta>;
   return (
     <>
       <div className="mb-3 flex flex-wrap gap-2">
@@ -89,8 +89,7 @@ function Diagnostico() {
         </Seleccion>
       </div>
       <Tarjeta className="p-5">
-        <p className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"><LockClosedRegular className="size-3.5 shrink-0" /> Solo aparecen los grupos con el mínimo de respuestas que protege el anonimato.</p>
-        {dims.isLoading ? <Cargando /> : !dims.data?.length ? <p className="text-sm text-slate-500">Aún no hay resultados publicables para esta encuesta.</p> : (
+        {dims.isLoading ? <Cargando /> : !dims.data?.length ? <p className="text-sm text-slate-500">Sin resultados publicables</p> : (
           <ul className="space-y-3 sm:space-y-2">
             {dims.data.map((d) => (
               <li key={d.segmento + d.dimension} className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
@@ -102,7 +101,6 @@ function Diagnostico() {
             ))}
           </ul>
         )}
-        <p className="mt-3 text-xs text-slate-500">En ámbar, las dimensiones por debajo de 60 % favorable (referencia sugerida para priorizar).</p>
       </Tarjeta>
       <Dialogo abierto={!!elegida} alCambiar={(a) => !a && setElegida(null)} titulo="Nuevo plan de acción" ancho="xl">
         {elegida && <NuevoPlan aplicacionId={actual} d={elegida} segmentarPor={segmentar} alCerrar={() => setElegida(null)} />}
@@ -147,7 +145,7 @@ function TarjetaPlan({ p }: { p: PlanAccion }) {
     }
   };
   const cerrar = async () => {
-    const d = await pedir({ titulo: "Cerrar el plan", mensaje: "Describa el resultado. Se compara en la siguiente medición.", campos: [{ nombre: "cierre", etiqueta: "Resultado", tipo: "area", requerido: true, min: 10 }], accion: "Cerrar plan" });
+    const d = await pedir({ titulo: "Cerrar el plan", campos: [{ nombre: "cierre", etiqueta: "Resultado", tipo: "area", requerido: true, min: 10 }], accion: "Cerrar plan" });
     if (!d) return;
     try {
       await api(`/encuestas/planes/${p.id}/cerrar`, { method: "POST", body: d });
@@ -209,7 +207,7 @@ function ListaPlanes({ propios }: { propios: boolean }) {
   });
   if (planes.isLoading) return <Cargando />;
   if (planes.error) return <AlertaError error={planes.error} />;
-  if (!planes.data?.length) return <Tarjeta className="p-6 text-center text-sm text-slate-500">{propios ? "No tiene planes ni acciones a su cargo." : "Aún no hay planes de acción. Créelos desde el diagnóstico."}</Tarjeta>;
+  if (!planes.data?.length) return <Tarjeta className="p-6 text-center text-sm text-slate-500">{propios ? "Sin planes" : "Sin planes"}</Tarjeta>;
   return <div className="grid gap-3 xl:grid-cols-2">{planes.data.map((p) => <TarjetaPlan key={p.id} p={p} />)}</div>;
 }
 
@@ -218,7 +216,7 @@ export function PlanesAccion() {
   const gestiona = puede("encuesta_resultado:ver", "empresa");
   return (
     <>
-      <EncabezadoPagina titulo="Planes de acción" descripcion="Convierta los resultados de clima en acciones concretas, con responsables y fechas." />
+      <EncabezadoPagina titulo="Planes de acción" />
       {gestiona ? (
         <Pestanas
           parametro="ver"
@@ -230,7 +228,6 @@ export function PlanesAccion() {
         />
       ) : (
         <>
-          <p className="mb-3 flex items-center gap-1.5 text-sm text-slate-600"><ClipboardTaskRegular className="size-4" /> Planes y acciones a su cargo</p>
           <ListaPlanes propios />
         </>
       )}

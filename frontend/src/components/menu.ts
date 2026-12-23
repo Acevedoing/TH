@@ -90,7 +90,7 @@ export const SECCIONES: SeccionMenu[] = [
       { a: "/colaboradores", titulo: "Colaboradores", icono: PeopleRegular, permiso: ["colaboradores:leer", "equipo"] },
       { a: "/contratos", titulo: "Contratos", icono: DocumentSignatureRegular, permiso: ["contratos:leer", "equipo"] },
       { a: "/contratos/vencimientos", titulo: "Vencimientos", icono: AlertRegular, permiso: ["contratos:leer", "equipo"] },
-      { a: "/contratos/plantillas", titulo: "Plantillas de contratos", icono: DocumentTextRegular, permiso: ["contratos:gestionar", "empresa"] },
+      { a: "/contratos/plantillas", titulo: "Plantillas", icono: DocumentTextRegular, permiso: ["contratos:gestionar", "empresa"] },
       { a: "/documentos", titulo: "Documentos y firmas", icono: DocumentRegular, permiso: ["colaboradores:gestionar", "empresa"] },
       { a: "/seleccion", titulo: "Selección", icono: BriefcaseRegular, permiso: ["seleccion:evaluar"] },
       { a: "/ciclo-vida", titulo: "Ingresos y retiros", icono: ArrowSwapRegular, permiso: ["ciclo_vida:gestionar", "empresa"] },

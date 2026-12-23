@@ -67,12 +67,11 @@ export function Marcar() {
   const siguiente = estado.data?.siguiente ?? "entrada";
   return (
     <div className="mx-auto max-w-md">
-      <EncabezadoPagina titulo="Marcar asistencia" descripcion="Registre su entrada y su salida desde el punto de marcación o con la ubicación del teléfono." />
+      <EncabezadoPagina titulo="Marcar asistencia" />
       <Tarjeta className="mb-4 p-6 text-center">
         {estado.isLoading ? <Cargando /> : (
           <>
-            <p className="text-sm text-slate-500">{estado.data?.dentro ? "Tiene una entrada abierta" : "No tiene una entrada abierta"}</p>
-            <p className="mb-5 text-2xl font-semibold">Toca marcar {siguiente}</p>
+            <p className="mb-5 text-2xl font-semibold">{estado.data?.dentro ? "Dentro" : "Fuera"}</p>
             {punto && token ? (
               <Boton className="h-14! w-full! text-base!" cargando={enviando === "qr"} onClick={() => void enviar("qr")}>
                 <QrCodeRegular className="size-5" /> Marcar {siguiente} con el QR
@@ -83,7 +82,7 @@ export function Marcar() {
               </Boton>
             )}
             <p className="mt-3 text-xs text-slate-500">
-              {punto ? "El código del punto es válido por 2 minutos." : "O escanee con la cámara el código QR de la pantalla del punto de marcación."} No guardamos sus coordenadas: solo el punto y la distancia a él.
+              {punto ? "Código válido por 2 minutos" : "También con el QR del punto"} · Sus coordenadas no se guardan
             </p>
           </>
         )}
@@ -96,7 +95,7 @@ export function Marcar() {
       </Tarjeta>
       <Tarjeta className="p-4">
         <h2 className="mb-2 text-sm font-semibold">Marcas de hoy</h2>
-        {!estado.data?.marcas.length ? <p className="text-sm text-slate-500">Aún no ha marcado hoy.</p> : (
+        {!estado.data?.marcas.length ? <p className="text-sm text-slate-500">Sin marcas</p> : (
           <ul className="divide-y divide-slate-100 text-sm">
             {estado.data.marcas.map((m) => (
               <li key={m.id} className={cn("flex items-center gap-2 py-2", m.anulada && "text-slate-500 line-through")}>
@@ -139,7 +138,7 @@ function MarcaManual({ alCerrar }: { alCerrar: () => void }) {
         <Campo etiqueta="Día"><Entrada type="date" required max={hoyISO()} value={dia} onChange={(e) => setDia(e.target.value)} /></Campo>
         <Campo etiqueta="Hora"><Entrada type="time" required value={hora} onChange={(e) => setHora(e.target.value)} /></Campo>
       </div>
-      <Campo etiqueta="Motivo" ayuda="Queda registrado quién corrigió la marca y por qué."><Entrada required minLength={5} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ej.: olvidó marcar la salida" /></Campo>
+      <Campo etiqueta="Motivo"><Entrada required minLength={5} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Olvidó marcar la salida" /></Campo>
       <AlertaError error={registrar.error} />
       <PieFormulario><Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton><Boton type="submit" cargando={registrar.isPending}>Registrar</Boton></PieFormulario>
     </form>
@@ -185,7 +184,7 @@ function ListaJornadas() {
           filas={lista.data}
           cargando={lista.isLoading}
           clave={(j) => j.colaborador_id + j.fecha}
-          vacio="No hay marcas en el periodo."
+          vacio="Sin marcas"
           columnas={[
             { titulo: "Colaborador", celda: (j) => <span className="font-medium">{j.colaborador_nombre}</span> },
             { titulo: "Fecha", celda: (j) => fecha(j.fecha) },
@@ -208,14 +207,13 @@ function ListaJornadas() {
           ]}
         />
       </Tarjeta>
-      <p className="mt-2 text-xs text-slate-500">Al aprobar, la jornada pasa a «Horas extra y recargos»: los tramos nocturnos o en domingo/festivo como recargo y, si las autoriza, el tiempo por encima de la jornada pactada como horas extra (con los topes legales).</p>
       <Dialogo abierto={!!aprobando} alCambiar={(a) => !a && setAprobando(null)} titulo="Aprobar jornada">
         {aprobando && (
           <div className="space-y-3 text-sm">
             <p><span className="font-medium">{aprobando.colaborador_nombre}</span> · {fecha(aprobando.fecha)}</p>
             <p>{aprobando.intervalos.map(([a, b]) => `${a}–${b}`).join(", ")}: {Number(aprobando.horas).toLocaleString("es-CO")} h trabajadas{aprobando.ordinarias && ` de ${Number(aprobando.ordinarias).toLocaleString("es-CO")} h pactadas`}.</p>
             {Number(aprobando.extra) > 0 && (
-              <Aviso>{numero(aprobando.extra)} h por encima de la jornada. Solo se pagan como horas extra si usted las autoriza; se validan los topes legales diarios y semanales.</Aviso>
+              <Aviso>{numero(aprobando.extra)} h por encima de la jornada. Se pagan solo si las autoriza.</Aviso>
             )}
             <AlertaError error={error} />
             <PieFormulario>
@@ -259,11 +257,10 @@ function NuevoPunto({ alCerrar }: { alCerrar: () => void }) {
   };
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); crear.mutate(undefined, { onSuccess: alCerrar }); }}>
-      <Campo etiqueta="Nombre"><Entrada required minLength={2} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej.: Portería principal" /></Campo>
+      <Campo etiqueta="Nombre"><Entrada required minLength={2} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Portería principal" /></Campo>
       <Campo etiqueta="Sede (opcional)"><Seleccion value={sede} onChange={(e) => setSede(e.target.value)}><option value="">—</option>{sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</Seleccion></Campo>
       <fieldset className="space-y-2 rounded-md border border-slate-200 p-3">
         <legend className="px-1 text-sm font-medium">Geocerca (opcional)</legend>
-        <p className="text-xs text-slate-500">Con ubicación, el personal puede marcar desde el teléfono dentro del radio. Sin ella, solo con el QR.</p>
         <div className="grid gap-2 sm:grid-cols-3">
           <Campo etiqueta="Latitud"><Entrada inputMode="decimal" value={lat} onChange={(e) => setLat(e.target.value)} /></Campo>
           <Campo etiqueta="Longitud"><Entrada inputMode="decimal" value={lon} onChange={(e) => setLon(e.target.value)} /></Campo>
@@ -290,16 +287,16 @@ function Puntos() {
           filas={puntos.data}
           cargando={puntos.isLoading}
           clave={(p) => p.id}
-          vacio="Cree un punto de marcación para la portería o la entrada de cada sede."
+          vacio="Sin puntos"
           columnas={[
             { titulo: "Punto", celda: (p) => <span className="font-medium">{p.nombre}</span> },
             { titulo: "Marcación", celda: (p) => (p.radio_m ? <span className="inline-flex items-center gap-1 text-sm"><LocationRegular className="size-3.5" /> QR y ubicación ({p.radio_m} m)</span> : "Solo QR") },
             { titulo: "", className: "text-right", celda: (p) => <div className="flex items-center justify-end gap-2 max-md:justify-between"><Link to={`/puntos-marcacion/${p.id}/pantalla`} target="_blank" className="inline-flex items-center gap-1 text-sm font-medium text-marca-700 hover:underline"><DesktopRegular className="size-4" /> Abrir pantalla del QR</Link>
-              <Boton type="button" tamano="icono" variante="fantasma" aria-label={`Retirar ${p.nombre}`} onClick={() => void confirmar({ titulo: `¿Retirar «${p.nombre}»?`, mensaje: "Las marcas ya registradas se conservan.", accion: "Retirar", peligro: true }).then((ok) => ok && retirar.mutate(p.id))}><DeleteRegular /></Boton></div> },
+              <Boton type="button" tamano="icono" variante="fantasma" aria-label={`Retirar ${p.nombre}`} onClick={() => void confirmar({ titulo: `¿Retirar «${p.nombre}»?`, mensaje: "Las marcas se conservan.", accion: "Retirar", peligro: true }).then((ok) => ok && retirar.mutate(p.id))}><DeleteRegular /></Boton></div> },
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo punto de marcación" ancho="xl">{nuevo && <NuevoPunto alCerrar={() => setNuevo(false)} />}</Dialogo>
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo punto" ancho="xl">{nuevo && <NuevoPunto alCerrar={() => setNuevo(false)} />}</Dialogo>
     </>
   );
 }
@@ -308,7 +305,7 @@ export function Jornadas() {
   const { puede } = useSesion();
   return (
     <>
-      <EncabezadoPagina titulo="Asistencia" descripcion="Jornadas armadas con las marcas de entrada y salida, para aprobar y pasar a horas extra y recargos." />
+      <EncabezadoPagina titulo="Asistencia" ayuda="Al aprobar una jornada, sus recargos y horas extra pasan a Horas extra." />
       {puede("asistencia:gestionar", "empresa") ? (
         <Pestanas parametro="ver" pestanas={[{ id: "jornadas", titulo: "Jornadas", contenido: <ListaJornadas /> }, { id: "puntos", titulo: "Puntos de marcación", contenido: <Puntos /> }]} />
       ) : <ListaJornadas />}
@@ -333,10 +330,9 @@ export function PantallaPunto() {
   return (
     <div className="flex min-h-[80vh] flex-col items-center justify-center gap-5 text-center">
       <p className="flex items-center gap-2 text-5xl font-semibold tabular-nums"><ClockRegular className="size-10 text-marca-700" />{ahora.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
-      <p className="text-lg text-slate-600">Escanee con la cámara del celular para marcar su entrada o salida.</p>
+      <p className="text-lg text-slate-600">Escanee para marcar</p>
       <AlertaError error={qr.error} />
       {qr.data && <div className="rounded-2xl bg-white p-6 shadow-lg"><QRCodeSVG value={qr.data.url} size={340} level="M" /></div>}
-      <p className="text-sm text-slate-500">El código cambia cada 2 minutos; una foto del código no sirve después.</p>
     </div>
   );
 }

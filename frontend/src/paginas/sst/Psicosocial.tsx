@@ -33,7 +33,7 @@ function NuevaAplicacion({ alCerrar }: { alCerrar: () => void }) {
   );
   return (
     <div className="space-y-3">
-      <Aviso tono="info">La batería la aplica un psicólogo especialista con licencia en SST. Aquí solo se registran la cobertura y los resultados agregados; los resultados individuales son reserva del profesional.</Aviso>
+      <Aviso tono="info">Solo resultados agregados: los individuales son reserva del psicólogo.</Aviso>
       <div className="grid gap-3 sm:grid-cols-3">
         <Campo etiqueta="Proveedor"><Entrada value={f.proveedor} onChange={(e) => setF({ ...f, proveedor: e.target.value })} /></Campo>
         <Campo etiqueta="Psicólogo"><Entrada value={f.psicologo} onChange={(e) => setF({ ...f, psicologo: e.target.value })} /></Campo>
@@ -63,7 +63,7 @@ function TarjetaAplicacion({ a }: { a: Aplicacion }) {
   const agregarRes = useAccion(() => api(`/sst/psicosocial/${a.id}/resultados`, { method: "POST", body: { ...res, area_id: res.area_id || null } }), { invalidar: INVALIDAR });
   const agregarAct = useAccion(() => api(`/sst/psicosocial/${a.id}/actividades`, { method: "POST", body: act }), { invalidar: INVALIDAR });
   const cumplir = useAccion(async (id: string) => {
-    const datos = await pedir({ titulo: "Actividad cumplida", campos: [{ nombre: "evidencia", etiqueta: "Evidencia", tipo: "area", ayuda: "Acta, lista de asistencia o informe." }] });
+    const datos = await pedir({ titulo: "Actividad cumplida", campos: [{ nombre: "evidencia", etiqueta: "Evidencia", tipo: "area" }] });
     if (!datos) return null;
     return api(`/sst/actividades/${id}`, { method: "PATCH", body: { estado: "cumplida", evidencia: datos.evidencia } });
   }, { invalidar: INVALIDAR });
@@ -86,7 +86,7 @@ function TarjetaAplicacion({ a }: { a: Aplicacion }) {
       <h3 className="mb-1 text-sm font-semibold text-slate-800">Resultados por dominio</h3>
       <ul className="mb-2 divide-y divide-slate-100 text-sm">
         {a.resultados.map((r) => <li key={r.id} className="flex items-center justify-between gap-3 py-1.5"><span>{r.dominio}{r.area_nombre && <span className="text-xs text-slate-500"> · {r.area_nombre}</span>} <span className="text-xs text-slate-500">· {contar(r.n, "evaluado")}</span></span><Nivel nivel={r.nivel_riesgo} /></li>)}
-        {!a.resultados.length && <li className="py-1.5 text-xs text-slate-500">Sin resultados registrados.</li>}
+        {!a.resultados.length && <li className="py-1.5 text-xs text-slate-500">Sin resultados</li>}
       </ul>
       <div className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,1fr)_11rem_8rem_7rem_auto]">
         <Seleccion value={res.dominio} onChange={(e) => setRes({ ...res, dominio: e.target.value })} aria-label="Dominio" className="col-span-2! lg:col-span-1!">{DOMINIOS.map((d) => <option key={d}>{d}</option>)}</Seleccion>
@@ -108,7 +108,7 @@ function TarjetaAplicacion({ a }: { a: Aplicacion }) {
             {x.estado === "cumplida" ? <Insignia tono="exito">Cumplida</Insignia> : <Boton tamano="sm" variante="secundario" onClick={() => cumplir.mutate(x.id)}>Marcar cumplida</Boton>}
           </li>
         ))}
-        {!a.actividades.length && <li className="py-1.5 text-xs text-slate-500">Sin actividades.</li>}
+        {!a.actividades.length && <li className="py-1.5 text-xs text-slate-500">Sin actividades</li>}
       </ul>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,1fr)_11rem_10rem_auto]">
         <Entrada placeholder="Actividad" value={act.descripcion} onChange={(e) => setAct({ ...act, descripcion: e.target.value })} aria-label="Actividad" className="col-span-2! lg:col-span-1!" />
@@ -128,14 +128,13 @@ export function Psicosocial() {
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center gap-3 md:flex-nowrap">
-        <p className="text-sm text-slate-600">Seguimiento de la batería de riesgo psicosocial (Res. 2764 de 2022). Los resultados por área exigen al menos 5 evaluados.</p>
         <Boton className="shrink-0! md:ml-auto!" onClick={() => setNueva(true)}><AddRegular className="size-4" /> Registrar aplicación</Boton>
       </div>
       <div className="space-y-4">
         {lista.data?.map((a) => <TarjetaAplicacion key={a.id} a={a} />)}
-        {lista.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">Aún no hay aplicaciones registradas.</Tarjeta>}
+        {lista.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">Sin aplicaciones</Tarjeta>}
       </div>
-      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Aplicación de la batería psicosocial" ancho="3xl"><NuevaAplicacion alCerrar={() => setNueva(false)} /></Dialogo>
+      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva aplicación" ancho="3xl"><NuevaAplicacion alCerrar={() => setNueva(false)} /></Dialogo>
     </>
   );
 }

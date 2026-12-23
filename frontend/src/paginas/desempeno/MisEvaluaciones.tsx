@@ -22,7 +22,7 @@ function Formulario({ m, alCerrar }: { m: MiEvaluacion; alCerrar: (enviado: bool
   );
   return (
     <div className="space-y-5">
-      {(m.relacion === "par" || m.relacion === "colaborador") && <Aviso tono="info">Su calificación es anónima: el evaluado ve el promedio, nunca su nombre.</Aviso>}
+      {(m.relacion === "par" || m.relacion === "colaborador") && <Aviso tono="info">Anónima: solo se ve el promedio.</Aviso>}
       {m.competencias.map((c) => (
         <div key={c.id}>
           <p className="text-sm font-medium">{c.nombre} <span className="text-xs font-normal text-slate-500">· nivel esperado {c.nivel_esperado}</span></p>
@@ -53,7 +53,7 @@ export function MisEvaluaciones() {
   const pendientes = mias.data?.filter((m) => !m.completada) ?? [];
   return (
     <>
-      <EncabezadoPagina titulo="Mis evaluaciones" descripcion="Evaluaciones de desempeño que debe diligenciar y sus resultados." />
+      <EncabezadoPagina titulo="Mis evaluaciones" />
       {gracias && <div className="mb-4"><Aviso tono="exito">Calificación enviada.</Aviso></div>}
       <h2 className="mb-2 text-sm font-semibold">Por diligenciar</h2>
       {mias.isLoading ? <Cargando /> : pendientes.length ? (
@@ -67,11 +67,11 @@ export function MisEvaluaciones() {
             </Tarjeta>
           ))}
         </div>
-      ) : <Tarjeta className="mb-6 p-5 text-sm text-slate-600">No tiene evaluaciones pendientes.</Tarjeta>}
+      ) : <Tarjeta className="mb-6 p-5 text-sm text-slate-600">Sin evaluaciones pendientes</Tarjeta>}
 
       {(aCargo.data?.length ?? 0) > 0 && (
         <>
-          <h2 className="mb-2 text-sm font-semibold">De mi equipo <span className="font-normal text-slate-500">· defina objetivos y consolide</span></h2>
+          <h2 className="mb-2 text-sm font-semibold">De mi equipo</h2>
           <Tarjeta className="mb-6">
             <Tabla
               filas={aCargo.data}
@@ -94,7 +94,7 @@ export function MisEvaluaciones() {
           filas={resultados.data}
           cargando={resultados.isLoading}
           clave={(e) => e.id}
-          vacio="Aún no tiene evaluaciones consolidadas."
+          vacio="Sin resultados"
           alSeleccionar={(e) => navegar(`/desempeno/evaluaciones/${e.id}`)}
           columnas={[
             { titulo: "Ciclo", celda: (e) => e.ciclo_nombre },

@@ -35,7 +35,7 @@ function LecturaSensible({ titulo, ruta, alCerrar, mostrar }: { titulo: string; 
   const [finalidad, setFinalidad] = useState("");
   const leer = useAccion(() => api<Record<string, string | null>>(ruta, { method: "POST", body: { finalidad } }));
   return (
-    <Dialogo abierto alCambiar={alCerrar} titulo={titulo} descripcion="Dato de salud: la consulta queda registrada con su finalidad.">
+    <Dialogo abierto alCambiar={alCerrar} titulo={titulo} ayuda="Dato de salud: la consulta queda registrada con su finalidad.">
       {leer.data ? (
         <div className="space-y-3 text-sm">{mostrar(leer.data)}</div>
       ) : (
@@ -108,16 +108,16 @@ function RegistrarResultado({ orden, alCerrar }: { orden: OrdenExamen; alCerrar:
   );
   return (
     <div className="space-y-3">
-      <Aviso tono="info">Registre solo el <b>concepto de aptitud</b> y las recomendaciones del certificado. La historia clínica la custodia la IPS y no se guarda aquí.</Aviso>
+      <Aviso tono="info">No registre historia clínica ni diagnósticos.</Aviso>
       <div className="grid gap-3 sm:grid-cols-3">
         <Campo etiqueta="Realizado el"><Entrada type="date" value={f.fecha_realizacion} max={hoyISO()} onChange={(e) => setF({ ...f, fecha_realizacion: e.target.value })} /></Campo>
         <Campo etiqueta="Concepto"><Seleccion value={f.concepto} onChange={(e) => setF({ ...f, concepto: e.target.value as ConceptoAptitud })}>{Object.entries(CONCEPTOS).map(([k, v]) => <option key={k} value={k}>{v.texto}</option>)}</Seleccion></Campo>
         <Campo etiqueta="Próximo examen"><Entrada type="date" value={f.proximo_examen} onChange={(e) => setF({ ...f, proximo_examen: e.target.value })} /></Campo>
       </div>
-      <Campo etiqueta="Recomendaciones" ayuda="Se guardan cifradas; solo se ven con permiso de datos sensibles."><AreaTexto value={f.recomendaciones} onChange={(e) => setF({ ...f, recomendaciones: e.target.value })} /></Campo>
+      <Campo etiqueta="Recomendaciones"><AreaTexto value={f.recomendaciones} onChange={(e) => setF({ ...f, recomendaciones: e.target.value })} /></Campo>
       {conRestriccion && (
         <div className="grid gap-3 rounded-md border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_10rem]">
-          <Campo etiqueta="Restricción"><AreaTexto value={restriccion.descripcion} onChange={(e) => setRestriccion({ ...restriccion, descripcion: e.target.value })} placeholder="No levantar cargas de más de 15 kg" /></Campo>
+          <Campo etiqueta="Restricción"><AreaTexto value={restriccion.descripcion} onChange={(e) => setRestriccion({ ...restriccion, descripcion: e.target.value })} placeholder="No levantar más de 15 kg" /></Campo>
           <Campo etiqueta="Hasta" ayuda="Vacío: indefinida"><Entrada type="date" value={restriccion.hasta} onChange={(e) => setRestriccion({ ...restriccion, hasta: e.target.value })} /></Campo>
         </div>
       )}
@@ -144,9 +144,9 @@ function Alertas() {
   );
   return (
     <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
-      {tarjeta("Órdenes vencidas", a.ordenes_vencidas.length, "Pasó la fecha límite sin resultado", a.ordenes_vencidas.length > 0)}
+      {tarjeta("Órdenes vencidas", a.ordenes_vencidas.length, "Sin resultado", a.ordenes_vencidas.length > 0)}
       {tarjeta("Periódicos próximos", a.periodicos_proximos.length, a.periodicos_proximos[0] ? `${a.periodicos_proximos[0].colaborador_nombre}: ${fecha(a.periodicos_proximos[0].proximo_examen)}` : "En los próximos 30 días")}
-      {tarjeta("Restricciones vigentes", a.restricciones_vigentes, "Considérelas al asignar tareas")}
+      {tarjeta("Restricciones vigentes", a.restricciones_vigentes, "")}
       {tarjeta("Próxima batería psicosocial", a.proxima_bateria ? fecha(a.proxima_bateria) : "—", "Res. 2764 de 2022")}
     </div>
   );
@@ -166,7 +166,7 @@ export function Examenes() {
     enabled: !!empresa,
   });
   const anular = useAccion(async (o: OrdenExamen) => {
-    const datos = await pedir({ titulo: `Anular la orden de ${o.colaborador_nombre}`, campos: [{ nombre: "motivo", etiqueta: "Motivo", ayuda: "Por ejemplo: no asistió dentro del plazo." }], accion: "Anular orden" });
+    const datos = await pedir({ titulo: `Anular la orden de ${o.colaborador_nombre}`, campos: [{ nombre: "motivo", etiqueta: "Motivo" }], accion: "Anular orden" });
     if (!datos) return null;
     return api(`/sst/examenes/${o.id}/anular`, { method: "POST", body: { observacion: datos.motivo } });
   }, { invalidar: INVALIDAR });
@@ -189,7 +189,7 @@ export function Examenes() {
           filas={ordenes.data}
           cargando={ordenes.isLoading}
           clave={(o) => o.id}
-          vacio="No hay órdenes en este estado."
+          vacio="Sin órdenes"
           columnas={[
             { titulo: "Colaborador", celda: (o) => <><p className="font-medium">{o.colaborador_nombre}</p><p className="text-xs text-slate-500">{o.cargo_nombre}</p></> },
             { titulo: "Momento", celda: (o) => MOMENTOS[o.momento] },
@@ -244,7 +244,7 @@ function NuevaRestriccion({ alCerrar }: { alCerrar: () => void }) {
         <Campo etiqueta="Desde"><Entrada type="date" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></Campo>
         <Campo etiqueta="Hasta" ayuda="Vacío: indefinida"><Entrada type="date" value={f.hasta} onChange={(e) => setF({ ...f, hasta: e.target.value })} /></Campo>
       </div>
-      <Campo etiqueta="Restricción" ayuda="Se guarda cifrada."><AreaTexto value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} /></Campo>
+      <Campo etiqueta="Restricción"><AreaTexto value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} /></Campo>
       <AlertaError error={crear.error} />
       <PieFormulario>
         <Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton>
@@ -268,7 +268,6 @@ export function Restricciones() {
   return (
     <Tarjeta>
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
-        <p className="w-full text-sm text-slate-600 lg:w-auto">La descripción es un dato de salud: se consulta con finalidad y queda registrada.</p>
         <Seleccion className="w-36! lg:ml-auto!" value={todas ? "todas" : "vigentes"} onChange={(e) => setTodas(e.target.value === "todas")} aria-label="Filtro">
           <option value="vigentes">Vigentes</option>
           <option value="todas">Todas</option>
@@ -279,7 +278,7 @@ export function Restricciones() {
         filas={lista.data}
         cargando={lista.isLoading}
         clave={(r) => r.id}
-        vacio="Sin restricciones."
+        vacio="Sin restricciones"
         columnas={[
           { titulo: "Colaborador", celda: (r) => <span className="font-medium">{r.colaborador_nombre}</span> },
           { titulo: "Origen", celda: (r) => ({ examen: "Examen médico", incapacidad: "Incapacidad", calificacion_pcl: "Calificación PCL", otro: "Otro" })[r.origen] },

@@ -51,7 +51,7 @@ function NuevoColaborador({ alCerrar }: { alCerrar: () => void }) {
             {TIPOS_DOCUMENTO.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </Seleccion>
         </Campo>
-        <Campo etiqueta="Número de documento" ayuda="Se guarda cifrado.">
+        <Campo etiqueta="Número de documento">
           <Entrada required pattern="[A-Za-z0-9]{3,20}" {...register("numero_documento")} />
         </Campo>
       </div>
@@ -59,7 +59,7 @@ function NuevoColaborador({ alCerrar }: { alCerrar: () => void }) {
         <Campo etiqueta="Nombres"><Entrada required {...register("nombres")} /></Campo>
         <Campo etiqueta="Apellidos"><Entrada required {...register("apellidos")} /></Campo>
         <Campo etiqueta="Fecha de nacimiento"><Entrada type="date" required {...register("fecha_nacimiento")} /></Campo>
-        <Campo etiqueta="Sexo (según documento)">
+        <Campo etiqueta="Sexo">
           <Seleccion {...register("sexo")}>
             <option value="F">Femenino</option>
             <option value="M">Masculino</option>
@@ -69,7 +69,7 @@ function NuevoColaborador({ alCerrar }: { alCerrar: () => void }) {
         <Campo etiqueta="Correo corporativo"><Entrada type="email" {...register("email_corporativo")} /></Campo>
         <Campo etiqueta="Correo personal"><Entrada type="email" {...register("email_personal")} /></Campo>
         <Campo etiqueta="Celular"><Entrada inputMode="tel" pattern="\+?\d{7,15}" {...register("celular")} /></Campo>
-        <Campo etiqueta="Municipio de residencia (DANE)"><Entrada pattern="\d{5}" {...register("municipio_dane")} /></Campo>
+        <Campo etiqueta="Municipio (DANE)"><Entrada pattern="\d{5}" {...register("municipio_dane")} /></Campo>
       </div>
       <Campo etiqueta="Dirección"><Entrada {...register("direccion")} /></Campo>
       <AlertaError error={crear.error} />
@@ -103,7 +103,6 @@ export function Colaboradores() {
     <>
       <EncabezadoPagina
         titulo="Colaboradores"
-        descripcion="Expedientes según su alcance de acceso."
         acciones={puede("colaboradores:gestionar", "empresa") && empresa && (
           <div className="flex gap-2">
             <BotonEnlace a="/colaboradores/importar" variante="secundario"><ArrowUploadRegular /> Carga masiva</BotonEnlace>
@@ -117,7 +116,7 @@ export function Colaboradores() {
             className="max-w-sm!"
             aria-label="Buscar colaboradores"
             antes={<SearchRegular />}
-            placeholder="Nombre o número de documento exacto…"
+            placeholder="Nombre o documento"
             value={buscar}
             onChange={(e) => {
               setBuscar(e.target.value);
@@ -139,7 +138,7 @@ export function Colaboradores() {
           cargando={consulta.isLoading}
           clave={(c) => c.id}
           alSeleccionar={(c) => setParametros({ persona: c.id })}
-          vacio="No hay colaboradores que coincidan."
+          vacio="Sin resultados"
           columnas={[
             { titulo: "Nombre", celda: (c) => <span className="font-medium">{c.apellidos} {c.nombres}</span> },
             { titulo: "Documento", celda: (c) => `${c.tipo_documento} ${c.numero_documento}` },
@@ -150,7 +149,7 @@ export function Colaboradores() {
         />
       </Tarjeta>
       <PanelPersona id={elegido} persona={persona && { ...persona, nombre: `${persona.nombres} ${persona.apellidos}` }} rutaPersona={(id) => `/colaboradores?persona=${id}`} alCerrar={() => setParametros({})} />
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo colaborador" descripcion="Queda como aspirante hasta que se le cree un contrato." ancho="2xl">
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo colaborador" ayuda="Queda como aspirante hasta tener un contrato." ancho="2xl">
         <NuevoColaborador alCerrar={() => setNuevo(false)} />
       </Dialogo>
     </>

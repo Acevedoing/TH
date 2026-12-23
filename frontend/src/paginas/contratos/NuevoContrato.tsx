@@ -75,7 +75,7 @@ export function NuevoContrato({ colaboradorId, alCerrar }: { colaboradorId?: str
             {nombres.map(([id, n]) => <option key={id} value={id}>{n}</option>)}
           </Seleccion>
         </Campo>
-        <Campo etiqueta="Tipo de contrato" ayuda="Si no se indica, la ley lo presume indefinido.">
+        <Campo etiqueta="Tipo de contrato" ayuda="Sin indicarlo, la ley lo presume indefinido.">
           <Seleccion {...register("tipo")}>
             {TIPOS_CONTRATO.map((t) => <option key={t} value={t}>{ETIQUETAS[t]}</option>)}
           </Seleccion>
@@ -86,7 +86,7 @@ export function NuevoContrato({ colaboradorId, alCerrar }: { colaboradorId?: str
             {cargos.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
           </Seleccion>
         </Campo>
-        <Campo etiqueta="Jefe inmediato" ayuda="Define el alcance de 'equipo' del líder.">
+        <Campo etiqueta="Jefe inmediato" ayuda="Verá a esta persona como parte de su equipo.">
           <Seleccion {...register("jefe_inmediato_id")}>
             <option value="">Sin jefe asignado</option>
             {nombres.filter(([id]) => id !== colaboradorId).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
@@ -124,16 +124,16 @@ export function NuevoContrato({ colaboradorId, alCerrar }: { colaboradorId?: str
             <option value="integral">Integral (mín. 13 SMLMV)</option>
           </Seleccion>
         </Campo>
-        <Campo etiqueta="Horas semanales" ayuda="No puede superar la jornada máxima legal vigente.">
+        <Campo etiqueta="Horas semanales">
           <Entrada required inputMode="decimal" {...register("horas_semanales")} />
         </Campo>
         <Campo etiqueta="Periodo de prueba (días)" ayuda="Máx. 60; en fijos < 1 año, 1/5 del término.">
           <Entrada type="number" min={0} {...register("periodo_prueba_dias", { valueAsNumber: true })} />
         </Campo>
       </div>
-      <Casilla etiqueta="El sábado es día laboral (afecta el conteo de días hábiles de vacaciones)" {...register("sabado_laboral")} />
+      <Casilla etiqueta="Sábado laboral" {...register("sabado_laboral")} />
       {tipo === "obra_labor" && (
-        <Campo etiqueta="Descripción detallada de la obra o labor">
+        <Campo etiqueta="Obra o labor">
           <AreaTexto required minLength={30} {...register("descripcion_obra")} />
         </Campo>
       )}

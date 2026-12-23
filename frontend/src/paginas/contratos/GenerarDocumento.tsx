@@ -18,7 +18,7 @@ const avisar = (e: unknown) => toast.error(mensajeError(e));
 function SinPlantillas() {
   return (
     <p className="text-sm text-slate-600">
-      No hay plantillas para este documento. <Link className="font-medium text-marca-700 hover:underline" to="/contratos/plantillas">Suba una plantilla de Word</Link>.
+      Sin plantillas. <Link className="font-medium text-marca-700 hover:underline" to="/contratos/plantillas">Subir plantilla</Link>
     </p>
   );
 }
@@ -43,7 +43,7 @@ function FormGenerar({ contrato, otrosies, alCerrar }: { contrato: Contrato; otr
       const valores = Object.fromEntries((campos.data ?? []).filter((c) => c.editable).map((c) => [c.campo, escritos[c.campo] ?? c.valor ?? ""]));
       return api<DocumentoGenerado>("/documentos-generados", { method: "POST", body: { ...base, valores } });
     },
-    { exito: "Borrador generado: revíselo antes de pasarlo al expediente", invalidar: [["generados"]] },
+    { exito: "Borrador generado", invalidar: [["generados"]] },
   );
   const porCompletar = campos.data?.filter((c) => c.editable) ?? [];
   const registrados = campos.data?.filter((c) => !c.editable) ?? [];
@@ -77,7 +77,7 @@ function FormGenerar({ contrato, otrosies, alCerrar }: { contrato: Contrato; otr
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold">Datos por completar</legend>
           {porCompletar.map((c) => (
-            <Campo key={c.campo} etiqueta={c.descripcion} ayuda={c.campo.startsWith("otro_") ? undefined : "No está registrado: también puede agregarlo en la ficha o en el contrato."}>
+            <Campo key={c.campo} etiqueta={c.descripcion} ayuda={c.campo.startsWith("otro_") ? undefined : "Sin registrar. También puede agregarlo en la ficha o en el contrato."}>
               <AreaTexto required rows={1} className="min-h-9!" maxLength={5000} value={escritos[c.campo] ?? c.valor ?? ""} onChange={(e) => setEscritos({ ...escritos, [c.campo]: e.target.value })} />
             </Campo>
           ))}
@@ -105,7 +105,7 @@ function FormGenerar({ contrato, otrosies, alCerrar }: { contrato: Contrato; otr
   );
 }
 
-function FormArchivar({ documento, contrato, alCerrar }: { documento: DocumentoGenerado; contrato: Contrato; alCerrar: () => void }) {
+function FormArchivar({ documento, alCerrar }: { documento: DocumentoGenerado; alCerrar: () => void }) {
   const catalogo = useCatalogoCampos();
   const [pdf, setPdf] = useState<File | null>(null);
   const [firma, setFirma] = useState(true);
@@ -126,7 +126,7 @@ function FormArchivar({ documento, contrato, alCerrar }: { documento: DocumentoG
         e.preventDefault();
         archivar.mutate(undefined, {
           onSuccess: (r) => {
-            toast.success(firma && !r.aviso ? "En el expediente y enviado a firma" : "Guardado en el expediente");
+            toast.success(firma && !r.aviso ? "Enviado a firma" : "Guardado en el expediente");
             if (r.aviso) toast.warning(`No se envió a firma: ${r.aviso}`);
             alCerrar();
           },
@@ -134,11 +134,11 @@ function FormArchivar({ documento, contrato, alCerrar }: { documento: DocumentoG
       }}
     >
       {manual && (
-        <Campo etiqueta="Documento en PDF" ayuda="Este servidor no convierte a PDF: descargue el Word, guárdelo como PDF sin cambiarlo y súbalo aquí.">
+        <Campo etiqueta="Documento en PDF" ayuda="Descargue el Word, guárdelo como PDF sin cambiarlo y súbalo.">
           <Entrada type="file" required accept="application/pdf" onChange={(e) => setPdf(e.target.files?.[0] ?? null)} className="h-auto! py-1.5!" />
         </Campo>
       )}
-      <Casilla etiqueta={`Enviar a firma de ${contrato.colaborador_nombre ?? "la persona"}`} checked={firma} onChange={(e) => setFirma(e.target.checked)} />
+      <Casilla etiqueta={"Enviar a firma"} checked={firma} onChange={(e) => setFirma(e.target.checked)} />
       <AlertaError error={archivar.error} />
       <PieFormulario>
         <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
@@ -170,7 +170,7 @@ export function DocumentosContrato({ contrato, otrosies }: { contrato: Contrato;
         filas={generados.data}
         cargando={generados.isLoading}
         clave={(d) => d.id}
-        vacio="Genere el contrato o un otrosí desde una plantilla de Word."
+        vacio="Sin documentos"
         columnas={[
           { titulo: "Documento", celda: (d) => (<><p className="font-medium">{d.nombre}</p><p className="text-xs text-slate-500">Plantilla: {d.plantilla}</p></>) },
           { titulo: "Generado", celda: (d) => fecha(d.generado_el) },
@@ -199,7 +199,7 @@ export function DocumentosContrato({ contrato, otrosies }: { contrato: Contrato;
                     variante="fantasma"
                     aria-label="Descartar borrador"
                     onClick={async () => {
-                      if (await confirmar({ titulo: "Descartar borrador", mensaje: "Se borra el documento. Los datos del contrato no cambian.", accion: "Descartar", peligro: true })) descartar.mutate(d.id);
+                      if (await confirmar({ titulo: "Descartar borrador", mensaje: "El contrato no cambia.", accion: "Descartar", peligro: true })) descartar.mutate(d.id);
                     }}
                   >
                     <DeleteRegular />
@@ -210,11 +210,11 @@ export function DocumentosContrato({ contrato, otrosies }: { contrato: Contrato;
           },
         ]}
       />
-      <Dialogo abierto={generar} alCambiar={setGenerar} titulo="Generar documento" descripcion="Se llena con los datos registrados. Solo se piden los que falten." ancho="2xl">
+      <Dialogo abierto={generar} alCambiar={setGenerar} titulo="Generar documento" ancho="2xl">
         <FormGenerar contrato={contrato} otrosies={otrosies} alCerrar={() => setGenerar(false)} />
       </Dialogo>
-      <Dialogo abierto={!!aArchivar} alCambiar={() => setAArchivar(null)} titulo="Pasar al expediente" descripcion="Revise antes el borrador: el documento queda en PDF en el expediente y ya no se puede descartar desde aquí.">
-        {aArchivar && <FormArchivar documento={aArchivar} contrato={contrato} alCerrar={() => setAArchivar(null)} />}
+      <Dialogo abierto={!!aArchivar} alCambiar={() => setAArchivar(null)} titulo="Pasar al expediente" descripcion="Después no se puede descartar.">
+        {aArchivar && <FormArchivar documento={aArchivar} alCerrar={() => setAArchivar(null)} />}
       </Dialogo>
     </Tarjeta>
   );
@@ -290,7 +290,7 @@ export function GenerarLote({ alCerrar }: { alCerrar: () => void }) {
       {plantilla && (
         <>
           <div>
-            <p className="mb-1 text-sm font-medium text-slate-700">Contratos vigentes ({seleccion.length} de máximo {MAX_LOTE})</p>
+            <p className="mb-1 text-sm font-medium text-slate-700">Contratos ({seleccion.length} de {MAX_LOTE})</p>
             <div className="max-h-56 space-y-1 overflow-y-auto rounded-md border border-slate-200 p-2">
               {compatibles.map((k) => (
                 <Casilla
@@ -301,11 +301,11 @@ export function GenerarLote({ alCerrar }: { alCerrar: () => void }) {
                   onChange={(e) => setSeleccion(e.target.checked ? [...seleccion, k.id] : seleccion.filter((x) => x !== k.id))}
                 />
               ))}
-              {!compatibles.length && <p className="p-2 text-sm text-slate-500">No hay contratos vigentes de este tipo.</p>}
+              {!compatibles.length && <p className="p-2 text-sm text-slate-500">Sin contratos de este tipo</p>}
             </div>
           </div>
           {libres.map((c) => (
-            <Campo key={c} etiqueta={nombreLibre(c)} ayuda="Igual para todos">
+            <Campo key={c} etiqueta={nombreLibre(c)}>
               <Entrada required value={valores[c] ?? plantilla.valores_defecto[c] ?? ""} onChange={(e) => setValores({ ...valores, [c]: e.target.value })} />
             </Campo>
           ))}

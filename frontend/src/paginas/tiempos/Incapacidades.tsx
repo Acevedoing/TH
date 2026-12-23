@@ -75,7 +75,7 @@ function RegistrarIncapacidad({ previas, alCerrar }: { previas: Incapacidad[]; a
             {entidades.filter((e) => e.tipo === (origen === "comun" ? "EPS" : "ARL")).map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
           </Seleccion>
         </Campo>
-        <Campo etiqueta="Diagnóstico (CIE-10)" ayuda="Dato de salud: se guarda cifrado.">
+        <Campo etiqueta="Diagnóstico (CIE-10)">
           <Entrada placeholder="J06.9" {...register("diagnostico_cie10")} />
         </Campo>
         <Campo etiqueta="Número de radicado"><Entrada {...register("numero_radicado")} /></Campo>
@@ -110,7 +110,7 @@ export function Incapacidades() {
     <>
       <EncabezadoPagina
         titulo="Incapacidades"
-        descripcion="Origen común: días 1–2 empleador, luego EPS; AFP del día 181 al 540. Origen laboral: ARL. Las prórrogas continúan el conteo."
+        ayuda="Origen común: días 1–2 empleador, luego EPS; AFP del 181 al 540. Origen laboral: ARL. Las prórrogas continúan el conteo."
         acciones={gestiona && <Boton onClick={() => setNueva(true)}><AddRegular /> Registrar incapacidad</Boton>}
       />
       <Tarjeta>
@@ -119,7 +119,7 @@ export function Incapacidades() {
           filas={lista.data}
           cargando={lista.isLoading}
           clave={(i) => i.id}
-          vacio="No hay incapacidades registradas."
+          vacio="Sin incapacidades"
           columnas={[
             { titulo: "Colaborador", celda: (i) => <span className={i.anulada ? "text-slate-500 line-through" : "font-medium"}>{i.colaborador_nombre}</span> },
             { titulo: "Periodo", celda: (i) => (<><p>{fecha(i.fecha_inicio)} – {fecha(i.fecha_fin)}</p><p className="text-xs text-slate-500">{i.dias} días{i.prorroga_de_id ? ` · prórroga (acumula ${i.dias_previos + i.dias})` : ""}</p></>) },

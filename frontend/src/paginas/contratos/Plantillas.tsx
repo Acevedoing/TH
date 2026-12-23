@@ -64,7 +64,7 @@ function SubirPlantilla({ anterior, alCerrar }: { anterior?: PlantillaDocumento;
   };
   return (
     <form onSubmit={enviar} className="space-y-3">
-      <Campo etiqueta="Nombre" ayuda={anterior ? undefined : "Si ya existe una con este nombre, se crea su versión siguiente."}>
+      <Campo etiqueta="Nombre" ayuda={anterior ? undefined : "Si el nombre ya existe, se crea una versión nueva."}>
         <Entrada required minLength={3} maxLength={120} disabled={!!anterior} value={nombre} onChange={(e) => setNombre(e.target.value)} />
       </Campo>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -81,7 +81,7 @@ function SubirPlantilla({ anterior, alCerrar }: { anterior?: PlantillaDocumento;
           </Seleccion>
         </Campo>
       </div>
-      <Campo etiqueta="Archivo de Word" ayuda="Formato .docx sin macros, con los campos entre llaves dobles: {{nombre_completo}}.">
+      <Campo etiqueta="Archivo de Word" ayuda="Archivo .docx sin macros, con campos como {{nombre_completo}}.">
         <Entrada type="file" required accept=".docx" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} className="h-auto! py-1.5!" />
       </Campo>
       <AlertaError error={subir.error} />
@@ -131,10 +131,7 @@ function ListaCampos({ catalogo }: { catalogo: CatalogoCampos | undefined }) {
     );
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-600">
-        Escriba cada campo en el Word tal como aparece aquí. Para un dato que la plataforma no tiene, invente uno que empiece por{" "}
-        <code className="rounded bg-slate-100 px-1">otro_</code>, por ejemplo <code className="rounded bg-slate-100 px-1">{"{{otro_ciudad_firma}}"}</code>: se pide al generar.
-      </p>
+      <p className="text-sm text-slate-600">Campo propio: <code className="rounded bg-slate-100 px-1">{"{{otro_ciudad_firma}}"}</code></p>
       {grupos.map((g) => (
         <Tarjeta key={g}>
           <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">{g}{g === "Otrosí" && " (solo en plantillas de otrosí)"}</h2>
@@ -166,13 +163,12 @@ export function Plantillas() {
   return (
     <>
       <EncabezadoPagina
-        titulo="Plantillas de contratos"
-        descripcion="Suba el modelo en Word con los campos marcados y genere los documentos desde cada contrato. Las cláusulas las aprueba el área jurídica."
+        titulo="Plantillas"
         acciones={<Boton onClick={() => setSubir(true)}><AddRegular /> Subir plantilla</Boton>}
       />
       {catalogo.data && !catalogo.data.convierte_a_pdf && (
         <div className="mb-4"><Aviso>
-          Este servidor no tiene LibreOffice, así que no convierte a PDF. Puede generar y descargar el Word, guardarlo como PDF y subirlo desde el contrato.
+          Sin conversión a PDF: falta LibreOffice en el servidor.
         </Aviso></div>
       )}
       <AlertaError error={retirar.error} />
@@ -185,7 +181,7 @@ export function Plantillas() {
             contenido: (
               <Tarjeta>
                 <div className="flex flex-wrap items-center justify-end gap-2 border-b border-slate-100 p-3">
-                  <span className="text-sm text-slate-500">¿Empieza de cero? Descargue un ejemplo:</span>
+                  <span className="text-sm text-slate-500">Ejemplos:</span>
                   <Boton tamano="sm" variante="secundario" onClick={() => bajar("/plantillas-documento/ejemplo", { clase: "contrato" })}><ArrowDownloadRegular /> Contrato</Boton>
                   <Boton tamano="sm" variante="secundario" onClick={() => bajar("/plantillas-documento/ejemplo", { clase: "otrosi" })}><ArrowDownloadRegular /> Otrosí</Boton>
                 </div>
@@ -193,7 +189,7 @@ export function Plantillas() {
                   filas={plantillas.data}
                   cargando={plantillas.isLoading}
                   clave={(p) => p.id}
-                  vacio="Aún no hay plantillas."
+                  vacio="Sin plantillas"
                   columnas={[
                     { titulo: "Plantilla", celda: (p) => (<><p className="font-medium">{p.nombre}</p><p className="text-xs text-slate-500">{p.nombre_original}</p></>) },
                     { titulo: "Documento", celda: (p) => <Insignia>{CLASES[p.clase]}</Insignia> },
@@ -213,7 +209,7 @@ export function Plantillas() {
                             variante="fantasma"
                             aria-label={`Retirar ${p.nombre}`}
                             onClick={async () => {
-                              if (await confirmar({ titulo: `Retirar «${p.nombre}»`, mensaje: "Ya no se podrá usar. Los documentos generados con ella no cambian.", accion: "Retirar", peligro: true })) retirar.mutate(p.id);
+                              if (await confirmar({ titulo: `Retirar «${p.nombre}»`, mensaje: "Los documentos ya generados no cambian.", accion: "Retirar", peligro: true })) retirar.mutate(p.id);
                             }}
                           >
                             <DeleteRegular />
@@ -229,10 +225,10 @@ export function Plantillas() {
           { id: "campos", titulo: "Campos disponibles", contenido: <ListaCampos catalogo={catalogo.data} /> },
         ]}
       />
-      <Dialogo abierto={!!subir} alCambiar={() => setSubir(null)} titulo={subir && subir !== true ? `Nueva versión de «${subir.nombre}»` : "Subir plantilla"} descripcion="Antes de guardarla se revisa que todos los campos existan.">
+      <Dialogo abierto={!!subir} alCambiar={() => setSubir(null)} titulo={subir && subir !== true ? `Nueva versión de «${subir.nombre}»` : "Subir plantilla"}>
         <SubirPlantilla anterior={subir && subir !== true ? subir : undefined} alCerrar={() => setSubir(null)} />
       </Dialogo>
-      <Dialogo abierto={!!valores} alCambiar={() => setValores(null)} titulo="Valores fijos" descripcion="Se escriben solos en cada documento, por ejemplo el representante legal. Al generar se pueden cambiar.">
+      <Dialogo abierto={!!valores} alCambiar={() => setValores(null)} titulo="Valores fijos" ayuda="Se escriben en cada documento; al generar se pueden cambiar.">
         {valores && <ValoresFijos plantilla={valores} alCerrar={() => setValores(null)} />}
       </Dialogo>
     </>

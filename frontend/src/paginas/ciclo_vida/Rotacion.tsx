@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { AlertaError, Cargando, EncabezadoPagina, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { GraficoBarras } from "@/components/graficos";
+import { AlertaError, Ayuda, Cargando, EncabezadoPagina, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useEmpresa } from "@/lib/empresa";
-import { contar, etiqueta, numero } from "@/lib/formato";
+import { contar, etiqueta } from "@/lib/formato";
 import type { Rotacion as RotacionDatos } from "@/lib/tipos";
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -30,7 +31,7 @@ function Conteo({ titulo, datos, etiquetar = (k: string) => k, vacio }: { titulo
           {filas.map(([k, v]) => (
             <li key={k}>
               <div className="mb-0.5 flex justify-between gap-2 text-xs"><span className="text-slate-700">{etiquetar(k)}</span><span className="tabular-nums text-slate-600">{v}</span></div>
-              <div className="h-2 rounded-r bg-slate-100"><div className="h-2 rounded-r bg-marca-600" style={{ width: `${(v * 100) / max}%` }} /></div>
+              <div className="h-2 overflow-hidden rounded-full bg-gray-100"><div className="h-2 rounded-full bg-marca-600" style={{ width: `${(v * 100) / max}%` }} /></div>
             </li>
           ))}
         </ul>
@@ -40,36 +41,27 @@ function Conteo({ titulo, datos, etiquetar = (k: string) => k, vacio }: { titulo
 }
 
 function Mensual({ datos }: { datos: RotacionDatos }) {
-  const max = Math.max(1, ...datos.meses.map((m) => Number(m.ir ?? 0)));
   return (
     <Tarjeta className="p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">Índice de rotación mensual (%)</h2>
+        <div className="flex items-center gap-1"><h2 className="text-sm font-semibold">Rotación mensual (%)</h2><Ayuda>Retiros del mes ÷ planta promedio × 100. Un retiro seguido de un contrato al día siguiente no se cuenta.</Ayuda></div>
         <p className="flex flex-wrap gap-x-3 text-xs text-slate-600">
-          <span className="flex items-center gap-1"><span className="size-2.5 rounded-sm bg-marca-600" /> Voluntaria</span>
-          <span className="flex items-center gap-1"><span className="size-2.5 rounded-sm bg-slate-400" /> Involuntaria y otras</span>
+          <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-marca-600" /> Voluntaria</span>
+          <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-slate-400" /> Involuntaria y otras</span>
         </p>
       </div>
-      <div className="flex h-44 items-end gap-1 sm:gap-1.5" role="img" aria-label={`Rotación mensual: ${datos.meses.map((m) => `${MESES[Number(m.etiqueta.slice(5)) - 1]} ${pct(m.ir)}`).join(", ")}`}>
-        {datos.meses.map((m) => {
-          const total = Number(m.ir ?? 0);
+      <GraficoBarras
+        nombre="Rotación mensual"
+        barras={datos.meses.map((m) => {
           const vol = Number(m.ir_voluntaria ?? 0);
-          return (
-            <div key={m.etiqueta} className="flex h-full min-w-0 flex-1 flex-col items-center gap-1" title={`${m.etiqueta}: ${pct(m.ir)} · ${contar(m.retiros, "retiro")} · planta ${m.planta_inicio}→${m.planta_fin}`}>
-              {/* La barra más alta ocupa el 85 %: el resto es para su cifra, y así las alturas quedan proporcionales. */}
-              <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-end">
-                <span className="text-[11px] tabular-nums text-slate-600">{m.retiros ? numero(total.toFixed(1)) : ""}</span>
-                <div className="flex w-full max-w-10 shrink-0 flex-col justify-end overflow-hidden rounded-t" style={{ height: `${(total * 85) / max}%` }}>
-                  <div className="bg-slate-400" style={{ height: `${total ? ((total - vol) * 100) / total : 0}%` }} />
-                  <div className="bg-marca-600" style={{ height: `${total ? (vol * 100) / total : 0}%` }} />
-                </div>
-              </div>
-              <span className="text-[11px] text-slate-500">{MESES[Number(m.etiqueta.slice(5)) - 1]}</span>
-            </div>
-          );
+          return {
+            etiqueta: MESES[Number(m.etiqueta.slice(5)) - 1],
+            cifra: pct(m.ir),
+            detalle: `${pct(m.ir)} · ${contar(m.retiros, "retiro")} · planta ${m.planta_inicio} → ${m.planta_fin}`,
+            partes: [{ valor: vol, color: "#1e56a3" }, { valor: Number(m.ir ?? 0) - vol, color: "#94a3b8" }],
+          };
         })}
-      </div>
-      <p className="mt-3 text-xs text-slate-500">IR = retiros del mes ÷ planta promedio ((inicio + fin) ÷ 2) × 100. Un retiro seguido de un nuevo contrato al día siguiente no se cuenta.</p>
+      />
     </Tarjeta>
   );
 }
@@ -88,7 +80,6 @@ export function Rotacion() {
     <>
       <EncabezadoPagina
         titulo="Rotación y retención"
-        descripcion="Retiros voluntarios e involuntarios, causas y motivos declarados en la entrevista de retiro."
         acciones={
           <Seleccion className="w-28!" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">
             {[actual, actual - 1, actual - 2, actual - 3].map((a) => <option key={a} value={a}>{a}</option>)}
@@ -103,21 +94,21 @@ export function Rotacion() {
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Indicador titulo="Rotación del año" valor={pct(r.anual.ir)} detalle={`${contar(r.anual.retiros, "retiro")} · planta ${r.anual.planta_inicio} → ${r.anual.planta_fin}`} />
             <Indicador titulo="Rotación voluntaria" valor={pct(r.anual.ir_voluntaria)} detalle={`${contar(r.anual.voluntarios, "renuncia o mutuo acuerdo", "renuncias o mutuos acuerdos")}`} />
-            <Indicador titulo="Retiro temprano" valor={pct(r.retiro_temprano_pct)} detalle="Se retiraron antes de cumplir un año" />
+            <Indicador titulo="Retiro temprano" valor={pct(r.retiro_temprano_pct)} detalle="Antes de un año" />
             <Indicador titulo="Entrevistas de retiro" valor={`${r.entrevistas_respondidas} / ${r.entrevistas_enviadas}`} detalle="Respondidas / enviadas" />
           </div>
           <Mensual datos={r} />
           <div className="grid gap-4 lg:grid-cols-3">
-            <Conteo titulo="Motivo principal (entrevista de retiro)" datos={r.motivos_entrevista} vacio="Aún no hay entrevistas respondidas." />
-            <Conteo titulo="Causal de terminación" datos={r.por_causal} etiquetar={etiqueta} vacio="Sin retiros en el año." />
-            <Conteo titulo="Antigüedad al retirarse" datos={r.por_antiguedad} vacio="Sin retiros en el año." />
+            <Conteo titulo="Motivo principal" datos={r.motivos_entrevista} vacio="Sin entrevistas" />
+            <Conteo titulo="Causal de terminación" datos={r.por_causal} etiquetar={etiqueta} vacio="Sin retiros" />
+            <Conteo titulo="Antigüedad al retirarse" datos={r.por_antiguedad} vacio="Sin retiros" />
           </div>
           <Tarjeta>
             <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Por área</h2>
             <Tabla
               filas={r.por_area}
               clave={(a) => a.etiqueta}
-              vacio="Sin datos."
+              vacio="Sin datos"
               columnas={[
                 { titulo: "Área", celda: (a) => a.etiqueta },
                 { titulo: "Planta inicio → fin", celda: (a) => <span className="tabular-nums">{a.planta_inicio} → {a.planta_fin}</span> },

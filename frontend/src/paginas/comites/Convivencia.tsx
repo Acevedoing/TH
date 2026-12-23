@@ -32,7 +32,7 @@ function Actuacion({ caso, alCerrar }: { caso: CasoConvivencia; alCerrar: () => 
         <Campo etiqueta="Nuevo estado"><Seleccion value={f.estado} onChange={(e) => setF({ ...f, estado: e.target.value as EstadoCaso })}>{Object.entries(ESTADOS).filter(([k]) => k !== "recibido").map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seleccion></Campo>
         <Campo etiqueta="Fecha"><Entrada type="date" value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></Campo>
       </div>
-      <Campo etiqueta="Actuación"><AreaTexto className="min-h-28!" value={f.actuacion} onChange={(e) => setF({ ...f, actuacion: e.target.value })} placeholder="Escucha a las partes, propuesta de acuerdo, seguimiento…" /></Campo>
+      <Campo etiqueta="Actuación"><AreaTexto className="min-h-28!" value={f.actuacion} onChange={(e) => setF({ ...f, actuacion: e.target.value })} /></Campo>
       {CERRADOS.includes(f.estado) && <Aviso>Este estado cierra el caso.</Aviso>}
       <AlertaError error={guardar.error} />
       <PieFormulario><Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton><Boton disabled={f.actuacion.length < 5} cargando={guardar.isPending} onClick={() => guardar.mutate(undefined, { onSuccess: alCerrar })}>Registrar</Boton></PieFormulario>
@@ -54,10 +54,10 @@ export function Convivencia() {
     <>
       <EncabezadoPagina
         titulo="Casos de convivencia"
-        descripcion="Confidenciales (Ley 1010 de 2006): cifrados y visibles solo para el Comité de Convivencia Laboral."
+        ayuda="Cifrados y visibles solo para el Comité de Convivencia Laboral (Ley 1010 de 2006)."
         acciones={comite && <Boton onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Radicar caso</Boton>}
       />
-      {!comite && comites.data && <div className="mb-4"><Aviso>No hay un Comité de Convivencia vigente. Talento Humano debe crearlo en Comités antes de radicar casos.</Aviso></div>}
+      {!comite && comites.data && <div className="mb-4"><Aviso>Sin Comité de Convivencia vigente: no se pueden radicar casos.</Aviso></div>}
       <AlertaError error={casos.error} />
       <div className="space-y-3">
         {casos.data?.map((c) => (
@@ -87,13 +87,13 @@ export function Convivencia() {
             )}
           </Tarjeta>
         ))}
-        {casos.data?.length === 0 && <Tarjeta className="flex items-center gap-2 p-5 text-sm text-slate-600"><LockClosedRegular className="size-4" /> No hay casos radicados.</Tarjeta>}
+        {casos.data?.length === 0 && <Tarjeta className="flex items-center gap-2 p-5 text-sm text-slate-600"><LockClosedRegular className="size-4" /> Sin casos</Tarjeta>}
       </div>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Radicar caso" descripcion="La descripción y las partes se guardan cifradas." ancho="2xl">
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Radicar caso" ancho="2xl">
         <div className="space-y-3">
           <Campo etiqueta="Fecha de recepción"><Entrada type="date" value={f.fecha_recepcion} onChange={(e) => setF({ ...f, fecha_recepcion: e.target.value })} /></Campo>
           <Campo etiqueta="Partes"><Entrada value={f.partes} onChange={(e) => setF({ ...f, partes: e.target.value })} /></Campo>
-          <Campo etiqueta="Descripción de los hechos"><AreaTexto className="min-h-32!" value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} /></Campo>
+          <Campo etiqueta="Hechos"><AreaTexto className="min-h-32!" value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} /></Campo>
           <AlertaError error={radicar.error} />
           <PieFormulario><Boton variante="secundario" onClick={() => setNuevo(false)}>Cancelar</Boton><Boton disabled={f.descripcion.length < 10 || f.partes.length < 3} cargando={radicar.isPending} onClick={() => radicar.mutate(undefined, { onSuccess: () => { setNuevo(false); setF({ fecha_recepcion: hoyISO(), descripcion: "", partes: "" }); } })}>Radicar</Boton></PieFormulario>
         </div>

@@ -49,7 +49,6 @@ function EntregarDotacion({ fila, periodo, alCerrar }: { fila: Fila; periodo: Pe
           </li>
         ))}
       </ul>
-      <p className="text-xs text-slate-500">La dotación se entrega en especie: no se compensa en dinero (CST art. 234).</p>
       <AlertaError error={error} />
       <PieFormulario>
         <Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton>
@@ -79,8 +78,8 @@ function Periodo() {
     <Tarjeta>
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
         <div>
-          <h2 className="text-sm font-semibold">Entrega de dotación de ley</h2>
-          {p && <p className="text-xs text-slate-500">Fecha límite {fecha(p.fecha_limite)} · tope {cop(p.tope_salarial)} · {p.entregados} de {p.elegibles} con derecho ya la recibieron</p>}
+          <h2 className="text-sm font-semibold">Dotación de ley</h2>
+          {p && <p className="text-xs text-slate-500">Fecha límite {fecha(p.fecha_limite)} · tope {cop(p.tope_salarial)} · {p.entregados} de {p.elegibles} entregadas</p>}
         </div>
         <Seleccion className="w-24! sm:ml-auto!" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">
           {[anioActual + 1, anioActual, anioActual - 1].map((a) => <option key={a} value={a}>{a}</option>)}
@@ -95,11 +94,11 @@ function Periodo() {
         filas={p?.filas}
         cargando={periodo.isLoading}
         clave={(f) => f.colaborador_id}
-        vacio="No hay contratos vigentes en la fecha de la entrega."
+        vacio="Sin contratos vigentes"
         columnas={[
           { titulo: "Colaborador", celda: (f) => <><p className="font-medium">{f.colaborador_nombre}</p><p className="text-xs text-slate-500">{f.cargo_nombre} · ingreso {fecha(f.ingreso)}</p></> },
           { titulo: "Derecho", celda: (f) => <><Insignia tono={f.elegible ? "exito" : "neutro"}>{f.elegible ? "Sí" : "No"}</Insignia><p className="mt-0.5 text-xs text-slate-500">{f.motivo}</p></> },
-          { titulo: "Elementos del cargo", celda: (f) => f.elementos.length ? <span className="text-xs">{f.elementos.map((e) => `${e.cantidad} × ${e.nombre}`).join(", ")}</span> : <span className="text-xs text-amber-700">Sin matriz para el cargo</span> },
+          { titulo: "Elementos del cargo", celda: (f) => f.elementos.length ? <span className="text-xs">{f.elementos.map((e) => `${e.cantidad} × ${e.nombre}`).join(", ")}</span> : <span className="text-xs text-amber-700">Sin matriz</span> },
           {
             titulo: "Entrega",
             celda: (f) => f.entregado
@@ -155,7 +154,7 @@ function Catalogo() {
           filas={elementos.data}
           cargando={elementos.isLoading}
           clave={(e) => e.id}
-          vacio="Sin elementos."
+          vacio="Sin elementos"
           columnas={[
             { titulo: "Elemento", celda: (e) => <><p>{e.nombre}</p>{e.norma_tecnica && <p className="text-xs text-slate-500">{e.norma_tecnica}</p>}</> },
             { titulo: "Tipo", celda: (e) => <Insignia tono={e.tipo === "epp" ? "info" : "neutro"}>{e.tipo === "epp" ? "EPP" : "Dotación"}</Insignia> },
@@ -176,7 +175,7 @@ function Catalogo() {
           filas={matriz.data}
           cargando={matriz.isLoading}
           clave={(m) => m.id}
-          vacio="Sin elementos asignados a cargos."
+          vacio="Sin elementos"
           columnas={[
             { titulo: "Cargo", celda: (m) => m.cargo_nombre },
             { titulo: "Elemento", celda: (m) => `${m.cantidad} × ${m.elemento_nombre}` },
@@ -224,7 +223,7 @@ function Entregas() {
         filas={entregas.data}
         cargando={entregas.isLoading}
         clave={(e) => e.id}
-        vacio="Sin entregas registradas."
+        vacio="Sin entregas"
         columnas={[
           { titulo: "Colaborador", celda: (e) => <span className="font-medium">{e.colaborador_nombre}</span> },
           { titulo: "Fecha", celda: (e) => fecha(e.fecha) },

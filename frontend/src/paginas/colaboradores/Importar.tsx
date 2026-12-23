@@ -75,17 +75,15 @@ export function ImportarColaboradores() {
       <Link to="/colaboradores" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
         <ArrowLeftRegular className="size-4" /> Colaboradores
       </Link>
-      <EncabezadoPagina titulo="Carga masiva de colaboradores" descripcion={`Registre la planta de ${empresa.razon_social} desde Excel, con contrato y afiliaciones si las tiene.`} />
+      <EncabezadoPagina titulo="Carga masiva" descripcion={empresa.razon_social} />
       <div className="space-y-4">
-        <Paso n={1} titulo="Descargue la plantilla" activo>
-          <p className="mb-3 text-sm text-slate-600">Trae las instrucciones de cada columna y las listas de cargos, áreas, sedes y entidades de seguridad social que ya existen en la plataforma.</p>
+        <Paso n={1} titulo="Plantilla" activo>
           <Boton variante="secundario" cargando={cargando === "plantilla"} onClick={() => ejecutar("plantilla", () => descargar("/importacion/colaboradores/plantilla", { empresa_id: empresa.id }))}>
             <ArrowDownloadRegular className="size-4" /> Descargar plantilla
           </Boton>
         </Paso>
 
-        <Paso n={2} titulo="Cargue el archivo diligenciado" activo>
-          <p className="mb-3 text-sm text-slate-600">Se revisa todo antes de guardar: verá los errores por fila. Si una sola fila tiene errores no se importa nada.</p>
+        <Paso n={2} titulo="Archivo" activo>
           <input ref={entrada} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={(e) => { elegir(e.target.files?.[0] ?? null); e.target.value = ""; }} />
           <div className="flex flex-wrap items-center gap-3">
             <Boton variante="secundario" cargando={cargando === "previa"} onClick={() => entrada.current?.click()}><ArrowUploadRegular className="size-4" /> Elegir archivo .xlsx</Boton>
@@ -102,7 +100,7 @@ export function ImportarColaboradores() {
               <Insignia tono="exito">{previa.validas} listas</Insignia>
               {previa.con_errores > 0 && <Insignia tono="peligro">{previa.con_errores} con errores</Insignia>}
               <label className="ml-auto flex items-center gap-1.5 text-xs text-slate-600">
-                <input type="checkbox" checked={soloErrores} onChange={(e) => setSoloErrores(e.target.checked)} /> Solo filas con observaciones
+                <input type="checkbox" checked={soloErrores} onChange={(e) => setSoloErrores(e.target.checked)} /> Solo con observaciones
               </label>
             </div>
             {filas.length > 0 && (
@@ -132,11 +130,7 @@ export function ImportarColaboradores() {
                 </table>
               </div>
             )}
-            {previa.con_errores > 0 ? (
-              <p className="text-sm text-slate-600">Corrija las filas marcadas en el Excel y vuelva a cargarlo.</p>
-            ) : (
-              <Boton cargando={cargando === "importar"} onClick={importar}>Importar {previa.total} colaboradores</Boton>
-            )}
+            <Boton disabled={previa.con_errores > 0} cargando={cargando === "importar"} onClick={importar}>Importar {previa.total}</Boton>
           </Paso>
         )}
 
@@ -145,7 +139,6 @@ export function ImportarColaboradores() {
             <CheckmarkCircleRegular className="size-6 shrink-0 text-emerald-600" />
             <div className="text-sm">
               <p className="font-semibold text-emerald-900">Se importaron {hecho.importadas} colaboradores.</p>
-              <p className="text-emerald-800">Los que tenían contrato quedaron activos y con su proceso de ingreso abierto en «Ingresos y retiros».</p>
               <Link to="/colaboradores" className="mt-2 inline-block font-medium text-emerald-900 underline">Ver colaboradores</Link>
             </div>
           </Tarjeta>

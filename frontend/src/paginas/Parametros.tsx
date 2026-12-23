@@ -40,16 +40,16 @@ function NuevaVigencia({ codigo, alCerrar }: { codigo: string; alCerrar: () => v
   return (
     <form onSubmit={handleSubmit((d) => crear.mutate(d, { onSuccess: alCerrar }))} className="space-y-3">
       <Aviso>
-        Los valores legales nunca se editan: se registra una vigencia nueva desde la fecha en que rige la norma. Los hechos anteriores se siguen calculando con el valor anterior.
+        La vigencia anterior se cierra; no se puede editar.
       </Aviso>
       <Campo etiqueta="Código">
         <Entrada required pattern="[A-Z0-9_]+" {...register("codigo")} />
       </Campo>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Campo etiqueta="Valor numérico" ayuda="Porcentajes en fracción: 0.90">
+        <Campo etiqueta="Valor numérico">
           <Entrada inputMode="decimal" {...register("valor")} />
         </Campo>
-        <Campo etiqueta="o valor texto" ayuda="Ej. 19:00">
+        <Campo etiqueta="o valor texto">
           <Entrada {...register("valor_texto")} />
         </Campo>
         <Campo etiqueta="Unidad">
@@ -122,10 +122,10 @@ export function Parametros() {
 
   return (
     <>
-      <EncabezadoPagina titulo="Parámetros legales" descripcion="Valores normativos con vigencia. Cada cálculo usa el valor vigente en la fecha del hecho." />
+      <EncabezadoPagina titulo="Parámetros legales" ayuda="Cada cálculo usa el valor vigente en la fecha del hecho." />
       {faltaSmlmv && (
         <div className="mb-4">
-          <Aviso>No está registrado el SMLMV de {anioActual}: no se pueden crear contratos de ese año hasta registrarlo.</Aviso>
+          <Aviso>Falta el SMLMV de {anioActual}: no se pueden crear contratos de ese año.</Aviso>
         </div>
       )}
       <Pestanas
@@ -145,7 +145,7 @@ export function Parametros() {
                   filas={vigentes.data}
                   cargando={vigentes.isLoading}
                   clave={(p) => p.id}
-                  vacio="Ningún parámetro tiene vigencia en esa fecha."
+                  vacio="Sin parámetros vigentes"
                   columnas={[
                     { titulo: "Código", celda: (p) => <span className="break-all font-mono text-xs md:whitespace-nowrap">{p.codigo}</span> },
                     { titulo: "Valor", celda: (p) => <span className="font-semibold">{valorParametro(p)}</span> },
@@ -216,14 +216,14 @@ export function Parametros() {
                   <Campo etiqueta="Año">
                     <Entrada type="number" className="w-28!" value={anio} onChange={(e) => setAnio(Number(e.target.value))} />
                   </Campo>
-                  {gestiona && <Boton tamano="sm" variante="secundario" cargando={generar.isPending} onClick={() => generar.mutate(undefined)}>Generar festivos del año</Boton>}
+                  {gestiona && <Boton tamano="sm" variante="secundario" cargando={generar.isPending} onClick={() => generar.mutate(undefined)}>Generar festivos</Boton>}
                 </div>
                 <AlertaError error={generar.error} />
                 <Tabla
                   filas={festivos.data}
                   cargando={festivos.isLoading}
                   clave={(f) => f.fecha}
-                  vacio="Sin festivos registrados para ese año."
+                  vacio="Sin festivos"
                   columnas={[
                     { titulo: "Festivo", celda: (f) => <span className="font-medium">{f.nombre}</span> },
                     { titulo: "Fecha", celda: (f) => fecha(f.fecha) },

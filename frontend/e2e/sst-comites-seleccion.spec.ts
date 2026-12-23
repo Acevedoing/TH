@@ -8,7 +8,7 @@ test("en el celular, el portal de empleo lleva al formulario y no se sale de la 
   await page.goto("/empleos");
   await page.getByRole("link", { name: /Técnico de mantenimiento industrial/ }).click();
   await expect(page).toHaveTitle(/Técnico de mantenimiento industrial/);
-  await page.getByRole("button", { name: "Ir al formulario de postulación" }).click();
+  await page.getByRole("button", { name: "Postularme" }).click();
   await expect(page.getByLabel("Nombres")).toBeInViewport();
   await page.locator('input[name="hoja_vida"]').setInputFiles({ name: "mi-hoja-de-vida.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF") });
   await expect(page.getByText("mi-hoja-de-vida.pdf")).toBeVisible();
@@ -26,7 +26,7 @@ test("SST, comités y el embudo de selección caben en el celular", async ({ pag
   }
   await page.goto("/comites");
   await page.getByRole("tab", { name: "Elecciones" }).first().click();
-  await expect(page.getByText("Elección de representantes de los trabajadores")).toBeVisible();
+  await expect(page.getByText("Elección de representantes")).toBeVisible();
   expect(await sinDesborde(page), "comités").toBe(true);
   await page.goto("/seleccion");
   await page.getByRole("link", { name: /Técnico de mantenimiento industrial/ }).click();

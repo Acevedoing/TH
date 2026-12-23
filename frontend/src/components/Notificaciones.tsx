@@ -102,7 +102,7 @@ export function CampanaNotificaciones() {
           ))}
           {bandeja.data?.items.length === 0 && (
             <li className="px-3 py-6 text-center">
-              <Text className={e.secundario}>No tiene notificaciones.</Text>
+              <Text className={e.secundario}>Sin notificaciones</Text>
             </li>
           )}
         </ul>

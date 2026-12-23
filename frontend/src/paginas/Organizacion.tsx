@@ -145,7 +145,7 @@ export function Organizacion() {
   if (!e) {
     return (
       <>
-        <EncabezadoPagina titulo="Organización" descripcion="Registre la primera empresa para comenzar." />
+        <EncabezadoPagina titulo="Organización" />
         {pestanaEmpresas}
       </>
     );
@@ -153,7 +153,7 @@ export function Organizacion() {
 
   return (
     <>
-      <EncabezadoPagina titulo="Organización" descripcion={`Estructura de ${empresa?.razon_social}`} />
+      <EncabezadoPagina titulo="Organización" />
       <Pestanas
         parametro="ver"
         pestanas={[
@@ -214,7 +214,7 @@ export function Organizacion() {
                         <Entrada placeholder="Operativo, táctico…" {...register("nivel")} />
                       </Campo>
                     </div>
-                    <Campo etiqueta="Nivel de riesgo ARL" ayuda="Clasificación del Decreto 1072/2015 (I a V).">
+                    <Campo etiqueta="Nivel de riesgo ARL" ayuda="De I a V (Decreto 1072 de 2015).">
                       <Seleccion {...register("nivel_riesgo_arl")}>
                         {RIESGOS.map((r, i) => <option key={r} value={i + 1}>Riesgo {r}</option>)}
                       </Seleccion>
@@ -280,7 +280,7 @@ export function Organizacion() {
                     <Campo etiqueta="Nombre">
                       <Entrada required {...register("nombre")} />
                     </Campo>
-                    <Campo etiqueta="Código DANE del municipio" ayuda="5 dígitos, p. ej. 11001 para Bogotá.">
+                    <Campo etiqueta="Municipio (DANE)">
                       <Entrada required pattern="\d{5}" {...register("municipio_dane")} />
                     </Campo>
                     <Campo etiqueta="Dirección">

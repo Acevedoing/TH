@@ -45,7 +45,7 @@ function Tarea({ t, abierto }: { t: TareaProceso; abierto: boolean }) {
       </div>
       {abierto && t.estado === "pendiente" && <Boton variante="fantasma" tamano="sm" onClick={() => setNoAplica(true)}>No aplica</Boton>}
       <Dialogo abierto={noAplica} alCambiar={setNoAplica} titulo="La tarea no aplica" descripcion={t.nombre}>
-        <Campo etiqueta="Motivo" ayuda={t.obligatoria ? "Obligatorio: la tarea es requerida" : undefined}><AreaTexto value={motivo} onChange={(e) => setMotivo(e.target.value)} /></Campo>
+        <Campo etiqueta="Motivo" ayuda={t.obligatoria ? "Obligatorio porque la tarea es requerida." : undefined}><AreaTexto value={motivo} onChange={(e) => setMotivo(e.target.value)} /></Campo>
         <PieFormulario>
           <Boton variante="secundario" onClick={() => setNoAplica(false)}>Cancelar</Boton>
           <Boton disabled={t.obligatoria && motivo.trim().length < 3} cargando={cambiar.isPending} onClick={() => cambiar.mutate({ estado: "no_aplica", observacion: motivo }, { onSuccess: () => setNoAplica(false) })}>Guardar</Boton>
@@ -71,13 +71,13 @@ function FirmarPaz({ paz, alCerrar }: { paz: PazSalvo; alCerrar: () => void }) {
   return (
     <div className="space-y-3">
       <RadioGroup aria-label="Resultado" value={conPendientes ? "pendientes" : "aprobado"} onChange={(_, d) => setConPendientes(d.value === "pendientes")}>
-        <Radio value="aprobado" label="A paz y salvo: no debe nada a esta área" />
-        <Radio value="pendientes" label="Con pendientes: falta devolver o resolver algo" />
+        <Radio value="aprobado" label="A paz y salvo" />
+        <Radio value="pendientes" label="Con pendientes" />
       </RadioGroup>
       {conPendientes && (
         <>
-          <Campo etiqueta="Pendientes" ayuda="Escriba uno por línea."><AreaTexto value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Falta devolver el carné" /></Campo>
-          <Campo etiqueta="Valor estimado (opcional)" ayuda="Solo informativo: descontarlo de la liquidación exige autorización escrita del trabajador (CST art. 149).">
+          <Campo etiqueta="Pendientes"><AreaTexto value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Uno por línea" /></Campo>
+          <Campo etiqueta="Valor estimado (opcional)" ayuda="Informativo: descontarlo de la liquidación exige autorización escrita (CST art. 149).">
             <Entrada type="number" min={0} value={descuento} onChange={(e) => setDescuento(e.target.value)} />
           </Campo>
         </>
@@ -214,7 +214,7 @@ export function DetalleProceso() {
                   </div>
                   <Insignia tono={e.respondida ? "exito" : "neutro"}>{e.respondida ? "Respondida" : "Sin responder"}</Insignia>
                 </div>
-              )) : <p className="p-3 text-sm text-slate-500">Sin encuestas vinculadas.</p>}
+              )) : <p className="p-3 text-sm text-slate-500">Sin encuestas</p>}
             </Tarjeta>
           </section>
         </div>
@@ -229,7 +229,7 @@ export function DetalleProceso() {
           <Tabla
             filas={p.activos}
             clave={(a) => a.id}
-            vacio="Sin activos asignados."
+            vacio="Sin activos"
             columnas={[
               { titulo: "Activo", celda: (a) => <><p>{a.descripcion}</p><p className="text-xs text-slate-500">{TIPOS_ACTIVO[a.tipo]}{a.serial && ` · ${a.serial}`}</p></> },
               { titulo: "Entregado", celda: (a) => fecha(a.entregado_el) },
@@ -245,7 +245,7 @@ export function DetalleProceso() {
           <Tabla
             filas={p.accesos}
             clave={(a) => a.id}
-            vacio="Sin accesos registrados."
+            vacio="Sin accesos"
             columnas={[
               { titulo: "Sistema", celda: (a) => <><p>{a.sistema}</p>{a.usuario && <p className="font-mono text-xs text-slate-500">{a.usuario}</p>}</> },
               { titulo: "Otorgado", celda: (a) => fecha(a.otorgado_el) },

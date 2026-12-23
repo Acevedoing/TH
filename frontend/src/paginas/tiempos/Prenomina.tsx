@@ -57,7 +57,7 @@ export function Prenomina() {
     invalidar: [["cortes"]],
   });
   const cerrar = useAccion((c: Corte) => api(`/tiempos/prenomina/cortes/${c.id}/cerrar`, { method: "POST" }), {
-    exito: "Corte cerrado: el consolidado quedó congelado",
+    exito: "Corte cerrado",
     invalidar: [["cortes"]],
   });
   const exportar = (formato: "csv" | "xlsx" | "json") =>
@@ -73,7 +73,7 @@ export function Prenomina() {
     <>
       <EncabezadoPagina
         titulo="Pre-nómina"
-        descripcion="Consolidado de novedades del periodo para el software de nómina. No liquida valores ni transmite a la DIAN o la PILA."
+        ayuda="Novedades para el software de nómina. No liquida valores ni transmite a la DIAN o la PILA."
         acciones={<Boton onClick={() => setNuevo(true)}><AddRegular /> Nuevo corte</Boton>}
       />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
@@ -91,7 +91,7 @@ export function Prenomina() {
               ))}
             </ul>
           ) : (
-            <p className="p-4 text-sm text-slate-500">Aún no hay cortes.</p>
+            <p className="p-4 text-sm text-slate-500">Sin cortes</p>
           )}
         </Tarjeta>
 
@@ -101,14 +101,14 @@ export function Prenomina() {
               <div className="mr-auto min-w-0">
                 <p className="text-sm font-semibold">{fecha(corte.periodo_desde)} – {fecha(corte.periodo_hasta)}</p>
                 <p className="text-xs text-slate-500">
-                  {corte.estado === "cerrado" ? `Cerrado ${fechaHora(corte.cerrado_at)} · fotografía congelada` : "Abierto · se recalcula con cada novedad aprobada"} · {colaboradores} colaboradores, {items.data?.length ?? 0} conceptos
+                  {corte.estado === "cerrado" ? `Cerrado ${fechaHora(corte.cerrado_at)}` : "Abierto"} · {colaboradores} colaboradores, {items.data?.length ?? 0} conceptos
                 </p>
               </div>
               <Boton tamano="sm" variante="secundario" onClick={() => exportar("xlsx")}><ArrowDownloadRegular /> Excel</Boton>
               <Boton tamano="sm" variante="secundario" onClick={() => exportar("csv")}><ArrowDownloadRegular /> CSV</Boton>
               <Boton tamano="sm" variante="secundario" onClick={() => exportar("json")}><ArrowDownloadRegular /> JSON</Boton>
               {corte.estado === "abierto" && (
-                <Boton tamano="sm" cargando={cerrar.isPending} onClick={() => void confirmar({ titulo: "¿Cerrar el corte?", mensaje: "El consolidado queda congelado y ya no se recalcula.", accion: "Cerrar corte" }).then((ok) => ok && cerrar.mutate(corte))}>
+                <Boton tamano="sm" cargando={cerrar.isPending} onClick={() => void confirmar({ titulo: "¿Cerrar el corte?", mensaje: "Ya no se recalcula.", accion: "Cerrar corte" }).then((ok) => ok && cerrar.mutate(corte))}>
                   <LockClosedRegular /> Cerrar corte
                 </Boton>
               )}
@@ -118,7 +118,7 @@ export function Prenomina() {
               filas={items.data}
               cargando={items.isLoading}
               clave={(i) => `${i.colaborador_id}-${i.concepto}-${i.detalle}`}
-              vacio="No hay novedades en el periodo."
+              vacio="Sin novedades"
               columnas={[
                 { titulo: "Colaborador", celda: (i) => (<><p className="font-medium">{i.nombre}</p><p className="text-xs text-slate-500">{i.documento}</p></>) },
                 { titulo: "C. costo", celda: (i) => i.centro_costo ?? "—" },
@@ -130,7 +130,7 @@ export function Prenomina() {
           </Tarjeta>
         )}
       </div>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo corte de pre-nómina">
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo corte">
         <form onSubmit={handleSubmit((d) => crear.mutate(d, { onSuccess: (c) => { setSeleccionado(c.id); setNuevo(false); } }))} className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <Campo etiqueta="Desde"><Entrada type="date" required {...register("periodo_desde")} /></Campo>

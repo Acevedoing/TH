@@ -34,11 +34,11 @@ function DetalleReunion({ r }: { r: ReunionUnoAUno }) {
         <h2 className="font-semibold">1:1 de {r.jefe_nombre} con {r.colaborador_nombre}</h2>
         <p className="text-xs text-slate-500">{fecha(r.fecha)}</p>
       </div>
-      <Campo etiqueta="Temas de la agenda" ayuda="Ambos pueden proponer temas antes de la reunión.">
+      <Campo etiqueta="Agenda">
         <AreaTexto rows={3} value={temas} onChange={(e) => setTemas(e.target.value)} />
       </Campo>
       {r.soy_jefe ? (
-        <Campo etiqueta="Notas compartidas" ayuda="Las ve el colaborador.">
+        <Campo etiqueta="Notas compartidas">
           <AreaTexto rows={4} value={compartidas} onChange={(e) => setCompartidas(e.target.value)} />
         </Campo>
       ) : (
@@ -48,7 +48,7 @@ function DetalleReunion({ r }: { r: ReunionUnoAUno }) {
         </div>
       )}
       {r.soy_jefe && (
-        <Campo etiqueta="Notas privadas" ayuda="Solo usted las ve. Se guardan cifradas.">
+        <Campo etiqueta="Notas privadas" ayuda="Solo usted las ve.">
           <div className="relative">
             <LockClosedRegular className="absolute right-2 top-2 size-3.5 text-slate-500" />
             <AreaTexto rows={3} value={privadas} onChange={(e) => setPrivadas(e.target.value)} />
@@ -137,11 +137,10 @@ export function UnoAUno() {
     <>
       <EncabezadoPagina
         titulo="Conversaciones 1:1"
-        descripcion="Encuentros periódicos con su jefe o su equipo: agenda compartida, notas y acuerdos."
         acciones={equipo.length > 0 && <Boton onClick={() => setNueva(true)}><AddRegular className="size-4" /> Agendar 1:1</Boton>}
       />
       {reuniones.isLoading ? <Cargando /> : reuniones.error ? <AlertaError error={reuniones.error} /> : lista.length === 0 ? (
-        <Tarjeta className="p-6 text-center text-sm text-slate-500">{equipo.length ? "Agende su primer 1:1 con una persona de su equipo." : "Cuando su jefe agende un 1:1 con usted, aparecerá aquí."}</Tarjeta>
+        <Tarjeta className="p-6 text-center text-sm text-slate-500">{equipo.length ? "Sin conversaciones" : "Sin conversaciones"}</Tarjeta>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
           <Tarjeta className="divide-y divide-slate-100 self-start">
@@ -187,7 +186,7 @@ function TarjetaFeedback({ f, recibido }: { f: Feedback; recibido: boolean }) {
           <p><span className="font-medium">{recibido ? f.de_nombre : `Para ${f.para_nombre}`}</span> <span className="text-xs text-slate-500">· {fecha(f.fecha)} · {f.tipo === "reconocer" ? "Fortaleza" : "Oportunidad de mejora"}</span></p>
           {f.pregunta && <p className="mt-1 text-xs italic text-slate-500">«{f.pregunta}»</p>}
           <p className="mt-1 whitespace-pre-line text-slate-700">{f.mensaje}</p>
-          {f.compartir_con_jefe && <p className="mt-1 text-xs text-slate-500">Compartida con el jefe inmediato</p>}
+          {f.compartir_con_jefe && <p className="mt-1 text-xs text-slate-500">Compartida con el jefe</p>}
         </div>
       </div>
     </Tarjeta>
@@ -222,10 +221,10 @@ function Dar({ para: inicial, solicitud, alTerminar }: { para?: string; solicitu
           </button>
         ))}
       </div>
-      <Campo etiqueta="Mensaje" ayuda="Sea específico: qué observó, en qué situación y qué efecto tuvo.">
+      <Campo etiqueta="Mensaje" ayuda="Qué observó, en qué situación y qué efecto tuvo.">
         <AreaTexto required minLength={10} maxLength={3000} rows={4} value={mensaje} onChange={(e) => setMensaje(e.target.value)} />
       </Campo>
-      <Casilla etiqueta="Compartirla también con su jefe inmediato (puede tenerse en cuenta en su evaluación)" checked={compartir} onChange={(e) => setCompartir(e.target.checked)} />
+      <Casilla etiqueta="Compartir con su jefe (puede contar en su evaluación)" checked={compartir} onChange={(e) => setCompartir(e.target.checked)} />
       <AlertaError error={enviar.error} />
       <div className="flex justify-end"><Boton type="submit" cargando={enviar.isPending}><SendRegular className="size-4" /> Enviar</Boton></div>
     </form>
@@ -243,7 +242,7 @@ function Solicitudes() {
   if (lista.isLoading) return <Cargando />;
   return (
     <>
-      {!lista.data?.length ? <Tarjeta className="p-6 text-center text-sm text-slate-500">Nadie le ha pedido retroalimentación por ahora.</Tarjeta> : (
+      {!lista.data?.length ? <Tarjeta className="p-6 text-center text-sm text-slate-500">Sin solicitudes</Tarjeta> : (
         <div className="space-y-2">
           {lista.data.map((x) => (
             <Tarjeta key={x.id} className="flex flex-wrap items-center gap-3 p-4">
@@ -278,7 +277,7 @@ function Pedir() {
     <div className="grid gap-4 lg:grid-cols-2">
       <Tarjeta className="p-5">
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); pedirla.mutate(undefined, { onSuccess: () => { setElegidos([]); setPregunta(""); } }); }}>
-          <Campo etiqueta="¿Sobre qué quiere retroalimentación?"><AreaTexto required minLength={10} rows={2} value={pregunta} onChange={(e) => setPregunta(e.target.value)} placeholder="Ej.: ¿Cómo me fue en la presentación del proyecto?" /></Campo>
+          <Campo etiqueta="Tema"><AreaTexto required minLength={10} rows={2} value={pregunta} onChange={(e) => setPregunta(e.target.value)} placeholder="¿Cómo me fue en la presentación?" /></Campo>
           <Campo etiqueta={`¿A quién? (${elegidos.length} de 10)`}>
             <Entrada placeholder="Buscar" value={texto} onChange={(e) => setTexto(e.target.value)} />
           </Campo>
@@ -306,7 +305,7 @@ function Pedir() {
               <Insignia tono={x.estado === "respondida" ? "exito" : x.estado === "declinada" ? "neutro" : "aviso"}>{etiqueta(x.estado)}</Insignia>
             </li>
           ))}
-          {enviadas.data?.length === 0 && <li className="py-2 text-slate-500">Aún no ha pedido retroalimentación.</li>}
+          {enviadas.data?.length === 0 && <li className="py-2 text-slate-500">Sin solicitudes</li>}
         </ul>
       </Tarjeta>
     </div>
@@ -316,7 +315,7 @@ function Pedir() {
 function Lista({ recibido }: { recibido: boolean }) {
   const lista = useQuery({ queryKey: ["feedback", recibido ? "recibido" : "enviado"], queryFn: () => api<Feedback[]>(`/desempeno/feedback/${recibido ? "recibido" : "enviado"}`) });
   if (lista.isLoading) return <Cargando />;
-  if (!lista.data?.length) return <Tarjeta className="p-6 text-center text-sm text-slate-500">{recibido ? "Aún no ha recibido retroalimentación." : "Aún no ha dado retroalimentación."}</Tarjeta>;
+  if (!lista.data?.length) return <Tarjeta className="p-6 text-center text-sm text-slate-500">{recibido ? "Sin retroalimentación" : "Sin retroalimentación"}</Tarjeta>;
   return <div className="space-y-2">{lista.data.map((f) => <TarjetaFeedback key={f.id} f={f} recibido={recibido} />)}</div>;
 }
 
@@ -325,7 +324,7 @@ export function Retroalimentacion() {
   const n = solicitudes.data?.length ?? 0;
   return (
     <>
-      <EncabezadoPagina titulo="Retroalimentación" descripcion="Dé, pida y reciba retroalimentación en cualquier momento, no solo en la evaluación anual." />
+      <EncabezadoPagina titulo="Retroalimentación" />
       <Pestanas
         parametro="ver"
         pestanas={[
@@ -351,7 +350,6 @@ export function FeedbackDelPeriodo({ colaboradorId, desde, hasta }: { colaborado
   return (
     <Tarjeta className="p-5">
       <h2 className="mb-1 text-sm font-semibold">Retroalimentación del periodo</h2>
-      <p className="mb-3 text-xs text-slate-500">Compartida con usted por sus compañeros entre el {fecha(desde)} y el {fecha(hasta)}.</p>
       <div className="space-y-2">{lista.data.map((f) => <TarjetaFeedback key={f.id} f={f} recibido />)}</div>
     </Tarjeta>
   );

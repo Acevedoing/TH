@@ -68,7 +68,7 @@ export function Calendario() {
     <>
       <EncabezadoPagina
         titulo="Calendario del equipo"
-        descripcion="Vacaciones, licencias y permisos de las personas a su cargo. Las incapacidades y suspensiones aparecen como «No disponible», sin el motivo."
+        ayuda="Las incapacidades y suspensiones aparecen como «No disponible»."
         acciones={
           <div className="flex items-center gap-1">
             <Boton variante="secundario" tamano="icono" onClick={() => mover(-1)} aria-label="Mes anterior"><ChevronLeftRegular className="size-4" /></Boton>
@@ -83,7 +83,7 @@ export function Calendario() {
       </div>
       <Tarjeta className="overflow-hidden">
         {ausencias.isLoading ? <Cargando /> : personas.length === 0 ? (
-          <p className="p-6 text-center text-sm text-slate-500">Nadie de su equipo tiene ausencias registradas en {MESES[mes.getMonth()].toLowerCase()}.</p>
+          <p className="p-6 text-center text-sm text-slate-500">Sin ausencias</p>
         ) : (
           <>
           <Agenda ausencias={ausencias.data ?? []} hoy={hoyIso} />

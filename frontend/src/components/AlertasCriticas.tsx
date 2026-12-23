@@ -1,19 +1,15 @@
-import { Button, makeStyles, MessageBar, MessageBarActions, MessageBarBody, MessageBarTitle } from "@fluentui/react-components";
-import { DismissRegular } from "@fluentui/react-icons";
+import { DismissRegular, ErrorCircleRegular, WarningRegular } from "@fluentui/react-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { BotonEnlace } from "@/components/ui";
+import { Link } from "react-router-dom";
 import { api } from "@/lib/api";
 import { useEmpresa } from "@/lib/empresa";
-import { hoyISO } from "@/lib/formato";
+import { cn, contar, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
-import type { AlertasSst, AlertaVencimiento } from "@/lib/tipos";
+import type { AlertasSst, AlertaVencimiento, CuotaSena } from "@/lib/tipos";
 
 /** Margen de práctica para avisar de un preaviso próximo a su límite; no es un valor legal. */
 const DIAS_PREAVISO = 7;
-
-// El texto se parte en varias líneas: en el celular no cabe junto a los botones.
-const useEstilos = makeStyles({ barra: { minWidth: 0, whiteSpace: "normal", paddingTop: "6px", paddingBottom: "6px" } });
 
 interface Alerta {
   clave: string;
@@ -43,8 +39,7 @@ function leer(clave: string): string[] {
 }
 
 /** Avisos que no dan espera, según los permisos. Al cerrarlos vuelven al día siguiente, o antes si aparece un caso nuevo. */
-export function AlertasCriticas({ contratos }: { contratos?: AlertaVencimiento[] }) {
-  const e = useEstilos();
+export function AlertasCriticas({ contratos, cuota }: { contratos?: AlertaVencimiento[]; cuota?: CuotaSena }) {
   const { me, puede } = useSesion();
   const { empresa } = useEmpresa();
   const almacen = `th.alertas.${me?.id}`;
@@ -60,6 +55,7 @@ export function AlertasCriticas({ contratos }: { contratos?: AlertaVencimiento[]
   const vencidos = sinPreaviso.filter((a) => a.fecha_limite_preaviso < hoy);
   const proximos = sinPreaviso.filter((a) => a.fecha_limite_preaviso >= hoy && a.fecha_limite_preaviso <= sumarDias(hoy, DIAS_PREAVISO));
   const examenes = sst.data?.ordenes_vencidas ?? [];
+  const faltanAprendices = cuota?.faltantes ?? 0;
   const firma = (tipo: string, ids: string[]) => `${hoy}|${tipo}|${[...ids].sort().join(",")}`;
 
   const alertas: Alerta[] = [
@@ -67,7 +63,7 @@ export function AlertasCriticas({ contratos }: { contratos?: AlertaVencimiento[]
       ? [{
           clave: firma("preaviso-vencido", vencidos.map((a) => a.contrato_id)),
           intencion: "error" as const,
-          titulo: vencidos.length === 1 ? "Venció el plazo de preaviso de un contrato" : `Venció el plazo de preaviso de ${vencidos.length} contratos`,
+          titulo: vencidos.length === 1 ? "1 preaviso vencido" : `${vencidos.length} preavisos vencidos`,
           detalle: nombres(vencidos.map((a) => a.colaborador_nombre)),
           enlace: "/contratos/vencimientos",
         }]
@@ -76,7 +72,7 @@ export function AlertasCriticas({ contratos }: { contratos?: AlertaVencimiento[]
       ? [{
           clave: firma("preaviso-proximo", proximos.map((a) => a.contrato_id)),
           intencion: "warning" as const,
-          titulo: `${proximos.length === 1 ? "Un contrato necesita" : `${proximos.length} contratos necesitan`} decisión de preaviso esta semana`,
+          titulo: `${contar(proximos.length, "preaviso")} por decidir esta semana`,
           detalle: nombres(proximos.map((a) => a.colaborador_nombre)),
           enlace: "/contratos/vencimientos",
         }]
@@ -85,9 +81,18 @@ export function AlertasCriticas({ contratos }: { contratos?: AlertaVencimiento[]
       ? [{
           clave: firma("examenes", examenes.map((o) => o.id)),
           intencion: "error" as const,
-          titulo: examenes.length === 1 ? "Un examen médico ocupacional está vencido" : `${examenes.length} exámenes médicos ocupacionales están vencidos`,
-          detalle: "Pasó la fecha límite sin registrar el resultado",
+          titulo: examenes.length === 1 ? "1 examen médico vencido" : `${examenes.length} exámenes médicos vencidos`,
+          detalle: nombres(examenes.map((o) => o.colaborador_nombre)),
           enlace: "/sst",
+        }]
+      : []),
+    ...(faltanAprendices > 0
+      ? [{
+          clave: firma("aprendices", [String(faltanAprendices)]),
+          intencion: "warning" as const,
+          titulo: `${faltanAprendices === 1 ? "Falta" : "Faltan"} ${contar(faltanAprendices, "aprendiz", "aprendices")} SENA`,
+          detalle: `${cuota!.aprendices_vinculados} de ${cuota!.aprendices_requeridos}`,
+          enlace: "/contratos",
         }]
       : []),
   ].filter((a) => !cerradas.includes(a.clave));
@@ -104,17 +109,21 @@ export function AlertasCriticas({ contratos }: { contratos?: AlertaVencimiento[]
 
   if (!alertas.length) return null;
   return (
-    <section aria-label="Alertas críticas" className="mb-4 space-y-2">
-      {alertas.map((a) => (
-        <MessageBar key={a.clave} intent={a.intencion} layout="singleline" className={e.barra}>
-          <MessageBarBody>
-            <MessageBarTitle>{a.titulo}.</MessageBarTitle> {a.detalle}
-          </MessageBarBody>
-          <MessageBarActions containerAction={<Button appearance="transparent" size="small" icon={<DismissRegular />} aria-label={`Cerrar aviso: ${a.titulo}`} onClick={() => cerrar(a.clave)} />}>
-            <BotonEnlace a={a.enlace} tamano="sm" variante="secundario">Revisar</BotonEnlace>
-          </MessageBarActions>
-        </MessageBar>
-      ))}
+    <section aria-label="Alertas críticas" className="mb-4 flex flex-wrap gap-2">
+      {alertas.map((a) => {
+        const grave = a.intencion === "error";
+        const Icono = grave ? ErrorCircleRegular : WarningRegular;
+        return (
+          <div key={a.clave} className={cn("flex max-w-full items-center rounded-lg text-sm max-sm:w-full", grave ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900")}>
+            <Link to={a.enlace} title={a.detalle} className="flex min-w-0 flex-1 items-center gap-2 py-2 pl-3 hover:underline max-lg:py-3">
+              <Icono className="size-4 shrink-0" />
+              <span className="shrink-0 font-medium">{a.titulo}</span>
+              <span className="max-w-72 truncate opacity-90 max-sm:hidden">{a.detalle}</span>
+            </Link>
+            <button type="button" aria-label={`Cerrar aviso: ${a.titulo}`} onClick={() => cerrar(a.clave)} className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg hover:bg-black/5 max-lg:size-11"><DismissRegular className="size-3.5" /></button>
+          </div>
+        );
+      })}
     </section>
   );
 }

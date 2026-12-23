@@ -25,7 +25,7 @@ function Firmar({ firma, alCerrar }: { firma: SolicitudFirma; alCerrar: () => vo
         <p className="break-words font-medium">{firma.tipo_documento}: {firma.archivo_nombre}</p>
         <p className="text-xs text-slate-500">Leído el {fechaHora(firma.visto_at)}</p>
       </div>
-      <Campo etiqueta="Escriba su nombre completo" ayuda="Nombres y apellidos tal como aparecen en su expediente.">
+      <Campo etiqueta="Escriba su nombre completo" ayuda="Como aparece en su expediente.">
         <Entrada value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" autoCapitalize="words" />
       </Campo>
       <div>
@@ -52,7 +52,7 @@ export function VerConstancia({ firmaId }: { firmaId: string }) {
   return (
     <div className="space-y-4 text-sm">
       {d.integro
-        ? <Aviso tono="exito">El documento no ha cambiado desde que se envió a firma.</Aviso>
+        ? <Aviso tono="exito">Documento íntegro</Aviso>
         : <AlertaError error={new Error("El documento actual no coincide con el que se firmó.")} />}
       <dl className="grid gap-3 sm:grid-cols-2">
         <Dato titulo="Documento">{`${d.documento.tipo}: ${d.documento.nombre}`}</Dato>
@@ -98,7 +98,7 @@ export function MisFirmas() {
 
   return (
     <>
-      <EncabezadoPagina titulo="Mis firmas" descripcion="Primero abra el documento y léalo; después vuelva aquí para firmarlo. La lectura queda registrada." />
+      <EncabezadoPagina titulo="Mis firmas" ayuda="Abra y lea el documento para poder firmarlo. La lectura queda registrada." />
       {pendientes.length > 0 && (
         <div className="mb-4 grid gap-3 md:grid-cols-2">
           {pendientes.map((f) => (
@@ -122,7 +122,7 @@ export function MisFirmas() {
           filas={anteriores}
           cargando={firmas.isLoading}
           clave={(f) => f.id}
-          vacio={pendientes.length ? "Aquí verá los documentos que ya firmó o rechazó." : "No tiene documentos para firmar."}
+          vacio={pendientes.length ? "Sin firmas anteriores" : "Sin documentos por firmar"}
           columnas={[
             { titulo: "Documento", celda: (f) => (<><p className="font-medium">{f.archivo_nombre}</p><p className="text-xs text-slate-500">{f.tipo_documento}</p></>) },
             { titulo: "Recibido", celda: (f) => fecha(f.created_at) },
@@ -136,14 +136,14 @@ export function MisFirmas() {
         {firmando && <Firmar firma={firmando} alCerrar={() => setFirmando(null)} />}
       </Dialogo>
       <Dialogo abierto={!!rechazando} alCambiar={() => setRechazando(null)} titulo="Rechazar firma" descripcion={rechazando?.archivo_nombre ?? undefined}>
-        <Campo etiqueta="Motivo" ayuda="Lo verá Talento Humano. Mínimo 5 caracteres."><AreaTexto value={motivo} onChange={(e) => setMotivo(e.target.value)} /></Campo>
+        <Campo etiqueta="Motivo" ayuda="Lo verá Talento Humano."><AreaTexto value={motivo} onChange={(e) => setMotivo(e.target.value)} /></Campo>
         <AlertaError error={rechazar.error} />
         <PieFormulario>
           <Boton variante="secundario" onClick={() => setRechazando(null)}>Cancelar</Boton>
           <Boton variante="peligro" disabled={motivo.length < 5} cargando={rechazar.isPending} onClick={() => rechazando && rechazar.mutate(rechazando, { onSuccess: () => setRechazando(null) })}>Rechazar</Boton>
         </PieFormulario>
       </Dialogo>
-      <Dialogo abierto={!!constancia} alCambiar={() => setConstancia(null)} titulo="Constancia de firma electrónica" ancho="2xl">
+      <Dialogo abierto={!!constancia} alCambiar={() => setConstancia(null)} titulo="Constancia de firma" ancho="2xl">
         {constancia && <VerConstancia firmaId={constancia} />}
       </Dialogo>
     </>

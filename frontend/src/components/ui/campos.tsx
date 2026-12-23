@@ -1,5 +1,6 @@
 import {
   Field,
+  Label,
   makeStyles,
   mergeClasses,
   renderInput_unstable,
@@ -12,9 +13,11 @@ import {
   useTextarea_unstable,
   useTextareaStyles_unstable,
   type InputProps,
+  type LabelProps,
   type TextareaProps,
 } from "@fluentui/react-components";
 import { forwardRef, type ComponentProps, type ReactNode } from "react";
+import { Ayuda } from "./ayuda";
 
 const MOVIL = "@media (max-width: 1023px)";
 
@@ -22,6 +25,8 @@ const useEstilos = makeStyles({
   control: { width: "100%", fontVariantNumeric: "tabular-nums", [MOVIL]: { minHeight: "44px" } },
   seleccion: { width: "100%", minWidth: "0", "& select": { minWidth: "0", textOverflow: "ellipsis", [MOVIL]: { height: "44px" } } },
   area: { width: "100%", minHeight: "80px", "& textarea": { maxHeight: "none", flexGrow: 1 } },
+  oculta: { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap" },
+  rotulo: { display: "flex", alignItems: "center", columnGap: "2px" },
   etiqueta: { fontWeight: tokens.fontWeightMedium },
   campo: { alignContent: "start", gridTemplateColumns: "minmax(0, 1fr)" },
   archivo: {
@@ -89,14 +94,19 @@ export const AreaTexto = forwardRef<HTMLTextAreaElement, Omit<ComponentProps<"te
   return renderTextarea_unstable(estado);
 });
 
+/** `ayuda` queda tras el ícono «?»; los lectores de pantalla la leen con el campo. Usarla solo si el dato no se entiende sin ella. */
 export function Campo({ etiqueta, error, ayuda, children, className }: { etiqueta: string; error?: string; ayuda?: string; children: ReactNode; className?: string }) {
   const e = useEstilos();
   return (
     <Field
-      label={{ children: etiqueta, className: e.etiqueta }}
+      label={
+        ayuda
+          ? { children: (_: unknown, props: LabelProps) => <div className={e.rotulo}><Label {...props} className={mergeClasses(props.className, e.etiqueta)}>{etiqueta}</Label><Ayuda>{ayuda}</Ayuda></div> }
+          : { children: etiqueta, className: e.etiqueta }
+      }
       validationState={error ? "error" : "none"}
       validationMessage={error}
-      hint={error ? undefined : ayuda}
+      hint={error || !ayuda ? undefined : { children: ayuda, className: e.oculta }}
       className={mergeClasses(e.campo, className)}
     >
       {children}

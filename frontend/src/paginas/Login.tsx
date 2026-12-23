@@ -37,7 +37,6 @@ export function Login() {
       <form onSubmit={enviar} className="w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl">
         <div className="mb-6">
           <h1 className="text-lg font-semibold">Talento Humano</h1>
-          <p className="text-sm text-slate-500">Ingrese con su cuenta corporativa</p>
         </div>
         <div className="space-y-4">
           <Campo etiqueta="Correo">

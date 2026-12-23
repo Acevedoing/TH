@@ -31,7 +31,7 @@ function Reconocer() {
   const companeros = (personas.data ?? []).filter((p) => p.id !== me?.colaborador_id);
   return (
     <Tarjeta className="p-5">
-      <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><GiftRegular className="size-4 text-marca-700" /> Reconozca a un compañero</h2>
+      <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><GiftRegular className="size-4 text-marca-700" /> Nuevo reconocimiento</h2>
       <form
         className="space-y-3"
         onSubmit={(e) => {
@@ -47,7 +47,7 @@ function Reconocer() {
         </Campo>
         {(valores.data?.length ?? 0) > 0 && (
           <div>
-            <p className="mb-1.5 text-sm font-medium text-slate-700">Valor que representa</p>
+            <p className="mb-1.5 text-sm font-medium text-slate-700">Valor</p>
             <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Valor de la empresa">
               {valores.data!.map((v) => (
                 <button
@@ -65,7 +65,7 @@ function Reconocer() {
             </div>
           </div>
         )}
-        <Campo etiqueta="Mensaje" ayuda="Cuente qué hizo y por qué importa. Será visible para toda la empresa.">
+        <Campo etiqueta="Mensaje" ayuda="Visible para toda la empresa.">
           <AreaTexto required minLength={10} maxLength={1000} rows={3} value={mensaje} onChange={(e) => setMensaje(e.target.value)} />
         </Campo>
         <AlertaError error={enviar.error} />
@@ -79,7 +79,7 @@ function TarjetaReconocimiento({ r, moderar }: { r: Reconocimiento; moderar: boo
   const cliente = useQueryClient();
   const aplaudir = useAccion(() => api<Aplausos>(`/cultura/reconocimientos/${r.id}/aplauso`, { method: "POST" }), { invalidar: [["reconocimientos"]] });
   const ocultar = async () => {
-    const d = await pedir({ titulo: "Ocultar reconocimiento", mensaje: "Dejará de verse en el muro. Quedará registrado el motivo.", campos: [{ nombre: "motivo", etiqueta: "Motivo", tipo: "area", requerido: true, min: 5 }], accion: "Ocultar" });
+    const d = await pedir({ titulo: "Ocultar reconocimiento", mensaje: "El motivo queda registrado.", campos: [{ nombre: "motivo", etiqueta: "Motivo", tipo: "area", requerido: true, min: 5 }], accion: "Ocultar" });
     if (!d) return;
     await api(`/cultura/reconocimientos/${r.id}/ocultar`, { method: "POST", body: { motivo: d.motivo } });
     await cliente.invalidateQueries({ queryKey: ["reconocimientos"] });
@@ -122,13 +122,13 @@ function Muro() {
       <div className="space-y-3">
         <Boton className="w-full! lg:hidden!" onClick={() => document.getElementById("reconocer")?.scrollIntoView({ behavior: "smooth" })}><RibbonRegular className="size-4" /> Reconocer a un compañero</Boton>
         {lista.isLoading ? <Cargando /> : lista.error ? <AlertaError error={lista.error} /> : lista.data!.length === 0 ? (
-          <Tarjeta className="p-6 text-center text-sm text-slate-500">Aún no hay reconocimientos. ¡Sea el primero en reconocer a un compañero!</Tarjeta>
+          <Tarjeta className="p-6 text-center text-sm text-slate-500">Sin reconocimientos</Tarjeta>
         ) : lista.data!.map((r) => <TarjetaReconocimiento key={r.id} r={r} moderar={moderar} />)}
       </div>
       <div className="space-y-4">
         <div id="reconocer" className="scroll-mt-16"><Reconocer /></div>
         <Tarjeta className="p-5">
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><BalloonRegular className="size-4 text-amber-600" /> Aniversarios del próximo mes</h2>
+          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><BalloonRegular className="size-4 text-amber-600" /> Aniversarios</h2>
           {fiestas.data?.length ? (
             <ul className="space-y-2 text-sm">
               {fiestas.data.map((f) => (
@@ -138,8 +138,7 @@ function Muro() {
                 </li>
               ))}
             </ul>
-          ) : <p className="text-sm text-slate-500">No hay aniversarios laborales en los próximos 30 días.</p>}
-          <p className="mt-3 text-xs text-slate-500">Los cumpleaños no se publican sin la autorización de cada persona.</p>
+          ) : <p className="text-sm text-slate-500">Sin aniversarios en 30 días</p>}
         </Tarjeta>
       </div>
     </div>
@@ -159,8 +158,7 @@ function Valores() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Tarjeta className="p-5">
-        <h2 className="mb-1 text-sm font-semibold">Valores de la empresa</h2>
-        <p className="mb-3 text-xs text-slate-500">Los reconocimientos se asocian a estos valores. Retirar un valor no borra los reconocimientos que ya lo usan.</p>
+        <h2 className="mb-1 text-sm font-semibold">Valores</h2>
         <ul className="mb-4 divide-y divide-slate-100">
           {valores.data?.map((v) => (
             <li key={v.id} className="flex items-start gap-2 py-2 text-sm">
@@ -207,7 +205,7 @@ export function Reconocimientos() {
   const { puede } = useSesion();
   return (
     <>
-      <EncabezadoPagina titulo="Reconocimientos" descripcion="Celebre el buen trabajo de sus compañeros y los valores que nos unen." />
+      <EncabezadoPagina titulo="Reconocimientos" />
       {puede("cultura:gestionar", "empresa") ? (
         <Pestanas parametro="ver" pestanas={[{ id: "muro", titulo: "Muro", contenido: <Muro /> }, { id: "valores", titulo: "Valores y resumen", contenido: <Valores /> }]} />
       ) : <Muro />}

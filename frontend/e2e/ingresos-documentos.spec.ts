@@ -7,7 +7,7 @@ test("la colaboradora firma en el celular un documento enviado por Talento Human
   await ingresar(page, "admin");
   await page.goto("/documentos");
   await page.getByRole("button", { name: "Cargar documento" }).click();
-  const cargar = page.getByRole("dialog", { name: "Cargar documento de la empresa" });
+  const cargar = page.getByRole("dialog", { name: "Cargar documento" });
   await cargar.getByLabel("Tipo de documento").selectOption({ label: "Política o reglamento" });
   await cargar.locator('input[type="file"]').setInputFiles({ name: "politica-sst.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% politica\n%%EOF") });
   await cargar.getByLabel(/^Descripción/).fill("Política de seguridad y salud");
@@ -48,7 +48,7 @@ test("la colaboradora firma en el celular un documento enviado por Talento Human
   await expect(firmar).toBeHidden();
 
   await celular.getByRole("row").filter({ hasText: "politica-sst.pdf" }).getByRole("button", { name: "Constancia" }).click();
-  await expect(celular.getByText("El documento no ha cambiado desde que se envió a firma.")).toBeVisible();
+  await expect(celular.getByText("Documento íntegro")).toBeVisible();
   await sinDesborde(celular);
   await contexto.close();
 });

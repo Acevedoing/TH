@@ -40,7 +40,7 @@ export function SaldoVacaciones({ colaboradorId }: { colaboradorId: string }) {
         <div><dt className="text-xs text-slate-500">En trámite</dt><dd className="tabular-nums">{Number(s.pendientes).toLocaleString("es-CO")}</dd></div>
         <div><dt className="text-xs text-slate-500">Desde</dt><dd>{fecha(s.fecha_ingreso)}</dd></div>
       </dl>
-      {s.dias_no_computables > 0 && <p className="w-full text-xs text-slate-500">Se descontaron {s.dias_no_computables} días de licencias no remuneradas o suspensiones (CST art. 51).</p>}
+      {s.dias_no_computables > 0 && <p className="w-full text-xs text-slate-500">−{s.dias_no_computables} días por licencias no remuneradas o suspensiones</p>}
     </Tarjeta>
   );
 }
@@ -85,12 +85,18 @@ export function SolicitarNovedad({ colaboradorFijo, alCerrar }: { colaboradorFij
       {!colaboradorFijo && (
         <Campo etiqueta="Colaborador"><SelectorColaborador required {...register("colaborador_id")} /></Campo>
       )}
-      <Campo etiqueta="Tipo de novedad" ayuda={tipo ? `${tipo.norma}${tipo.requiere_soporte ? " · requiere soporte" : ""}${tipo.remunerada ? "" : " · no remunerada"}` : undefined}>
+      <Campo etiqueta="Tipo de novedad" ayuda={tipo?.norma ?? undefined}>
         <Seleccion required {...register("tipo_novedad_id")}>
           <option value="">Seleccione…</option>
           {tipos.data?.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
         </Seleccion>
       </Campo>
+      {tipo && (tipo.requiere_soporte || !tipo.remunerada) && (
+        <div className="flex flex-wrap gap-2">
+          {tipo.requiere_soporte && <Insignia tono="aviso">Requiere soporte</Insignia>}
+          {!tipo.remunerada && <Insignia>No remunerada</Insignia>}
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo etiqueta={porHoras ? "Fecha" : "Desde"}><Entrada type="date" required {...register("fecha_inicio")} /></Campo>
         {porHoras ? (
@@ -128,7 +134,7 @@ export function TablaSolicitudes({ filas, cargando, decidir, mostrarColaborador 
         filas={filas}
         cargando={cargando}
         clave={(s) => s.id}
-        vacio="No hay solicitudes."
+        vacio="Sin solicitudes"
         columnas={[
           ...(mostrarColaborador ? [{ titulo: "Colaborador", celda: (s: Solicitud) => <span className="font-medium">{s.colaborador_nombre}</span> }] : []),
           { titulo: "Novedad", celda: (s) => s.tipo.nombre },
@@ -190,8 +196,8 @@ export function Novedades() {
   return (
     <>
       <EncabezadoPagina
-        titulo="Vacaciones, licencias y permisos"
-        descripcion="Cada solicitud la aprueba el jefe inmediato o Talento Humano; nadie aprueba las propias."
+        titulo="Vacaciones y permisos"
+        ayuda="Aprueba el jefe inmediato o Talento Humano; nadie aprueba las propias."
         acciones={
           <>
             {propio && <Boton onClick={() => setNueva("propia")}><AddRegular /> Solicitar</Boton>}
@@ -199,7 +205,7 @@ export function Novedades() {
           </>
         }
       />
-      {pestanas.length ? <Pestanas parametro="ver" pestanas={pestanas} /> : <p className="text-sm text-slate-500">Su usuario no está vinculado a un colaborador.</p>}
+      {pestanas.length ? <Pestanas parametro="ver" pestanas={pestanas} /> : <p className="text-sm text-slate-500">Usuario sin colaborador vinculado</p>}
       <Dialogo abierto={!!nueva} alCambiar={() => setNueva(null)} titulo={nueva === "propia" ? "Nueva solicitud" : "Registrar novedad"}>
         <SolicitarNovedad colaboradorFijo={nueva === "propia" ? me?.colaborador_id ?? undefined : undefined} alCerrar={() => setNueva(null)} />
       </Dialogo>

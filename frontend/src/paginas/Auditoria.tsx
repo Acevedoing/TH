@@ -41,7 +41,7 @@ export function Auditoria() {
 
   return (
     <>
-      <EncabezadoPagina titulo="Auditoría" descripcion="Registro de todos los cambios. Los datos cifrados y las contraseñas aparecen enmascarados." />
+      <EncabezadoPagina titulo="Auditoría" ayuda="Los datos cifrados y las contraseñas aparecen enmascarados." />
       <Tarjeta>
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-3">
           <Entrada

@@ -75,7 +75,7 @@ export function PadFirma({ alCambiar }: { alCambiar: (png: string | null) => voi
           onPointerCancel={terminar}
           aria-label="Área para firmar"
         />
-        {vacio && <span className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-slate-500">Firme aquí con el dedo o el mouse</span>}
+        {vacio && <span className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-slate-500">Firme aquí</span>}
         <div className="pointer-events-none absolute inset-x-6 bottom-8 border-b border-slate-300" />
       </div>
       <Boton type="button" tamano="sm" variante="fantasma" className="mt-1!" onClick={limpiar} disabled={vacio}>

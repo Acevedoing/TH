@@ -57,13 +57,12 @@ export function Empleos() {
     <div className="min-h-screen bg-slate-50">
       <Cabecera />
       <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
-        <h1 className="text-2xl">Vacantes abiertas</h1>
-        <p className="mb-5 text-slate-600">Conozca las oportunidades disponibles y postúlese en línea.</p>
+        <h1 className="mb-4 text-2xl">Vacantes abiertas</h1>
         <div className="relative mb-4">
-          <Entrada antes={<SearchRegular className="size-4 text-slate-500" />} placeholder="Buscar por cargo, área o ciudad" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar vacantes" />
+          <Entrada antes={<SearchRegular className="size-4 text-slate-500" />} placeholder="Cargo, área o ciudad" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar vacantes" />
         </div>
         {lista.isLoading ? <Cargando /> : lista.error ? <AlertaError error={lista.error} /> : filtrados.length === 0 ? (
-          <Tarjeta className="p-8 text-center text-slate-500">En este momento no hay vacantes abiertas{t ? " con esa búsqueda" : ""}.</Tarjeta>
+          <Tarjeta className="p-8 text-center text-slate-500">{t ? "Sin resultados" : "Sin vacantes abiertas"}</Tarjeta>
         ) : (
           <>
           <p className="mb-2 text-sm text-slate-600" role="status">{contar(filtrados.length, "vacante")}</p>
@@ -131,11 +130,10 @@ function Formulario({ e }: { e: EmpleoPublico }) {
       </div>
     );
   }
-  if (politica.error) return <Aviso tono="info">Esta empresa aún no recibe postulaciones en línea.</Aviso>;
+  if (politica.error) return <Aviso tono="info">Postulaciones en línea no disponibles</Aviso>;
   return (
     <Tarjeta className="p-4 sm:p-5">
       <h2 className="font-semibold">Postúlese</h2>
-      <p className="mb-3 text-sm text-slate-600">Los campos son obligatorios, salvo los marcados como opcionales.</p>
       <form className="space-y-3" onSubmit={(ev) => void enviar(ev)}>
         <div className="grid gap-3 sm:grid-cols-2">
           <Campo etiqueta="Nombres"><Entrada name="nombres" required minLength={2} autoComplete="given-name" /></Campo>
@@ -145,14 +143,14 @@ function Formulario({ e }: { e: EmpleoPublico }) {
               <option value="CC">Cédula de ciudadanía</option><option value="CE">Cédula de extranjería</option><option value="PPT">Permiso por Protección Temporal</option><option value="PA">Pasaporte</option><option value="PEP">PEP</option>
             </Seleccion>
           </Campo>
-          <Campo etiqueta="Número de documento" ayuda="Sin puntos ni espacios"><Entrada name="numero_documento" required pattern="[A-Za-z0-9]{3,20}" title="Solo letras y números, sin puntos ni espacios" /></Campo>
+          <Campo etiqueta="Número de documento"><Entrada name="numero_documento" placeholder="1020304050" required pattern="[A-Za-z0-9]{3,20}" title="Solo letras y números, sin puntos ni espacios" /></Campo>
           <Campo etiqueta="Correo electrónico"><Entrada name="email" type="email" required autoComplete="email" /></Campo>
-          <Campo etiqueta="Celular" ayuda="Solo números, sin espacios"><Entrada name="celular" required inputMode="tel" pattern="\+?\d{7,15}" title="Solo números, sin espacios; puede empezar por +" autoComplete="tel" /></Campo>
+          <Campo etiqueta="Celular"><Entrada name="celular" placeholder="3001234567" required inputMode="tel" pattern="\+?\d{7,15}" title="Solo números, sin espacios; puede empezar por +" autoComplete="tel" /></Campo>
           <Campo etiqueta="Ciudad de residencia (opcional)" className="sm:col-span-2"><Entrada name="ciudad" maxLength={80} autoComplete="address-level2" /></Campo>
         </div>
-        <Campo etiqueta="Cuéntenos por qué le interesa (opcional)"><AreaTexto name="presentacion" rows={3} maxLength={3000} /></Campo>
+        <Campo etiqueta="Motivación (opcional)"><AreaTexto name="presentacion" rows={3} maxLength={3000} /></Campo>
         <div>
-          <p id="rotulo-hv" className="mb-1 text-sm font-medium text-slate-700">Hoja de vida (PDF, máximo 5 MB)</p>
+          <p id="rotulo-hv" className="mb-1 text-sm font-medium text-slate-700">Hoja de vida (PDF, 5 MB)</p>
           <input ref={archivo} name="hoja_vida" type="file" accept="application/pdf,.pdf" className="hidden" onChange={(ev) => setNombreArchivo(ev.target.files?.[0]?.name ?? "")} />
           <div className="flex flex-wrap items-center gap-2">
             <Boton type="button" variante="secundario" aria-describedby="rotulo-hv" onClick={() => archivo.current?.click()}><ArrowUploadRegular className="size-4" /> {nombreArchivo ? "Cambiar PDF" : "Adjuntar PDF"}</Boton>
@@ -164,7 +162,7 @@ function Formulario({ e }: { e: EmpleoPublico }) {
         <div className="space-y-2 rounded-md bg-slate-50 p-3">
           <Casilla name="acepta_politica" required etiqueta="Autorizo el tratamiento de mis datos personales para este proceso de selección, según la política de tratamiento de datos." />
           <div className="pl-6"><Boton type="button" tamano="sm" variante="secundario" onClick={() => setVerPolitica(true)}>Leer la política (versión {politica.data?.numero_version})</Boton></div>
-          <Casilla name="acepta_futuras" etiqueta="También autorizo conservar mi hoja de vida para tenerme en cuenta en futuras vacantes (opcional)." />
+          <Casilla name="acepta_futuras" etiqueta="Autorizo conservar mi hoja de vida para futuras vacantes (opcional)." />
         </div>
         <AlertaError error={error && new Error(error)} />
         <Boton type="submit" cargando={enviando} className="w-full! sm:w-auto!">Enviar postulación</Boton>
@@ -193,7 +191,7 @@ export function Empleo() {
               <p className="mb-1 inline-flex items-center gap-1.5 text-sm text-slate-500"><BriefcaseRegular className="size-4" /> {e.data.empresa}</p>
               <h1 className="text-2xl">{e.data.titulo}</h1>
               <div className="mb-5 mt-2"><Etiquetas e={e.data} /></div>
-              <Boton type="button" className="mb-5! w-full! lg:hidden!" onClick={() => document.getElementById("postulacion")?.scrollIntoView({ behavior: "smooth" })}>Ir al formulario de postulación</Boton>
+              <Boton type="button" className="mb-5! w-full! lg:hidden!" onClick={() => document.getElementById("postulacion")?.scrollIntoView({ behavior: "smooth" })}>Postularme</Boton>
               <h2 className="mb-1 font-semibold">Descripción</h2>
               <p className="mb-4 whitespace-pre-line text-slate-700">{e.data.descripcion}</p>
               {e.data.requisitos && <><h2 className="mb-1 font-semibold">Requisitos</h2><p className="whitespace-pre-line text-slate-700">{e.data.requisitos}</p></>}

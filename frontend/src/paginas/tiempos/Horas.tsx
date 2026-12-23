@@ -45,9 +45,8 @@ function RegistrarHoras({ alCerrar }: { alCerrar: () => void }) {
         <Campo etiqueta="Desde"><Entrada type="time" required {...register("hora_inicio")} /></Campo>
         <Campo etiqueta="Hasta" ayuda="Si es menor, termina al día siguiente."><Entrada type="time" required {...register("hora_fin")} /></Campo>
       </div>
-      <Casilla etiqueta="Son horas extra (por encima de la jornada pactada)" {...register("es_extra")} />
+      <Casilla etiqueta="Son horas extra" {...register("es_extra")} />
       <Campo etiqueta="Motivo"><Entrada {...register("motivo")} /></Campo>
-      <p className="text-xs text-slate-500">El sistema clasifica cada minuto en diurno o nocturno (desde la hora vigente en la fecha) y dominical/festivo, y bloquea más de 2 horas extra diarias o 12 semanales.</p>
       <AlertaError error={registrar.error} />
       <PieFormulario>
         <Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton>
@@ -69,7 +68,7 @@ export function Horas() {
     <>
       <EncabezadoPagina
         titulo="Horas extra y recargos"
-        descripcion="Los porcentajes salen de los parámetros legales vigentes en la fecha trabajada."
+        ayuda="Porcentajes legales vigentes en la fecha trabajada."
         acciones={registra && <Boton onClick={() => setNuevo(true)}><AddRegular /> Registrar horas</Boton>}
       />
       <Tarjeta>
@@ -81,7 +80,7 @@ export function Horas() {
           filas={lista.data}
           cargando={lista.isLoading}
           clave={(r) => r.id}
-          vacio="Sin registros en el periodo."
+          vacio="Sin registros"
           columnas={[
             { titulo: "Colaborador", celda: (r) => <span className={r.anulado ? "text-slate-500 line-through" : "font-medium"}>{r.colaborador_nombre}</span> },
             { titulo: "Fecha", celda: (r) => fecha(r.fecha) },

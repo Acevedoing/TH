@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { AddRegular, DeleteRegular, EditRegular, StarFilled, WarningRegular } from "@fluentui/react-icons";
 import { useState, type ReactNode } from "react";
-import { AlertaError, AreaTexto, Boton, Campo, Casilla, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Ayuda, Boton, Campo, Casilla, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { fecha } from "@/lib/formato";
@@ -111,9 +111,9 @@ function Formulario({ campos, inicial, colaboradorId, alGuardar, alCerrar, guard
   );
 }
 
-function Seccion({ titulo, descripcion, c, ruta, campos, columnas, editable, vacio }: {
+function Seccion({ titulo, ayuda, c, ruta, campos, columnas, editable, vacio }: {
   titulo: string;
-  descripcion?: string;
+  ayuda?: string;
   c: Colaborador;
   ruta: string;
   campos: CampoDef[];
@@ -136,9 +136,9 @@ function Seccion({ titulo, descripcion, c, ruta, campos, columnas, editable, vac
   return (
     <Tarjeta>
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
-        <div>
+        <div className="flex items-center gap-1">
           <h2 className="text-sm font-semibold">{titulo}</h2>
-          {descripcion && <p className="text-xs text-slate-500">{descripcion}</p>}
+          {ayuda && <Ayuda>{ayuda}</Ayuda>}
         </div>
         {editable && <Boton tamano="sm" variante="secundario" onClick={() => setEditando("nuevo")}><AddRegular className="size-4" /> Agregar</Boton>}
       </div>
@@ -155,7 +155,7 @@ function Seccion({ titulo, descripcion, c, ruta, campos, columnas, editable, vac
             celda: (r) => editable && (
               <div className="flex gap-1">
                 <Boton type="button" tamano="icono" variante="fantasma" onClick={() => setEditando(r)} aria-label="Editar"><EditRegular /></Boton>
-                <Boton type="button" tamano="icono" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Retirar el registro?", mensaje: "Deja de mostrarse en el expediente; queda en el historial de auditoría.", peligro: true, accion: "Retirar" }).then((ok) => ok && retirar.mutate(r.id))} aria-label="Retirar"><DeleteRegular /></Boton>
+                <Boton type="button" tamano="icono" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Retirar el registro?", mensaje: "Queda en auditoría.", peligro: true, accion: "Retirar" }).then((ok) => ok && retirar.mutate(r.id))} aria-label="Retirar"><DeleteRegular /></Boton>
               </div>
             ),
           },
@@ -194,11 +194,11 @@ export function FamiliaYContactos({ c }: { c: Colaborador }) {
         c={c}
         ruta="contactos"
         editable={editable}
-        vacio="Sin contactos de emergencia."
+        vacio="Sin contactos"
         campos={[
           { nombre: "nombre", etiqueta: "Nombre", requerido: true },
           { nombre: "parentesco", etiqueta: "Parentesco", tipo: "seleccion", opciones: PARENTESCOS, requerido: true },
-          { nombre: "telefono", etiqueta: "Teléfono", requerido: true, ayuda: "Se guarda cifrado" },
+          { nombre: "telefono", etiqueta: "Teléfono", requerido: true },
           { nombre: "principal", etiqueta: "Contacto principal", tipo: "casilla" },
         ]}
         columnas={[
@@ -208,21 +208,21 @@ export function FamiliaYContactos({ c }: { c: Colaborador }) {
         ]}
       />
       <Seccion
-        titulo="Núcleo familiar y beneficiarios"
-        descripcion="Las advertencias señalan casos que la EPS o la caja normalmente no aceptan; la afiliación la decide la entidad."
+        titulo="Núcleo familiar"
+        ayuda="Las advertencias señalan casos que la EPS o la caja suelen no aceptar; decide la entidad."
         c={c}
         ruta="familiares"
         editable={editable}
-        vacio="Sin familiares registrados."
+        vacio="Sin familiares"
         campos={[
           { nombre: "nombres", etiqueta: "Nombres y apellidos", requerido: true },
           { nombre: "parentesco", etiqueta: "Parentesco", tipo: "seleccion", opciones: PARENTESCOS, requerido: true },
           { nombre: "fecha_nacimiento", etiqueta: "Fecha de nacimiento", tipo: "fecha" },
           { nombre: "tipo_documento", etiqueta: "Tipo de documento", tipo: "seleccion", opciones: { CC: "CC", TI: "TI", RC: "Registro civil", CE: "CE", PA: "Pasaporte" } },
-          { nombre: "numero_documento", etiqueta: "Número de documento", ayuda: "Se guarda cifrado" },
+          { nombre: "numero_documento", etiqueta: "Número de documento" },
           { nombre: "beneficiario_eps", etiqueta: "Beneficiario en salud (EPS)", tipo: "casilla" },
-          { nombre: "beneficiario_ccf", etiqueta: "Beneficiario en la caja de compensación", tipo: "casilla" },
-          { nombre: "discapacidad", etiqueta: "Tiene discapacidad (sin límite de edad)", tipo: "casilla" },
+          { nombre: "beneficiario_ccf", etiqueta: "Beneficiario en la caja", tipo: "casilla" },
+          { nombre: "discapacidad", etiqueta: "Tiene discapacidad", tipo: "casilla" },
         ]}
         columnas={[
           { titulo: "Familiar", celda: (r) => <><p>{String(r.nombres)}</p><p className="text-xs text-slate-500">{PARENTESCOS[String(r.parentesco)]}{r.edad !== null && r.edad !== undefined && ` · ${r.edad} años`}</p></> },
@@ -240,11 +240,11 @@ export function HojaDeVida({ c }: { c: Colaborador }) {
     <div className="space-y-4">
       <Seccion
         titulo="Formación académica"
-        descripcion="El soporte se elige entre los documentos ya cargados en la pestaña Documentos."
+        ayuda="El soporte se elige entre los archivos de Documentos."
         c={c}
         ruta="formacion-academica"
         editable={editable}
-        vacio="Sin estudios registrados."
+        vacio="Sin estudios"
         campos={[
           { nombre: "nivel", etiqueta: "Nivel", tipo: "seleccion", opciones: NIVELES, requerido: true },
           { nombre: "titulo", etiqueta: "Título", requerido: true },
@@ -266,12 +266,12 @@ export function HojaDeVida({ c }: { c: Colaborador }) {
         c={c}
         ruta="experiencia"
         editable={editable}
-        vacio="Sin experiencia registrada."
+        vacio="Sin experiencia"
         campos={[
           { nombre: "empresa", etiqueta: "Empresa", requerido: true },
           { nombre: "cargo", etiqueta: "Cargo", requerido: true },
           { nombre: "desde", etiqueta: "Desde", tipo: "fecha", requerido: true },
-          { nombre: "hasta", etiqueta: "Hasta", tipo: "fecha", ayuda: "Vacío si es el empleo actual" },
+          { nombre: "hasta", etiqueta: "Hasta", tipo: "fecha", ayuda: "Vacío: empleo actual." },
           { nombre: "archivo_id", etiqueta: "Certificado laboral", tipo: "soporte" },
           { nombre: "funciones", etiqueta: "Funciones", tipo: "area" },
         ]}
@@ -290,11 +290,11 @@ export function Antecedentes({ c }: { c: Colaborador }) {
   return (
     <Seccion
       titulo="Antecedentes y referencias"
-      descripcion="Solo la empresa los registra y consulta. La observación se guarda cifrada."
+      ayuda="Solo los ve la empresa. La observación se guarda cifrada."
       c={c}
       ruta="antecedentes"
       editable
-      vacio="Sin consultas registradas."
+      vacio="Sin consultas"
       campos={[
         { nombre: "tipo", etiqueta: "Consulta", tipo: "seleccion", opciones: TIPOS_ANTECEDENTE, requerido: true },
         { nombre: "fecha_consulta", etiqueta: "Fecha de consulta", tipo: "fecha", requerido: true },

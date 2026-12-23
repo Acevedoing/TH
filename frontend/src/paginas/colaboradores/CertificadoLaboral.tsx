@@ -21,7 +21,7 @@ function Expedir({ colaboradorId, alCerrar }: { colaboradorId: string; alCerrar:
     return (
       <div className="space-y-3 text-center">
         <CheckmarkStarburstRegular className="mx-auto size-10 text-emerald-600" />
-        <p className="text-sm">Certificado expedido. Código de verificación: <span className="font-mono font-semibold">{expedir.data.codigo}</span></p>
+        <p className="text-sm">Código de verificación: <span className="font-mono font-semibold">{expedir.data.codigo}</span></p>
         <PieFormulario>
           <Boton variante="secundario" onClick={alCerrar}>Cerrar</Boton>
           <Boton onClick={() => abrirArchivo(`/colaboradores/certificados-laborales/${expedir.data!.id}/pdf`)}><DocumentArrowDownRegular className="size-4" /> Descargar PDF</Boton>
@@ -31,9 +31,8 @@ function Expedir({ colaboradorId, alCerrar }: { colaboradorId: string; alCerrar:
   }
   return (
     <div className="space-y-3">
-      <Campo etiqueta="Dirigido a" ayuda="Por ejemplo: un banco, una embajada o «A quien interese»."><Entrada value={dirigido} onChange={(e) => setDirigido(e.target.value)} /></Campo>
+      <Campo etiqueta="Dirigido a"><Entrada placeholder="A quien interese" value={dirigido} onChange={(e) => setDirigido(e.target.value)} /></Campo>
       <Casilla etiqueta="Incluir el salario" checked={salario} onChange={(e) => setSalario(e.target.checked)} />
-      <p className="text-xs text-slate-500">El certificado lleva un código que la entidad puede verificar en línea; la verificación nunca muestra su número de documento completo.</p>
       <AlertaError error={expedir.error} />
       <PieFormulario>
         <Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton>
@@ -49,7 +48,7 @@ export function BotonCertificadoLaboral({ colaboradorId, variante = "secundario"
   return (
     <>
       <Boton variante={variante} className={className} onClick={() => setAbierto(true)}><DocumentArrowDownRegular className="size-4" /> Certificado laboral</Boton>
-      <Dialogo abierto={abierto} alCambiar={setAbierto} titulo="Certificado laboral" descripcion="Se genera al instante con la información de su contrato.">
+      <Dialogo abierto={abierto} alCambiar={setAbierto} titulo="Certificado laboral">
         {abierto && <Expedir colaboradorId={colaboradorId} alCerrar={() => setAbierto(false)} />}
       </Dialogo>
     </>
@@ -63,7 +62,6 @@ export function CertificadosLaborales({ colaboradorId }: { colaboradorId: string
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
         <div>
           <h2 className="text-sm font-semibold">Certificados laborales</h2>
-          <p className="text-xs text-slate-500">Expedidos en autoservicio, con código de verificación pública.</p>
         </div>
         <BotonCertificadoLaboral colaboradorId={colaboradorId} />
       </div>
@@ -71,7 +69,7 @@ export function CertificadosLaborales({ colaboradorId }: { colaboradorId: string
         filas={lista.data}
         cargando={lista.isLoading}
         clave={(c) => c.id}
-        vacio="Aún no se ha expedido ningún certificado."
+        vacio="Sin certificados"
         columnas={[
           { titulo: "Expedido", celda: (c) => fecha(c.emitido_el) },
           { titulo: "Dirigido a", celda: (c) => c.dirigido_a },
@@ -101,7 +99,7 @@ export function VerificarLaboral() {
   return (
     <div className="grid min-h-screen place-items-center bg-slate-100 p-4">
       <div className="w-full max-w-md space-y-4">
-        <div className="space-y-3"><LogoEccosis alto={40} /><h1 className="text-lg font-semibold">Verificación de certificados laborales</h1></div>
+        <div className="space-y-3"><LogoEccosis alto={40} /><h1 className="text-lg font-semibold">Verificar certificado</h1></div>
         <form onSubmit={enviar} className="flex gap-2">
           <Entrada placeholder="Código, p. ej. ABCD-EFGH-JKLM" value={codigo} onChange={(e) => setCodigo(e.target.value)} className="font-mono! uppercase!" aria-label="Código de verificación" />
           <Boton type="submit">Verificar</Boton>
@@ -112,7 +110,7 @@ export function VerificarLaboral() {
             {v.data.valido ? (
               <p className="mb-4 flex items-center gap-2 font-semibold text-emerald-700"><CheckmarkStarburstRegular className="size-5" /> Certificado auténtico</p>
             ) : (
-              <p className="flex items-center gap-2 font-semibold text-red-700"><ShieldErrorRegular className="size-5" /> No existe un certificado con ese código</p>
+              <p className="flex items-center gap-2 font-semibold text-red-700"><ShieldErrorRegular className="size-5" /> Código no encontrado</p>
             )}
             {v.data.valido && (
               <dl className="grid gap-3 sm:grid-cols-2">

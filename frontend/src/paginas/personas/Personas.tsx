@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BriefcaseRegular, CalendarClockRegular, CheckmarkStarburstRegular, ChevronDownRegular, ChevronRightRegular, DocumentRegular, HatGraduationRegular, MailRegular, OrganizationRegular, PersonRegular, SearchRegular, TargetArrowRegular } from "@fluentui/react-icons";
+import { BriefcaseRegular, CalendarClockRegular, ChevronDownRegular, ChevronRightRegular, DocumentRegular, HatGraduationRegular, MailRegular, OrganizationRegular, PersonRegular, SearchRegular, TargetArrowRegular } from "@fluentui/react-icons";
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Iniciales } from "@/components/Iniciales";
@@ -88,7 +88,7 @@ export function LineaTiempo({ colaboradorId }: { colaboradorId: string }) {
         </div>
       )}
       {lista.length === 0 ? (
-        <p className="text-sm text-slate-500">Aún no hay hechos registrados.</p>
+        <p className="text-sm text-slate-500">Sin hechos</p>
       ) : (
         <ol className="relative space-y-4 border-l border-slate-200 pl-6">
           {lista.map((e, i) => {
@@ -171,12 +171,11 @@ export function Directorio() {
     <>
       <EncabezadoPagina
         titulo="Directorio"
-        descripcion="Quién es quién en la empresa: cargo, área y correo corporativo."
         acciones={<BotonEnlace a="/organigrama" variante="secundario"><OrganizationRegular /> Ver organigrama</BotonEnlace>}
       />
       <div className="mb-4 flex flex-wrap gap-2">
         <div className="relative min-w-60 flex-1">
-          <Entrada antes={<SearchRegular className="size-4 text-slate-500" />} placeholder="Buscar por nombre, cargo, área o sede" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar en el directorio" />
+          <Entrada antes={<SearchRegular className="size-4 text-slate-500" />} placeholder="Nombre, cargo, área o sede" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar en el directorio" />
         </div>
         <Seleccion className="w-56!" value={area} onChange={(e) => setArea(e.target.value)} aria-label="Área">
           <option value="">Todas las áreas</option>
@@ -256,7 +255,7 @@ export function Organigrama() {
     <>
       <EncabezadoPagina
         titulo="Organigrama"
-        descripcion="Construido con el jefe inmediato de cada contrato vigente."
+        ayuda="Se arma con el jefe inmediato de cada contrato vigente."
         acciones={<Boton type="button" variante="secundario" onClick={todos}>Expandir todo</Boton>}
       />
       {personas.isLoading ? <Cargando /> : personas.error ? <AlertaError error={personas.error} /> : (
@@ -264,12 +263,11 @@ export function Organigrama() {
           <Tarjeta className="overflow-x-auto p-4">
             {conEquipo.length ? (
               <ul>{conEquipo.map((r) => <Nodo key={r.id} p={r} hijos={hijos} nivel={0} abiertos={actuales} alternar={alternar} />)}</ul>
-            ) : <p className="text-sm text-slate-500">Aún no hay jefes inmediatos registrados en los contratos.</p>}
+            ) : <p className="text-sm text-slate-500">Sin jefes registrados</p>}
           </Tarjeta>
           {sueltos.length > 0 && (
             <Tarjeta className="p-4">
-              <p className="mb-2 flex items-center gap-1.5 text-sm font-medium"><PersonRegular className="size-4" /> Sin jefe inmediato registrado ({sueltos.length})</p>
-              <p className="mb-3 text-xs text-slate-500">Registre el jefe en el contrato (otrosí) para ubicarlos en la estructura.</p>
+              <p className="mb-2 flex items-center gap-1.5 text-sm font-medium"><PersonRegular className="size-4" /> Sin jefe ({sueltos.length})</p>
               <div className="flex flex-wrap gap-2">
                 {sueltos.map((p) => (
                   <Link key={p.id} to={`/directorio?persona=${p.id}`} className="rounded-md border border-slate-200 px-2.5 py-1 text-sm hover:border-marca-400">
@@ -279,7 +277,6 @@ export function Organigrama() {
               </div>
             </Tarjeta>
           )}
-          <p className="flex items-center gap-1.5 text-xs text-slate-500"><CheckmarkStarburstRegular className="size-3.5" /> Solo se muestran datos corporativos; los datos personales siguen protegidos en el expediente.</p>
         </div>
       )}
     </>

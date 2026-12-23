@@ -74,7 +74,7 @@ export function Contratos() {
           ]}
         />
       </Tarjeta>
-      <Dialogo abierto={lote} alCambiar={setLote} titulo="Generar documentos para varias personas" descripcion="Crea un borrador por contrato vigente. Cada uno se revisa y se envía a firma desde su contrato." ancho="2xl">
+      <Dialogo abierto={lote} alCambiar={setLote} titulo="Generar en lote" ayuda="Un borrador por contrato vigente; cada uno se revisa y se envía a firma por separado." ancho="2xl">
         <GenerarLote alCerrar={() => setLote(false)} />
       </Dialogo>
       <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo contrato" ancho="3xl">

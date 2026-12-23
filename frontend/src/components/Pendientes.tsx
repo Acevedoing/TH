@@ -85,7 +85,7 @@ export function ListaPendientes({ limite, agrupar = false }: { limite?: number; 
   if (pendientes.isLoading) return <Cargando />;
   const todos = pendientes.data ?? [];
   if (!todos.length) {
-    return <p className="flex items-center gap-2 px-4 py-6 text-sm text-slate-500"><CheckmarkRegular className="size-4 text-emerald-600" /> Está al día: no tiene nada pendiente.</p>;
+    return <p className="flex items-center gap-2 px-4 py-6 text-sm text-slate-500"><CheckmarkRegular className="size-4 text-emerald-600" /> Al día</p>;
   }
   if (!agrupar) {
     return <ul className="divide-y divide-slate-100">{todos.slice(0, limite).map((p) => <Fila key={`${p.tipo}-${p.id}`} p={p} />)}</ul>;

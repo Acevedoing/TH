@@ -2,6 +2,7 @@ import { Button, Dialog, DialogBody, DialogContent, DialogSurface, DialogTitle, 
 import { DismissRegular } from "@fluentui/react-icons";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Ayuda } from "./ayuda";
 import { Seleccion } from "./campos";
 
 const useEstilos = makeStyles({
@@ -18,13 +19,17 @@ export function Dialogo({
   alCambiar,
   titulo,
   descripcion,
+  ayuda,
   children,
   ancho = "lg",
 }: {
   abierto: boolean;
   alCambiar: (abierto: boolean) => void;
   titulo: string;
+  /** Solo datos o una consecuencia que no se puede deshacer. */
   descripcion?: string;
+  /** Aclaración tras el ícono «?». */
+  ayuda?: string;
   children: ReactNode;
   ancho?: keyof typeof ANCHOS;
 }) {
@@ -38,7 +43,7 @@ export function Dialogo({
     <Dialog open={abierto} onOpenChange={(_, d) => alCambiar(d.open)}>
       <DialogSurface ref={superficie} className={e.superficie} style={{ maxWidth: ANCHOS[ancho] }}>
         <DialogBody>
-          <DialogTitle className={e.titulo} action={<Button appearance="subtle" aria-label="Cerrar" icon={<DismissRegular />} onClick={() => alCambiar(false)} />}>
+          <DialogTitle className={e.titulo} action={<>{ayuda && <Ayuda>{ayuda}</Ayuda>}<Button appearance="subtle" aria-label="Cerrar" icon={<DismissRegular />} onClick={() => alCambiar(false)} /></>}>
             {titulo}
           </DialogTitle>
           <DialogContent>

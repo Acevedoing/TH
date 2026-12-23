@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { AddRegular, ArrowUploadRegular, DeleteRegular, DocumentSignatureRegular, EyeRegular, LockClosedRegular, PeopleRegular } from "@fluentui/react-icons";
+import { AddRegular, ArrowUploadRegular, DeleteRegular, DocumentSignatureRegular, EyeRegular, PeopleRegular } from "@fluentui/react-icons";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AlertaError, AreaTexto, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
@@ -23,7 +23,7 @@ export async function verDocumento(a: Archivo, esTitular: boolean) {
   if (a.es_sensible && !esTitular) {
     const datos = await pedir({
       titulo: "Documento con datos sensibles",
-      mensaje: "La consulta queda registrada con su finalidad (Ley 1581 de 2012).",
+      mensaje: "La consulta queda registrada.",
       campos: [{ nombre: "finalidad", etiqueta: "¿Para qué lo consulta?" }],
       accion: "Abrir documento",
     });
@@ -64,13 +64,13 @@ function SubirDocumento({ colaboradorId, soloTitular, alCerrar }: { colaboradorI
 
   return (
     <form onSubmit={enviar} className="space-y-3">
-      <Campo etiqueta="Tipo de documento" ayuda={tipo?.es_sensible ? "Contiene datos sensibles: solo lo verán el titular y quien tenga ese permiso." : undefined}>
+      <Campo etiqueta="Tipo de documento" ayuda={tipo?.es_sensible ? "Dato sensible: solo lo ven el titular y quien tenga permiso." : undefined}>
         <Seleccion required value={tipoId} onChange={(e) => setTipoId(e.target.value)}>
           <option value="">Seleccione…</option>
           {disponibles.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
         </Seleccion>
       </Campo>
-      <Campo etiqueta="Archivo" ayuda="PDF, PNG o JPEG, máximo 10 MB. Se guarda cifrado.">
+      <Campo etiqueta="Archivo" ayuda="PDF, PNG o JPEG, máximo 10 MB.">
         <Entrada type="file" required accept="application/pdf,image/png,image/jpeg" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} className="h-auto! py-1.5!" />
       </Campo>
       {tipo?.controla_vencimiento && (
@@ -120,7 +120,7 @@ function SolicitarFirmas({ archivo, colaboradorFijo, alCerrar }: { archivo: Arch
           </div>
         </div>
       )}
-      <Campo etiqueta="Mensaje para el firmante (opcional)"><AreaTexto value={mensaje} onChange={(e) => setMensaje(e.target.value)} /></Campo>
+      <Campo etiqueta="Mensaje (opcional)"><AreaTexto value={mensaje} onChange={(e) => setMensaje(e.target.value)} /></Campo>
       <Campo etiqueta="Fecha límite (opcional)"><Entrada type="date" value={vence} onChange={(e) => setVence(e.target.value)} /></Campo>
       <AlertaError error={enviar.error} />
       <PieFormulario>
@@ -159,7 +159,7 @@ function FirmasDeArchivo({ archivo }: { archivo: Archivo }) {
         filas={firmas.data}
         cargando={firmas.isLoading}
         clave={(f) => f.id}
-        vacio="Aún no se ha enviado a firma."
+        vacio="Sin envíos a firma"
         columnas={[
           { titulo: "Firmante", celda: (f) => f.colaborador_nombre },
           { titulo: "Estado", celda: (f) => <Insignia tono={TONO_FIRMA[f.estado]}>{etiqueta(f.estado)}</Insignia> },
@@ -187,7 +187,6 @@ export function PanelDocumentos({ colaboradorId }: { colaboradorId: string }) {
     <Tarjeta>
       {(gestiona || esTitular) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 p-3 sm:flex-nowrap">
-          <p className="flex items-center gap-1.5 text-xs text-slate-500"><LockClosedRegular className="size-3.5 shrink-0" /> Los archivos se guardan cifrados; cada uno conserva su huella SHA-256.</p>
           <Boton tamano="sm" onClick={() => setSubir(true)}><AddRegular /> Cargar documento</Boton>
         </div>
       )}
@@ -196,7 +195,7 @@ export function PanelDocumentos({ colaboradorId }: { colaboradorId: string }) {
         filas={docs.data}
         cargando={docs.isLoading}
         clave={(a) => a.id}
-        vacio="Sin documentos cargados."
+        vacio="Sin documentos"
         columnas={[
           { titulo: "Documento", celda: (a) => (<><p className="font-medium">{a.tipo.nombre} {a.es_sensible && <Insignia tono="aviso">Sensible</Insignia>}</p><p className="text-xs text-slate-500">{a.nombre_original} · {tamano(a.tamano)}</p></>) },
           { titulo: "Cargado", celda: (a) => fecha(a.created_at) },
@@ -252,7 +251,7 @@ export function Documentos() {
 
   return (
     <>
-      <EncabezadoPagina titulo="Documentos y firma electrónica" descripcion="Cada firma exige leer antes el documento y deja una constancia (Ley 527/1999, Decreto 2364/2012)." />
+      <EncabezadoPagina titulo="Documentos y firmas" ayuda="Cada firma exige leer antes el documento y deja constancia (Ley 527 de 1999, Decreto 2364 de 2012)." />
       <Pestanas
         parametro="ver"
         pestanas={[
@@ -268,7 +267,7 @@ export function Documentos() {
                   filas={empresariales.data}
                   cargando={empresariales.isLoading}
                   clave={(a) => a.id}
-                  vacio="Sin documentos de empresa."
+                  vacio="Sin documentos"
                   columnas={[
                     { titulo: "Documento", celda: (a) => (<><p className="font-medium">{a.descripcion || a.nombre_original}</p><p className="text-xs text-slate-500">{a.tipo.nombre} · {a.nombre_original}</p></>) },
                     { titulo: "Cargado", celda: (a) => fecha(a.created_at) },
@@ -304,7 +303,7 @@ export function Documentos() {
                   filas={vencen.data}
                   cargando={vencen.isLoading}
                   clave={(v) => v.archivo.id}
-                  vacio="Ningún documento vence en ese plazo."
+                  vacio="Sin vencimientos"
                   columnas={[
                     { titulo: "Colaborador", celda: (v) => v.colaborador_nombre ?? "Empresa" },
                     { titulo: "Documento", celda: (v) => v.archivo.tipo.nombre },
@@ -317,7 +316,7 @@ export function Documentos() {
           },
         ]}
       />
-      <Dialogo abierto={subir} alCambiar={setSubir} titulo="Cargar documento de la empresa">
+      <Dialogo abierto={subir} alCambiar={setSubir} titulo="Cargar documento">
         <SubirDocumento alCerrar={() => setSubir(false)} />
       </Dialogo>
       <Dialogo abierto={!!aFirma} alCambiar={() => setAFirma(null)} titulo="Enviar a firma" ancho="xl">

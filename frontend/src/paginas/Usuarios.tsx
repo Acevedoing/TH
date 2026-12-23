@@ -121,10 +121,10 @@ function NuevoUsuario({ roles, alCerrar }: { roles: Rol[]; alCerrar: () => void 
         <Campo etiqueta="Correo">
           <Entrada type="email" required {...register("email")} />
         </Campo>
-        <Campo etiqueta="Contraseña temporal" ayuda="Mínimo 10 caracteres, letras y números.">
+        <Campo etiqueta="Contraseña temporal">
           <Entrada type="password" autoComplete="new-password" required minLength={10} {...register("password")} />
         </Campo>
-        <Campo etiqueta="Colaborador vinculado" ayuda="Necesario para que vea su ficha y para el alcance de equipo.">
+        <Campo etiqueta="Colaborador vinculado" ayuda="Necesario para ver su ficha y su equipo.">
           <Seleccion {...register("colaborador_id")}>
             <option value="">Ninguno</option>
             {colaboradores.data?.items.map((c) => (
@@ -266,7 +266,7 @@ export function Usuarios() {
     <>
       <EncabezadoPagina
         titulo="Usuarios y roles"
-        descripcion="El alcance (propio, equipo, área, sede, empresa) se otorga al asignar cada rol."
+        ayuda="El alcance (propio, equipo, área, sede, empresa) se otorga al asignar cada rol."
         acciones={gestiona && roles.data && (
           <Boton onClick={() => setNuevo(true)}>
             <AddRegular /> Nuevo usuario

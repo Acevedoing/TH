@@ -54,7 +54,7 @@ function NuevaEncuesta({ alCerrar }: { alCerrar: () => void }) {
           <ol className="max-h-56 list-decimal space-y-1 overflow-y-auto rounded-md border border-slate-200 p-3 pl-8 text-sm">
             {p.preguntas.map((q) => <li key={q.id}>{q.texto} <span className="text-xs text-slate-500">({TIPO_PREGUNTA[q.tipo]})</span></li>)}
           </ol>
-          {p.anonima && <p className="flex items-center gap-1.5 text-xs text-slate-600"><LockClosedRegular className="size-3" /> Anónima: nadie, ni Talento Humano, puede ver quién respondió qué.</p>}
+          {p.anonima && <p className="flex items-center gap-1.5 text-xs text-slate-600"><LockClosedRegular className="size-3" /> Anónima</p>}
         </>
       )}
       <AlertaError error={crear.error} />
@@ -84,12 +84,12 @@ function Lanzar({ encuesta, alCerrar }: { encuesta: Encuesta; alCerrar: () => vo
         <Campo etiqueta="Abre"><Entrada type="date" value={desde} onChange={(e) => setDesde(e.target.value)} /></Campo>
         <Campo etiqueta="Cierra"><Entrada type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} /></Campo>
       </div>
-      <p className="text-sm font-medium text-slate-700">Población <span className="font-normal text-slate-500">(sin selección: todos los colaboradores activos)</span></p>
+      <p className="text-sm font-medium text-slate-700">Población <span className="font-normal text-slate-500">(vacío: todos)</span></p>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1 rounded-md border border-slate-200 p-2"><p className="text-xs font-medium text-slate-500">Áreas</p>{areas.map((a) => <Casilla key={a.id} etiqueta={a.nombre} checked={areaIds.includes(a.id)} onChange={(e) => marcar(areaIds, setAreaIds, a.id, e.target.checked)} />)}</div>
         <div className="space-y-1 rounded-md border border-slate-200 p-2"><p className="text-xs font-medium text-slate-500">Sedes</p>{sedes.map((s) => <Casilla key={s.id} etiqueta={s.nombre} checked={sedeIds.includes(s.id)} onChange={(e) => marcar(sedeIds, setSedeIds, s.id, e.target.checked)} />)}</div>
       </div>
-      {encuesta.anonima && <p className="text-xs text-slate-500">Para proteger el anonimato se exigen al menos 5 invitados, y ningún grupo con menos de 5 respuestas se muestra en los resultados.</p>}
+      {encuesta.anonima && <p className="text-xs text-slate-500">Mínimo 5 invitados</p>}
       <AlertaError error={lanzar.error} />
       <PieFormulario>
         <Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton>
@@ -111,7 +111,7 @@ export function Encuestas() {
     <>
       <EncabezadoPagina
         titulo="Encuestas y clima"
-        descripcion="Las encuestas anónimas guardan quién participó y qué respondió por separado, sin forma de unirlos."
+        ayuda="En las anónimas, quién participó y qué respondió se guardan por separado."
         acciones={<Boton onClick={() => setNueva(true)}><AddRegular /> Nueva encuesta</Boton>}
       />
       <Pestanas
@@ -127,7 +127,7 @@ export function Encuestas() {
                   cargando={aplicaciones.isLoading}
                   clave={(a) => a.id}
                   alSeleccionar={(a) => navegar(`/encuestas/aplicaciones/${a.id}`)}
-                  vacio="Aún no se ha lanzado ninguna encuesta."
+                  vacio="Sin lanzamientos"
                   columnas={[
                     { titulo: "Encuesta", celda: (a) => (<><p className="font-medium">{a.encuesta_nombre}</p><p className="text-xs text-slate-500">{a.tipo ? TIPOS[a.tipo] : ""}</p></>) },
                     { titulo: "Periodo", celda: (a) => `${fecha(a.desde)} – ${fecha(a.hasta)}` },
@@ -148,7 +148,7 @@ export function Encuestas() {
                   filas={encuestas.data}
                   cargando={encuestas.isLoading}
                   clave={(e) => e.id}
-                  vacio="Cree una encuesta desde una plantilla."
+                  vacio="Sin encuestas"
                   columnas={[
                     { titulo: "Encuesta", celda: (e) => <span className="font-medium">{e.nombre}</span> },
                     { titulo: "Tipo", celda: (e) => TIPOS[e.tipo] },
@@ -157,13 +157,12 @@ export function Encuestas() {
                     { titulo: "", className: "text-right", celda: (e) => e.tipo !== "retiro" && <Boton tamano="sm" onClick={() => setLanzando(e)}><RocketRegular /> Lanzar</Boton> },
                   ]}
                 />
-                <p className="border-t border-slate-100 p-3 text-xs text-slate-500">La entrevista de retiro se envía a cada persona al registrar la terminación de su contrato.</p>
               </Tarjeta>
             ),
           },
         ]}
       />
-      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva encuesta desde plantilla" ancho="2xl">
+      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva encuesta" ancho="2xl">
         <NuevaEncuesta alCerrar={() => setNueva(false)} />
       </Dialogo>
       <Dialogo abierto={!!lanzando} alCambiar={() => setLanzando(null)} titulo={`Lanzar: ${lanzando?.nombre ?? ""}`}>

@@ -184,7 +184,7 @@ export function DetalleContrato() {
               <Tabla
                 filas={k.prorrogas}
                 clave={(p) => String(p.numero)}
-                vacio="Sin prórrogas."
+                vacio="Sin prórrogas"
                 columnas={[
                   { titulo: "N.º", celda: (p) => p.numero },
                   { titulo: "Periodo", celda: (p) => `${fecha(p.fecha_inicio)} – ${fecha(p.fecha_fin)}` },
@@ -202,7 +202,7 @@ export function DetalleContrato() {
           filas={otrosies.data}
           cargando={otrosies.isLoading}
           clave={(o) => o.id}
-          vacio="Sin modificaciones."
+          vacio="Sin otrosíes"
           columnas={[
             { titulo: "Vigente desde", celda: (o) => fecha(o.vigente_desde) },
             { titulo: "Descripción", celda: (o) => o.descripcion },
@@ -224,19 +224,19 @@ export function DetalleContrato() {
 
       {puede("contratos:gestionar", "empresa") && k.estado !== "anulado" && <DocumentosContrato contrato={k} otrosies={otrosies.data ?? []} />}
 
-      <Dialogo abierto={accion === "preaviso"} alCambiar={cerrar} titulo="Registrar preaviso de no prórroga" descripcion={`Debe notificarse por escrito al menos 30 días antes del vencimiento (${fecha(k.fecha_fin_vigente)}).`}>
+      <Dialogo abierto={accion === "preaviso"} alCambiar={cerrar} titulo="Preaviso de no prórroga" ayuda={`Se notifica por escrito al menos 30 días antes del vencimiento (${fecha(k.fecha_fin_vigente)}).`}>
         <FormAccion ruta="preaviso" exito="Preaviso registrado" contratoId={id} valores={{ fecha_notificacion: hoyISO() }} alCerrar={cerrar} boton="Registrar">
           {(register) => <Campo etiqueta="Fecha de notificación"><Entrada type="date" required {...register("fecha_notificacion")} /></Campo>}
         </FormAccion>
       </Dialogo>
 
-      <Dialogo abierto={accion === "prorroga"} alCambiar={cerrar} titulo="Prórroga pactada" descripcion="Si el término inicial es menor a un año: hasta 3 prórrogas iguales o inferiores; desde la cuarta, mínimo un año. Tope acumulado: 4 años.">
+      <Dialogo abierto={accion === "prorroga"} alCambiar={cerrar} titulo="Prórroga pactada" ayuda="Término inicial menor a un año: hasta 3 prórrogas iguales o inferiores; desde la cuarta, mínimo un año. Tope acumulado: 4 años.">
         <FormAccion ruta="prorrogas" exito="Prórroga registrada" contratoId={id} valores={{ fecha_fin: "" }} alCerrar={cerrar} boton="Prorrogar">
-          {(register) => <Campo etiqueta="Nueva fecha de terminación"><Entrada type="date" required {...register("fecha_fin")} /></Campo>}
+          {(register) => <Campo etiqueta="Nueva terminación"><Entrada type="date" required {...register("fecha_fin")} /></Campo>}
         </FormAccion>
       </Dialogo>
 
-      <Dialogo abierto={accion === "otrosi"} alCambiar={cerrar} titulo="Otrosí" descripcion="Solo se envían los campos que cambian. Las condiciones se vuelven a validar contra la norma vigente." ancho="2xl">
+      <Dialogo abierto={accion === "otrosi"} alCambiar={cerrar} titulo="Otrosí" ancho="2xl">
         <FormAccion
           ruta="otrosies"
           exito="Otrosí registrado"
@@ -268,7 +268,7 @@ export function DetalleContrato() {
         </FormAccion>
       </Dialogo>
 
-      <Dialogo abierto={accion === "terminar"} alCambiar={cerrar} titulo="Terminar contrato" descripcion="La causal define si el retiro cuenta como voluntario o involuntario en la analítica de rotación.">
+      <Dialogo abierto={accion === "terminar"} alCambiar={cerrar} titulo="Terminar contrato" ayuda="La causal define si el retiro cuenta como voluntario en Rotación.">
         <FormAccion
           ruta="terminar"
           exito="Contrato terminado"

@@ -85,7 +85,7 @@ export function DetalleSesion() {
         <Tabla
           filas={participantes}
           clave={(p) => p.colaborador_id}
-          vacio="Aún no hay convocados."
+          vacio="Sin convocados"
           columnas={[
             { titulo: "Participante", celda: (p) => <span className="font-medium">{p.nombre}</span> },
             { titulo: "Asistencia", celda: (p) => (p.asistio ? <Insignia tono="exito">{p.metodo === "qr" ? "QR + firma" : "Manual"}</Insignia> : <Insignia>Pendiente</Insignia>) },
@@ -99,7 +99,7 @@ export function DetalleSesion() {
       <Dialogo abierto={convocar || manual} alCambiar={() => { setConvocar(false); setManual(false); }} titulo={convocar ? "Convocar a la sesión" : "Registrar asistencia manual"}>
         <div className="space-y-3">
           {convocar && (
-            <Campo etiqueta="Todo un cargo (contratos vigentes)">
+            <Campo etiqueta="Cargo completo">
               <Seleccion value={cargo} onChange={(e) => setCargo(e.target.value)}><option value="">—</option>{cargos.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Seleccion>
             </Campo>
           )}
@@ -147,7 +147,7 @@ export function ProyectarQr() {
     <div className="flex flex-col items-center gap-4 py-6 text-center">
       <Link to={`/formacion/sesiones/${id}`} className="self-start text-sm text-slate-500 hover:text-slate-800">← Volver a la sesión</Link>
       <h1 className="text-2xl">{detalle.data?.sesion.curso_nombre}</h1>
-      <p className="text-slate-600">Escanee con el celular, inicie sesión y firme para registrar su asistencia.</p>
+      <p className="text-slate-600">Escanee y firme</p>
       <AlertaError error={qr.error} />
       {qr.data && (
         <div className="rounded-2xl bg-white p-6 shadow-lg">

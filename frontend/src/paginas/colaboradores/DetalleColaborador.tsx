@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { AddRegular, ArrowLeftRegular, EditRegular, LockClosedRegular } from "@fluentui/react-icons";
+import { AddRegular, ArrowLeftRegular, EditRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -101,9 +101,6 @@ function DatosPersonales({ c, editable }: { c: Colaborador; editable: boolean })
         <Dato titulo="Ingreso a la empresa">{fecha(c.fecha_ingreso_empresa)}</Dato>
         <Dato titulo="Retiro">{c.fecha_retiro_empresa ? fecha(c.fecha_retiro_empresa) : ""}</Dato>
       </dl>
-      <p className="mt-4 flex items-center gap-1.5 text-xs text-slate-500">
-        <LockClosedRegular className="size-3" /> Documento, correo personal, celular y dirección se guardan cifrados.
-      </p>
       <Dialogo abierto={editando} alCambiar={setEditando} titulo="Editar datos personales" ancho="2xl">
         <EditarDatos c={c} alCerrar={() => setEditando(false)} />
       </Dialogo>
@@ -135,7 +132,7 @@ function ContratosColaborador({ c }: { c: Colaborador }) {
         cargando={contratos.isLoading}
         clave={(k) => k.id}
         alSeleccionar={(k) => navegar(`/contratos/${k.id}`)}
-        vacio="Sin contratos registrados."
+        vacio="Sin contratos"
         columnas={[
           { titulo: "Número", celda: (k) => <span className="font-mono text-xs">{k.numero}</span> },
           { titulo: "Tipo", celda: (k) => etiqueta(k.tipo) },
@@ -171,7 +168,6 @@ function Afiliaciones({ c, editable }: { c: Colaborador; editable: boolean }) {
     <Tarjeta>
       {editable && (
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 p-3">
-          <p className="text-xs text-slate-500">Una afiliación nueva del mismo tipo se registra como traslado y cierra la anterior.</p>
           <Boton tamano="sm" onClick={() => { reset({ fecha_afiliacion: hoyISO() }); registrar.reset(); setNueva(true); }}><AddRegular /> Registrar afiliación</Boton>
         </div>
       )}
@@ -179,7 +175,7 @@ function Afiliaciones({ c, editable }: { c: Colaborador; editable: boolean }) {
         filas={afiliaciones.data}
         cargando={afiliaciones.isLoading}
         clave={(a) => a.id}
-        vacio="Sin afiliaciones registradas."
+        vacio="Sin afiliaciones"
         columnas={[
           { titulo: "Tipo", celda: (a) => <Insignia tono="info">{a.tipo}</Insignia> },
           { titulo: "Entidad", celda: (a) => nombrePor(entidades, a.entidad_id, "nombre") },
@@ -190,7 +186,7 @@ function Afiliaciones({ c, editable }: { c: Colaborador; editable: boolean }) {
       />
       <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Registrar afiliación">
         <form onSubmit={handleSubmit((d) => registrar.mutate(d, { onSuccess: () => setNueva(false) }))} className="space-y-3">
-          <Campo etiqueta="Entidad" ayuda={entidades.length ? undefined : "Primero registre entidades en Configuración › Habeas data y entidades."}>
+          <Campo etiqueta="Entidad" ayuda={entidades.length ? undefined : "Registre primero la entidad en Configuración."}>
             <Seleccion required {...register("entidad_id")}>
               <option value="">Seleccione…</option>
               {entidades.map((e) => <option key={e.id} value={e.id}>{e.tipo} · {e.nombre}</option>)}
@@ -250,7 +246,7 @@ function HabeasDataColaborador({ c }: { c: Colaborador }) {
       {(esTitular || gestiona) && (
         <div className="flex items-center justify-between border-b border-slate-100 p-3">
           <p className="text-xs text-slate-500">
-            {vigente.data ? <>Política vigente: versión <strong>{vigente.data.numero_version}</strong></> : "No hay política de datos vigente."}
+            {vigente.data ? <>Política vigente: versión <strong>{vigente.data.numero_version}</strong></> : "Sin política vigente"}
           </p>
           <Boton tamano="sm" disabled={!vigente.data} onClick={() => { registrar.reset(); setNueva(true); }}><AddRegular /> Registrar autorización</Boton>
         </div>
@@ -260,7 +256,7 @@ function HabeasDataColaborador({ c }: { c: Colaborador }) {
         filas={autorizaciones.data}
         cargando={autorizaciones.isLoading}
         clave={(a) => a.id}
-        vacio="El colaborador no ha otorgado autorizaciones."
+        vacio="Sin autorizaciones"
         columnas={[
           { titulo: "Otorgada", celda: (a) => fechaHora(a.otorgada_at) },
           { titulo: "Política", celda: (a) => nombrePor(politicas.data ?? [], a.politica_id, "numero_version") },
@@ -283,7 +279,7 @@ function HabeasDataColaborador({ c }: { c: Colaborador }) {
           },
         ]}
       />
-      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Autorización de tratamiento de datos" descripcion="Ley 1581 de 2012 y Decreto 1377 de 2013.">
+      <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Autorización de datos" ayuda="Ley 1581 de 2012 y Decreto 1377 de 2013.">
         <div className="space-y-3">
           <p className="text-sm font-medium text-slate-700">Finalidades autorizadas</p>
           {FINALIDADES.map((f) => (
@@ -291,7 +287,7 @@ function HabeasDataColaborador({ c }: { c: Colaborador }) {
           ))}
           <div className="rounded-md border border-slate-200 p-3">
             <Casilla etiqueta="Autoriza el tratamiento de datos sensibles (salud, discapacidad, etnia…)" checked={sensibles} onChange={(e) => setSensibles(e.target.checked)} />
-            <p className="mt-1 pl-6 text-xs text-slate-600">Es facultativa: el titular no está obligado a autorizarla.</p>
+            <p className="mt-1 pl-6 text-xs text-slate-600">Facultativa</p>
           </div>
           {!esTitular && (
             <Campo etiqueta="Canal">
@@ -341,13 +337,9 @@ function DatosSensibles({ c }: { c: Colaborador }) {
 
   return (
     <Tarjeta className="p-5">
-      <p className="mb-4 flex items-start gap-2 rounded-md bg-slate-50 p-3 text-xs text-slate-600">
-        <LockClosedRegular className="mt-0.5 size-3.5 shrink-0" />
-        Datos sensibles (Ley 1581/2012, art. 5). Cada consulta queda registrada con su finalidad, y solo se pueden registrar si el colaborador tiene una autorización vigente que los incluya.
-      </p>
       {!datos ? (
         <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); consultar.mutate(undefined, { onSuccess: setDatos }); }}>
-          <Campo etiqueta="Finalidad de la consulta" className="min-w-72 flex-1">
+          <Campo etiqueta="Finalidad de la consulta" ayuda="La consulta queda registrada (Ley 1581 de 2012, art. 5)." className="min-w-72 flex-1">
             <Entrada required minLength={5} placeholder="Ej. Reporte de cuota de inclusión" value={finalidad} onChange={(e) => setFinalidad(e.target.value)} />
           </Campo>
           <Boton type="submit" cargando={consultar.isPending}>Consultar</Boton>
@@ -412,7 +404,7 @@ function TiempoColaborador({ c }: { c: Colaborador }) {
       {c.fecha_ingreso_empresa && <SaldoVacaciones colaboradorId={c.id} />}
       <Tarjeta>
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-          <h2 className="text-sm font-semibold">Vacaciones, licencias y permisos</h2>
+          <h2 className="text-sm font-semibold">Vacaciones y permisos</h2>
           {puede("novedades:aprobar", "equipo") && c.estado === "activo" && <Boton tamano="sm" onClick={() => setNueva(true)}><AddRegular /> Registrar</Boton>}
         </div>
         <TablaSolicitudes filas={novedades.data} cargando={novedades.isLoading} mostrarColaborador={false} decidir={puede("novedades:aprobar", "equipo")} />
@@ -423,7 +415,7 @@ function TiempoColaborador({ c }: { c: Colaborador }) {
           filas={incapacidades.data}
           cargando={incapacidades.isLoading}
           clave={(i) => i.id}
-          vacio="Sin incapacidades."
+          vacio="Sin incapacidades"
           columnas={[
             { titulo: "Periodo", celda: (i) => `${fecha(i.fecha_inicio)} – ${fecha(i.fecha_fin)} (${i.dias} días)` },
             { titulo: "Origen", celda: (i) => (i.origen === "laboral" ? "Laboral" : "Común") },

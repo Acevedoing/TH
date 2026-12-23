@@ -57,7 +57,6 @@ function ComunicadoLector({ c }: { c: Comunicado }) {
                 <p className="flex items-center gap-1.5 text-sm text-emerald-700"><CheckmarkCircleRegular className="size-4" /> Confirmó la lectura el {fechaHora(c.confirmado_at)}</p>
               ) : (
                 <>
-                  <p className="flex-1 basis-60 text-sm text-slate-600">Este comunicado requiere que confirme que lo leyó y lo entendió.</p>
                   <Boton tamano="sm" cargando={confirmarLectura.isPending} onClick={() => confirmarLectura.mutate(undefined, { onSuccess: () => void refrescar() })}>Leí y entendí</Boton>
                 </>
               )}
@@ -74,7 +73,7 @@ function MisComunicados() {
   const lista = useQuery({ queryKey: ["comunicados-mios"], queryFn: () => api<Comunicado[]>("/cultura/comunicados/mios") });
   if (lista.isLoading) return <Cargando />;
   if (lista.error) return <AlertaError error={lista.error} />;
-  if (!lista.data!.length) return <Tarjeta className="p-6 text-center text-sm text-slate-500">No hay comunicados vigentes para usted.</Tarjeta>;
+  if (!lista.data!.length) return <Tarjeta className="p-6 text-center text-sm text-slate-500">Sin comunicados</Tarjeta>;
   return <div className="space-y-2">{lista.data!.map((c) => <ComunicadoLector key={c.id} c={c} />)}</div>;
 }
 
@@ -98,7 +97,7 @@ function Publicar({ alCerrar }: { alCerrar: () => void }) {
         <Campo etiqueta="Sede"><Seleccion {...register("sede_id")}><option value="">Todas</option>{sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</Seleccion></Campo>
       </div>
       <Campo etiqueta="Vigente hasta (opcional)"><Entrada type="date" {...register("vence_el")} /></Campo>
-      <Casilla etiqueta="Exigir confirmación de lectura («Leí y entendí»)" {...register("requiere_confirmacion")} />
+      <Casilla etiqueta="Exigir confirmación de lectura" {...register("requiere_confirmacion")} />
       <Casilla etiqueta="Fijar arriba" {...register("fijado")} />
       <AlertaError error={publicar.error} />
       <PieFormulario>
@@ -112,7 +111,7 @@ function Publicar({ alCerrar }: { alCerrar: () => void }) {
 function Pendientes({ id }: { id: string }) {
   const lista = useQuery({ queryKey: ["comunicado-pendientes", id], queryFn: () => api<PendienteLectura[]>(`/cultura/comunicados/${id}/pendientes`) });
   if (lista.isLoading) return <Cargando />;
-  if (!lista.data?.length) return <p className="text-sm text-emerald-700">Todas las personas de la audiencia ya lo leyeron.</p>;
+  if (!lista.data?.length) return <p className="text-sm text-emerald-700">Todos lo leyeron</p>;
   return (
     <ul className="max-h-80 divide-y divide-slate-100 overflow-y-auto text-sm">
       {lista.data.map((p) => <li key={p.colaborador_id} className="flex justify-between py-1.5"><span>{p.nombre}</span><span className="text-xs text-slate-500">{p.leido ? "Leído, sin confirmar" : "Sin leer"}</span></li>)}
@@ -135,7 +134,7 @@ function Gestion() {
           filas={lista.data}
           cargando={lista.isLoading}
           clave={(c) => c.id}
-          vacio="Aún no hay comunicados."
+          vacio="Sin comunicados"
           columnas={[
             { titulo: "Comunicado", celda: (c) => <span><span className="font-medium">{c.titulo}</span><span className="block text-xs text-slate-500">{CATEGORIAS[c.categoria].titulo} · {fecha(c.publicado_el)}</span></span> },
             { titulo: "Audiencia", celda: (c) => [c.area_id && nombrePor(areas, c.area_id, "nombre"), c.sede_id && nombrePor(sedes, c.sede_id, "nombre")].filter(Boolean).join(" · ") || "Toda la empresa" },
@@ -153,12 +152,12 @@ function Gestion() {
                 );
               },
             },
-            { titulo: "", className: "text-right", celda: (c) => <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar «${c.titulo}»?`, mensaje: "Dejará de verse; las lecturas registradas se conservan.", accion: "Retirar", peligro: true }).then((ok) => ok && retirar.mutate(c.id))}>Retirar</Boton> },
+            { titulo: "", className: "text-right", celda: (c) => <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar «${c.titulo}»?`, mensaje: "Las lecturas se conservan.", accion: "Retirar", peligro: true }).then((ok) => ok && retirar.mutate(c.id))}>Retirar</Boton> },
           ]}
         />
       </Tarjeta>
       <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo comunicado" ancho="2xl">{nuevo && <Publicar alCerrar={() => setNuevo(false)} />}</Dialogo>
-      <Dialogo abierto={!!detalle} alCambiar={(a) => !a && setDetalle(null)} titulo={detalle?.titulo ?? ""} descripcion="Personas de la audiencia que aún no lo leen o no lo confirman.">
+      <Dialogo abierto={!!detalle} alCambiar={(a) => !a && setDetalle(null)} titulo={detalle?.titulo ?? ""}>
         {detalle && <><p className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"><PeopleRegular className="size-3.5" /> Audiencia: {detalle.audiencia} personas</p><Pendientes id={detalle.id} /></>}
       </Dialogo>
     </>
@@ -170,7 +169,7 @@ export function Comunicados() {
   const gestiona = puede("comunicados:gestionar", "empresa");
   return (
     <>
-      <EncabezadoPagina titulo="Comunicados" descripcion="Noticias y políticas de la empresa. Algunas requieren que confirme la lectura." />
+      <EncabezadoPagina titulo="Comunicados" />
       {gestiona ? (
         <Pestanas parametro="ver" pestanas={[...(me?.colaborador_id ? [{ id: "mios", titulo: "Para mí", contenido: <MisComunicados /> }] : []), { id: "gestion", titulo: "Publicar y seguimiento", contenido: <Gestion /> }]} />
       ) : <MisComunicados />}

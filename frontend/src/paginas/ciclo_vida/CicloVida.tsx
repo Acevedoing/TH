@@ -52,9 +52,6 @@ function Procesos({ tipo }: { tipo: TipoProceso }) {
   return (
     <Tarjeta>
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3">
-        <p className="text-sm text-slate-600">
-          {tipo === "onboarding" ? "Se crea solo al registrar un contrato." : "Se crea solo al terminar un contrato, con paz y salvo y entrevista de retiro."}
-        </p>
         <Seleccion className="w-full! sm:ml-auto! sm:w-40!" value={estado} onChange={(e) => setEstado(e.target.value as EstadoProceso | "")} aria-label="Estado">
           <option value="abierto">Abiertos</option>
           <option value="cerrado">Cerrados</option>
@@ -66,7 +63,7 @@ function Procesos({ tipo }: { tipo: TipoProceso }) {
         filas={procesos.data}
         cargando={procesos.isLoading}
         clave={(p) => p.id}
-        vacio={tipo === "onboarding" ? "No hay ingresos en este estado." : "No hay retiros en este estado."}
+        vacio={tipo === "onboarding" ? "Sin ingresos" : "Sin retiros"}
         alSeleccionar={(p) => navegar(`/ciclo-vida/${p.id}`)}
         columnas={[
           { titulo: "Colaborador", celda: (p) => <><p className="font-medium">{p.colaborador_nombre}</p><p className="text-xs text-slate-500">{p.cargo_nombre} · {p.area_nombre ?? "sin área"}</p></> },
@@ -112,7 +109,6 @@ function NuevaPlantilla({ alCerrar }: { alCerrar: () => void }) {
         </Campo>
         <Campo etiqueta="Nombre"><Entrada value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ingreso de técnicos" /></Campo>
       </div>
-      <p className="text-xs text-slate-500">Parte de la lista por defecto; ajústela. El plazo de cada tarea se cuenta en días hábiles desde el ingreso o el retiro.</p>
       <div className="hidden grid-cols-[minmax(0,1fr)_11rem_4.5rem_6.5rem_2rem] gap-2 text-xs font-medium text-slate-500 md:grid" aria-hidden>
         <span>Tarea</span><span>Responsable</span><span>Días</span>
       </div>
@@ -151,7 +147,6 @@ function Plantillas() {
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap">
-        <p className="text-sm text-slate-600">Sin plantilla propia se usa la lista por defecto de la plataforma. La plantilla de un cargo prevalece sobre la general.</p>
         <Boton onClick={() => setNueva(true)}><AddRegular /> Nueva plantilla</Boton>
       </div>
       <AlertaError error={retirar.error} />
@@ -163,14 +158,14 @@ function Plantillas() {
                 <p className="font-medium">{p.nombre}</p>
                 <p className="text-xs text-slate-500">{p.tipo === "onboarding" ? "Ingreso" : "Retiro"} · {p.cargo_nombre ?? "Todos los cargos"}</p>
               </div>
-              <Boton variante="secundario" tamano="sm" onClick={() => void confirmar({ titulo: "¿Retirar la plantilla? Los procesos ya creados no cambian.", peligro: true }).then((ok) => ok && retirar.mutate(p.id))}>Retirar</Boton>
+              <Boton variante="secundario" tamano="sm" onClick={() => void confirmar({ titulo: "¿Retirar la plantilla?", peligro: true }).then((ok) => ok && retirar.mutate(p.id))}>Retirar</Boton>
             </div>
             <ol className="list-decimal space-y-0.5 pl-5 text-sm">
               {p.tareas.map((t) => <li key={t.id}>{t.nombre} <span className="text-xs text-slate-500">· {AREAS[t.area_responsable]} · día {t.dias_desde_evento}{t.obligatoria ? "" : " · opcional"}</span></li>)}
             </ol>
           </Tarjeta>
         ))}
-        {plantillas.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">La empresa aún no tiene plantillas propias.</Tarjeta>}
+        {plantillas.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">Sin plantillas propias: se usa la lista por defecto</Tarjeta>}
       </div>
       <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva plantilla" ancho="3xl">
         <NuevaPlantilla alCerrar={() => setNueva(false)} />
@@ -182,7 +177,7 @@ function Plantillas() {
 export function CicloVida() {
   return (
     <>
-      <EncabezadoPagina titulo="Ingresos y retiros" descripcion="Tareas de ingreso y de retiro, paz y salvo, activos y accesos." />
+      <EncabezadoPagina titulo="Ingresos y retiros" />
       <Pestanas
         parametro="ver"
         pestanas={[

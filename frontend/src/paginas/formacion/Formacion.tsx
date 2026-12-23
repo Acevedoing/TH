@@ -75,7 +75,6 @@ function EditorCurso({ curso, alCerrar }: { curso: Curso | null; alCerrar: () =>
           <p className="text-sm font-medium text-slate-700">Evaluación ({f.evaluacion.length} preguntas)</p>
           <Boton tamano="sm" variante="secundario" onClick={() => setF({ ...f, evaluacion: [...f.evaluacion, { texto: "", opciones: ["", ""], correcta: 0 }] })}><AddRegular /> Pregunta</Boton>
         </div>
-        <p className="mb-2 text-xs text-slate-500">Se usa como pre-test y post-test para medir la eficacia. Sin preguntas, el certificado se emite solo con la asistencia.</p>
         <div className="space-y-3">
           {f.evaluacion.map((p, i) => (
             <div key={i} className="rounded-md border border-slate-200 p-3">
@@ -113,7 +112,7 @@ function Cursos({ cursos }: { cursos: Curso[] | undefined }) {
       <Tabla
         filas={cursos}
         clave={(c) => c.id}
-        vacio="Sin cursos."
+        vacio="Sin cursos"
         columnas={[
           { titulo: "Curso", celda: (c) => (<><p className="font-medium">{c.nombre}</p><p className="font-mono text-xs text-slate-500">{c.codigo}</p></>) },
           { titulo: "Categoría", celda: (c) => <Insignia tono={c.categoria === "certificacion_critica" ? "aviso" : "neutro"}>{CATEGORIAS[c.categoria]}</Insignia> },
@@ -153,7 +152,7 @@ function Matriz({ cursos }: { cursos: Curso[] | undefined }) {
         filas={requisitos.data?.slice().sort((a, b) => nombrePor(cargos, a.cargo_id, "nombre").localeCompare(nombrePor(cargos, b.cargo_id, "nombre")))}
         cargando={requisitos.isLoading}
         clave={(r) => r.id}
-        vacio="La matriz está vacía: agregue los cursos que exige cada cargo."
+        vacio="Matriz vacía"
         columnas={[
           { titulo: "Cargo", celda: (r) => <span className="font-medium">{nombrePor(cargos, r.cargo_id, "nombre")}</span> },
           { titulo: "Curso", celda: (r) => r.curso_nombre },
@@ -179,7 +178,7 @@ function NuevaSesion({ cursos, alCerrar }: { cursos: Curso[]; alCerrar: () => vo
     <div className="space-y-3">
       <Campo etiqueta="Curso"><Seleccion value={f.curso_id} onChange={c("curso_id")}><option value="">Seleccione…</option>{cursos.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</Seleccion></Campo>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Campo etiqueta="Inicio (hora de Colombia)"><Entrada type="datetime-local" value={f.inicio} onChange={c("inicio")} /></Campo>
+        <Campo etiqueta="Inicio"><Entrada type="datetime-local" value={f.inicio} onChange={c("inicio")} /></Campo>
         <Campo etiqueta="Fin"><Entrada type="datetime-local" value={f.fin} onChange={c("fin")} /></Campo>
         <Campo etiqueta="Lugar o enlace"><Entrada value={f.lugar} onChange={c("lugar")} /></Campo>
         <Campo etiqueta="Facilitador"><Entrada value={f.facilitador} onChange={c("facilitador")} /></Campo>
@@ -207,7 +206,7 @@ function Sesiones({ cursos }: { cursos: Curso[] | undefined }) {
         cargando={sesiones.isLoading}
         clave={(s) => s.id}
         alSeleccionar={(s) => navegar(`/formacion/sesiones/${s.id}`)}
-        vacio="Sin sesiones programadas."
+        vacio="Sin sesiones"
         columnas={[
           { titulo: "Curso", celda: (s) => <span className="font-medium">{s.curso_nombre}</span> },
           { titulo: "Inicio", celda: (s) => horaBogota(s.inicio) },
@@ -252,7 +251,7 @@ function Cumplimiento({ cursos }: { cursos: Curso[] | undefined }) {
         filas={filas}
         cargando={datos.isLoading}
         clave={(d) => `${d.colaborador_id}-${d.curso_id}`}
-        vacio={estado ? "Nadie está en este estado." : "Sin requisitos para los colaboradores activos."}
+        vacio={estado ? "Sin resultados" : "Sin requisitos"}
         columnas={[
           { titulo: "Colaborador", celda: (d) => (<><p className="font-medium">{d.colaborador_nombre}</p><p className="text-xs text-slate-500">{d.cargo}</p></>) },
           { titulo: "Curso", celda: (d) => (<><p>{d.curso_nombre}</p>{d.categoria === "certificacion_critica" && <Insignia tono="aviso">Crítica</Insignia>}</>) },
@@ -260,7 +259,7 @@ function Cumplimiento({ cursos }: { cursos: Curso[] | undefined }) {
           { titulo: "Vence / límite", celda: (d) => fecha(d.vence_el ?? d.fecha_limite) },
         ]}
       />
-      <Dialogo abierto={externo} alCambiar={setExterno} titulo="Registrar certificado externo" descripcion="Por ejemplo, trabajo seguro en alturas emitido por un centro de entrenamiento autorizado. Cargue el soporte en Documentos del expediente.">
+      <Dialogo abierto={externo} alCambiar={setExterno} titulo="Certificado externo" ayuda="Cargue el soporte en Documentos del expediente.">
         <div className="space-y-3">
           <Campo etiqueta="Colaborador"><SelectorColaborador value={f.colaborador_id} onChange={(e) => setF({ ...f, colaborador_id: e.target.value })} /></Campo>
           <Campo etiqueta="Curso equivalente"><Seleccion value={f.curso_id} onChange={(e) => setF({ ...f, curso_id: e.target.value })}><option value="">Seleccione…</option>{cursos?.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Seleccion></Campo>
@@ -285,7 +284,7 @@ export function Formacion() {
   const cursos = useQuery({ queryKey: ["cursos", empresa?.id], queryFn: () => api<Curso[]>("/formacion/cursos", { query: { empresa_id: empresa!.id } }), enabled: !!empresa });
   return (
     <>
-      <EncabezadoPagina titulo="Formación y capacitación" descripcion="Matriz por cargo, sesiones con asistencia por QR, evaluación de eficacia y certificados verificables." />
+      <EncabezadoPagina titulo="Formación" />
       <Pestanas
         parametro="ver"
         pestanas={[

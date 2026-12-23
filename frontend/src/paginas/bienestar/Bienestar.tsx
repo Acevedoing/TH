@@ -39,10 +39,10 @@ function NuevaActividad({ plan, alCerrar }: { plan: PlanBienestar; alCerrar: () 
     <div className="grid gap-3 sm:grid-cols-2">
       <Campo etiqueta="Nombre" className="sm:col-span-2"><Entrada value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} placeholder="Día de la familia" /></Campo>
       <Campo etiqueta="Tipo"><Seleccion value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value as TipoActividadBienestar })}>{Object.entries(TIPOS_ACTIVIDAD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seleccion></Campo>
-      <Campo etiqueta="Aliado" ayuda="Caja de compensación u otro"><Entrada value={f.aliado} onChange={(e) => setF({ ...f, aliado: e.target.value })} /></Campo>
+      <Campo etiqueta="Aliado"><Entrada placeholder="Caja de compensación" value={f.aliado} onChange={(e) => setF({ ...f, aliado: e.target.value })} /></Campo>
       <Campo etiqueta="Fecha"><Entrada type="date" value={f.fecha_programada} onChange={(e) => setF({ ...f, fecha_programada: e.target.value })} /></Campo>
       <Campo etiqueta="Presupuesto (COP)"><Entrada type="number" min={0} value={f.presupuesto} onChange={(e) => setF({ ...f, presupuesto: e.target.value })} /></Campo>
-      <div className="sm:col-span-2"><Casilla etiqueta="Incluye a la familia (admite acompañantes)" checked={f.incluye_familia} onChange={(e) => setF({ ...f, incluye_familia: e.target.checked })} /></div>
+      <div className="sm:col-span-2"><Casilla etiqueta="Incluye a la familia" checked={f.incluye_familia} onChange={(e) => setF({ ...f, incluye_familia: e.target.checked })} /></div>
       <Campo etiqueta="Descripción" className="sm:col-span-2"><AreaTexto value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} /></Campo>
       <div className="sm:col-span-2"><AlertaError error={crear.error} /></div>
       <div className="sm:col-span-2"><PieFormulario><Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton><Boton disabled={f.nombre.length < 3} cargando={crear.isPending} onClick={() => crear.mutate(undefined, { onSuccess: alCerrar })}>Programar</Boton></PieFormulario></div>
@@ -91,14 +91,14 @@ function PlanAnual() {
   const crearPlan = useAccion(() => api("/bienestar/planes", { method: "POST", body: { empresa_id: empresa?.id, anio, presupuesto_total: presupuesto } }), { exito: "Plan creado", invalidar: INVALIDAR });
   const cambiar = useAccion(async ({ id, estado }: { id: string; estado: "realizada" | "cancelada" }) => {
     if (estado === "realizada") {
-      const datos = await pedir({ titulo: "Actividad realizada", mensaje: "Registre lo que costó realmente para medir la ejecución del presupuesto.", campos: [{ nombre: "costo", etiqueta: "Costo real (COP)", tipo: "numero", min: 0 }] });
+      const datos = await pedir({ titulo: "Actividad realizada", campos: [{ nombre: "costo", etiqueta: "Costo real (COP)", tipo: "numero", min: 0 }] });
       if (!datos) return null;
       return api(`/bienestar/actividades/${id}`, { method: "PATCH", body: { estado, costo_real: datos.costo } });
     }
     if (!(await confirmar({ titulo: "¿Cancelar la actividad?", peligro: true, accion: "Cancelar actividad" }))) return null;
     return api(`/bienestar/actividades/${id}`, { method: "PATCH", body: { estado } });
   }, { invalidar: INVALIDAR });
-  const satisfaccion = useAccion((id: string) => api(`/bienestar/actividades/${id}/satisfaccion`, { method: "POST", body: { dias: 7 } }), { exito: "Encuesta de satisfacción enviada a los asistentes", invalidar: INVALIDAR });
+  const satisfaccion = useAccion((id: string) => api(`/bienestar/actividades/${id}/satisfaccion`, { method: "POST", body: { dias: 7 } }), { exito: "Encuesta enviada", invalidar: INVALIDAR });
   const ejecutado = plan ? Math.round((Number(plan.costo_ejecutado) * 100) / Math.max(1, Number(plan.presupuesto_total))) : 0;
   return (
     <>
@@ -108,7 +108,7 @@ function PlanAnual() {
       </div>
       {!plan ? (
         <Tarjeta className="flex flex-wrap items-end gap-3 p-4">
-          <p className="w-full text-sm text-slate-600">No hay plan de bienestar para {anio}.</p>
+          <p className="w-full text-sm text-slate-600">Sin plan para {anio}</p>
           <Campo etiqueta="Presupuesto anual (COP)"><Entrada type="number" min={0} value={presupuesto} onChange={(e) => setPresupuesto(e.target.value)} /></Campo>
           <Boton disabled={!presupuesto} cargando={crearPlan.isPending} onClick={() => crearPlan.mutate(undefined)}>Crear plan {anio}</Boton>
           <div className="w-full"><AlertaError error={crearPlan.error} /></div>
@@ -127,7 +127,7 @@ function PlanAnual() {
               filas={actividades.data}
               cargando={actividades.isLoading}
               clave={(a) => a.id}
-              vacio="Sin actividades programadas."
+              vacio="Sin actividades"
               columnas={[
                 { titulo: "Actividad", celda: (a) => <><p className="font-medium">{a.nombre}</p><p className="text-xs text-slate-500">{TIPOS_ACTIVIDAD[a.tipo]}{a.aliado && ` · ${a.aliado}`}{a.incluye_familia && " · con familia"}</p></> },
                 { titulo: "Fecha", celda: (a) => fecha(a.fecha_programada) },
@@ -178,7 +178,7 @@ function Beneficios() {
             <Seleccion value={nuevo.tipo} onChange={(e) => setNuevo({ ...nuevo, tipo: e.target.value as TipoBeneficio, constituye_salario: e.target.value === "auxilio_conectividad" ? false : nuevo.constituye_salario })} aria-label="Tipo">{Object.entries(TIPOS_BENEFICIO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Seleccion>
             <Entrada type="number" min={0} placeholder="Valor (opcional)" value={nuevo.valor} onChange={(e) => setNuevo({ ...nuevo, valor: e.target.value })} aria-label="Valor" />
           </div>
-          <Casilla etiqueta="Constituye salario (CST art. 128)" disabled={nuevo.tipo === "auxilio_conectividad"} checked={nuevo.constituye_salario} onChange={(e) => setNuevo({ ...nuevo, constituye_salario: e.target.checked })} />
+          <Casilla etiqueta="Constituye salario" disabled={nuevo.tipo === "auxilio_conectividad"} checked={nuevo.constituye_salario} onChange={(e) => setNuevo({ ...nuevo, constituye_salario: e.target.checked })} />
           <AlertaError error={crear.error} />
           <Boton className="w-full!" disabled={nuevo.nombre.length < 2} cargando={crear.isPending} onClick={() => crear.mutate(undefined, { onSuccess: () => setNuevo({ ...nuevo, nombre: "", valor: "" }) })}>Agregar</Boton>
         </div>
@@ -201,7 +201,7 @@ function Beneficios() {
           filas={otorgados.data}
           cargando={otorgados.isLoading}
           clave={(o) => o.id}
-          vacio="Aún no se han otorgado beneficios este año."
+          vacio="Sin beneficios otorgados"
           columnas={[
             { titulo: "Colaborador", celda: (o) => <span className="font-medium">{o.colaborador_nombre}</span> },
             { titulo: "Fecha", celda: (o) => fecha(o.fecha) },
@@ -216,9 +216,9 @@ function Beneficios() {
           <Campo etiqueta="Beneficio"><Seleccion value={otorgar.beneficio_id} onChange={(e) => setOtorgar({ ...otorgar, beneficio_id: e.target.value })}><option value="">Seleccione…</option>{catalogo.data?.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}</Seleccion></Campo>
           <Campo etiqueta="Colaborador"><SelectorColaborador value={otorgar.colaborador_id} onChange={(e) => setOtorgar({ ...otorgar, colaborador_id: e.target.value })} /></Campo>
           <Campo etiqueta="Fecha"><Entrada type="date" value={otorgar.fecha} onChange={(e) => setOtorgar({ ...otorgar, fecha: e.target.value })} /></Campo>
-          <Campo etiqueta="Valor" ayuda="Vacío: el valor del catálogo"><Entrada type="number" min={0} value={otorgar.valor} onChange={(e) => setOtorgar({ ...otorgar, valor: e.target.value })} /></Campo>
+          <Campo etiqueta="Valor"><Entrada type="number" min={0} placeholder="Valor del catálogo" value={otorgar.valor} onChange={(e) => setOtorgar({ ...otorgar, valor: e.target.value })} /></Campo>
           <Campo etiqueta="Motivo" className="sm:col-span-2"><Entrada value={otorgar.motivo} onChange={(e) => setOtorgar({ ...otorgar, motivo: e.target.value })} /></Campo>
-          <div className="sm:col-span-2"><Casilla etiqueta="Llevar a la prenómina del periodo" checked={otorgar.genera_novedad_prenomina} onChange={(e) => setOtorgar({ ...otorgar, genera_novedad_prenomina: e.target.checked })} /></div>
+          <div className="sm:col-span-2"><Casilla etiqueta="Llevar a prenómina" checked={otorgar.genera_novedad_prenomina} onChange={(e) => setOtorgar({ ...otorgar, genera_novedad_prenomina: e.target.checked })} /></div>
           <div className="sm:col-span-2"><AlertaError error={dar.error} /></div>
           <div className="sm:col-span-2"><PieFormulario><Boton variante="secundario" onClick={() => setAbierto(false)}>Cancelar</Boton><Boton disabled={!otorgar.beneficio_id || !otorgar.colaborador_id || otorgar.motivo.length < 3} cargando={dar.isPending} onClick={() => dar.mutate(undefined, { onSuccess: () => setAbierto(false) })}>Otorgar</Boton></PieFormulario></div>
         </div>
@@ -230,7 +230,7 @@ function Beneficios() {
 export function Bienestar() {
   return (
     <>
-      <EncabezadoPagina titulo="Bienestar" descripcion="Plan anual de bienestar, actividades con asistencia y satisfacción, y beneficios." />
+      <EncabezadoPagina titulo="Bienestar" />
       <Pestanas parametro="ver" pestanas={[{ id: "plan", titulo: "Plan y actividades", contenido: <PlanAnual /> }, { id: "beneficios", titulo: "Beneficios", contenido: <Beneficios /> }]} />
     </>
   );

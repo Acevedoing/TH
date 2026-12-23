@@ -42,7 +42,6 @@ function NuevoCiclo({ alCerrar }: { alCerrar: () => void }) {
       <Campo etiqueta="Hasta"><Entrada type="date" value={f.hasta} onChange={(e) => setF({ ...f, hasta: e.target.value })} /></Campo>
       <Campo etiqueta="Peso de objetivos (%)"><Entrada type="number" min={0} max={100} value={f.peso_objetivos} onChange={(e) => setF({ ...f, peso_objetivos: Number(e.target.value), peso_competencias: 100 - Number(e.target.value) })} /></Campo>
       <Campo etiqueta="Peso de competencias (%)"><Entrada type="number" value={f.peso_competencias} disabled /></Campo>
-      <p className="text-xs text-slate-500 sm:col-span-2">En 360° las calificaciones de pares y colaboradores son anónimas; si hay menos de 3 de un tipo, se agrupan como «otros».</p>
       <div className="sm:col-span-2"><AlertaError error={crear.error} /></div>
       <div className="sm:col-span-2"><PieFormulario><Boton variante="secundario" onClick={alCerrar}>Cancelar</Boton><Boton cargando={crear.isPending} onClick={() => crear.mutate(undefined, { onSuccess: alCerrar })}>Crear ciclo</Boton></PieFormulario></div>
     </div>
@@ -57,7 +56,7 @@ function DetalleCiclo({ ciclo }: { ciclo: CicloDesempeno }) {
       filas={evaluaciones.data}
       cargando={evaluaciones.isLoading}
       clave={(e) => e.id}
-      vacio="El ciclo aún no se ha lanzado."
+      vacio="Sin lanzar"
       alSeleccionar={(e) => navegar(`/desempeno/evaluaciones/${e.id}`)}
       columnas={[
         { titulo: "Evaluado", celda: (e) => <><p className="font-medium">{e.evaluado_nombre}</p><p className="text-xs text-slate-500">{e.cargo_nombre}</p></> },
@@ -86,7 +85,6 @@ function Ciclos() {
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center gap-3 sm:flex-nowrap">
-        <p className="text-sm text-slate-600">Cada evaluado se califica en las competencias de su cargo; el jefe fija y mide sus objetivos.</p>
         <Boton className="ml-auto!" onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Nuevo ciclo</Boton>
       </div>
       <AlertaError error={cerrar.error} />
@@ -115,11 +113,11 @@ function Ciclos() {
             {abierto === c.id && <div className="border-t border-slate-100"><DetalleCiclo ciclo={c} /></div>}
           </Tarjeta>
         ))}
-        {ciclos.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">Aún no hay ciclos de evaluación.</Tarjeta>}
+        {ciclos.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">Sin ciclos</Tarjeta>}
       </div>
-      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo ciclo de evaluación" ancho="2xl"><NuevoCiclo alCerrar={() => setNuevo(false)} /></Dialogo>
-      <Dialogo abierto={!!lanzando} alCambiar={() => setLanzando(null)} titulo={`Lanzar ${lanzando?.nombre ?? ""}`} descripcion="Se crea una evaluación por cada colaborador activo con jefe y competencias en su cargo.">
-        <Campo etiqueta="Áreas (vacío: toda la empresa)">
+      <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo ciclo" ancho="2xl"><NuevoCiclo alCerrar={() => setNuevo(false)} /></Dialogo>
+      <Dialogo abierto={!!lanzando} alCambiar={() => setLanzando(null)} titulo={`Lanzar ${lanzando?.nombre ?? ""}`} ayuda="Una evaluación por colaborador activo con jefe y competencias en su cargo.">
+        <Campo etiqueta="Áreas (vacío: todas)">
           <div className="flex flex-wrap gap-1.5">
             {areas.map((a) => {
               const activo = areaIds.includes(a.id);
@@ -144,13 +142,12 @@ function PeriodosPrueba() {
   const evaluar = useAccion((contratoId: string) => api<EvaluacionResumen>(`/desempeno/periodo-prueba/${contratoId}`, { method: "POST" }), { invalidar: [["periodos-prueba"]] });
   return (
     <Tarjeta>
-      <p className="border-b border-slate-100 px-4 py-3 text-sm text-slate-600">Periodos de prueba vigentes (CST art. 78). La evaluación la hace el jefe inmediato antes del vencimiento; la decisión de continuar es de la empresa.</p>
       <AlertaError error={evaluar.error} />
       <Tabla
         filas={lista.data}
         cargando={lista.isLoading}
         clave={(p) => p.contrato_id}
-        vacio="No hay periodos de prueba en curso."
+        vacio="Sin periodos de prueba"
         columnas={[
           { titulo: "Colaborador", celda: (p) => <><p className="font-medium">{p.colaborador_nombre}</p><p className="text-xs text-slate-500">{p.cargo_nombre} · jefe {p.jefe_nombre ?? "sin asignar"}</p></> },
           { titulo: "Periodo", celda: (p) => <span className="text-xs">{fecha(p.inicio)} – {fecha(p.fin)}</span> },
@@ -186,17 +183,17 @@ function Competencias() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Tarjeta>
-        <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Catálogo de competencias</h2>
+        <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Competencias</h2>
         <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] border-b border-slate-100 p-3">
           <Entrada placeholder="Nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} aria-label="Nombre" />
           <Entrada placeholder="Descripción (opcional)" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} aria-label="Descripción" />
           <Boton disabled={nombre.length < 2} cargando={crear.isPending} onClick={() => crear.mutate(undefined, { onSuccess: () => { setNombre(""); setDescripcion(""); } })}>Crear</Boton>
         </div>
         <AlertaError error={crear.error} />
-        <Tabla filas={lista.data} cargando={lista.isLoading} clave={(c) => c.id} vacio="Sin competencias." columnas={[{ titulo: "Competencia", celda: (c) => <><p>{c.nombre}</p>{c.descripcion && <p className="text-xs text-slate-500">{c.descripcion}</p>}</> }]} />
+        <Tabla filas={lista.data} cargando={lista.isLoading} clave={(c) => c.id} vacio="Sin competencias" columnas={[{ titulo: "Competencia", celda: (c) => <><p>{c.nombre}</p>{c.descripcion && <p className="text-xs text-slate-500">{c.descripcion}</p>}</> }]} />
       </Tarjeta>
       <Tarjeta>
-        <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Competencias por cargo y nivel esperado</h2>
+        <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Nivel esperado por cargo</h2>
         <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_4.5rem_auto] border-b border-slate-100 p-3">
           <Seleccion value={fila.cargo_id} onChange={(e) => setFila({ ...fila, cargo_id: e.target.value })} aria-label="Cargo"><option value="">Cargo…</option>{cargos.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Seleccion>
           <Seleccion value={fila.competencia_id} onChange={(e) => setFila({ ...fila, competencia_id: e.target.value })} aria-label="Competencia"><option value="">Competencia…</option>{lista.data?.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Seleccion>
@@ -208,7 +205,7 @@ function Competencias() {
           filas={matriz.data}
           cargando={matriz.isLoading}
           clave={(m) => m.id}
-          vacio="Ningún cargo tiene competencias."
+          vacio="Sin competencias"
           columnas={[
             { titulo: "Cargo", celda: (m) => m.cargo_nombre },
             { titulo: "Competencia", celda: (m) => m.competencia_nombre },
@@ -224,7 +221,7 @@ function Competencias() {
 export function Desempeno() {
   return (
     <>
-      <EncabezadoPagina titulo="Desempeño" descripcion="Ciclos de evaluación 90°, 180° y 360°, periodo de prueba y competencias por cargo." />
+      <EncabezadoPagina titulo="Desempeño" />
       <Pestanas
         parametro="ver"
         pestanas={[

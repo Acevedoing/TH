@@ -1,4 +1,4 @@
-import { makeStyles, mergeClasses, Skeleton, SkeletonItem, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, Text, tokens } from "@fluentui/react-components";
+import { makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, Text, tokens } from "@fluentui/react-components";
 import type { KeyboardEvent, ReactNode } from "react";
 
 const MOVIL = "@media (max-width: 767px)";
@@ -10,19 +10,19 @@ const useEstilos = makeStyles({
     // En el celular el nombre de la columna va junto a cada dato; el encabezado queda para lectores de pantalla.
     [MOVIL]: { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clipPath: "inset(50%)" },
   },
-  titulo: { padding: "0 12px", color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, fontWeight: tokens.fontWeightSemibold, whiteSpace: "nowrap" },
+  titulo: { padding: "0 16px", color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, fontWeight: tokens.fontWeightSemibold, whiteSpace: "nowrap" },
   tituloBoton: { paddingLeft: "0", paddingRight: "0", minHeight: "36px" },
   derecha: { justifyContent: "flex-end" },
   centro: { justifyContent: "center" },
   cuerpo: { [MOVIL]: { display: "block" } },
-  fila: { [MOVIL]: { display: "block", padding: "10px 12px" } },
+  fila: { ...shorthands.borderColor("#f3f4f6"), [MOVIL]: { display: "block", padding: "10px 12px" } },
   seleccionable: {
     cursor: "pointer",
     ":focus-visible": { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: "-2px" },
   },
   celda: {
     height: "auto",
-    padding: "9px 12px",
+    padding: "13px 16px",
     verticalAlign: "top",
     [MOVIL]: {
       display: "grid",

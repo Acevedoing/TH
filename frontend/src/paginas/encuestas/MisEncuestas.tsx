@@ -47,8 +47,8 @@ function Responder({ encuesta, alCerrar }: { encuesta: EncuestaPendiente; alCerr
       <p className={cn("flex items-start gap-2 rounded-md p-3 text-sm", encuesta.anonima ? "bg-marca-50 text-marca-900" : "bg-slate-50 text-slate-700")}>
         {encuesta.anonima ? <LockClosedRegular className="mt-0.5 size-4 shrink-0" /> : <PersonRegular className="mt-0.5 size-4 shrink-0" />}
         {encuesta.anonima
-          ? "Encuesta anónima: su respuesta se guarda separada de su nombre y se publica mezclada con las de otras personas. Nadie puede saber qué respondió usted."
-          : "Encuesta identificada: Talento Humano verá sus respuestas con su nombre."}
+          ? "Anónima: nadie puede saber qué respondió usted."
+          : "Identificada: Talento Humano verá sus respuestas con su nombre."}
       </p>
       {encuesta.preguntas.map((p, i) => (
         <div key={p.id}>
@@ -72,8 +72,8 @@ export function MisEncuestas() {
   const pendientes = useQuery({ queryKey: ["mis-encuestas"], queryFn: () => api<EncuestaPendiente[]>("/encuestas/mias") });
   return (
     <>
-      <EncabezadoPagina titulo="Mis encuestas" descripcion="Su opinión ayuda a mejorar el lugar de trabajo." />
-      {gracias && <div className="mb-4"><Aviso tono="exito">¡Gracias! Su respuesta quedó registrada.</Aviso></div>}
+      <EncabezadoPagina titulo="Mis encuestas" />
+      {gracias && <div className="mb-4"><Aviso tono="exito">Su respuesta quedó registrada.</Aviso></div>}
       {pendientes.isLoading ? (
         <Cargando />
       ) : pendientes.data?.length ? (
@@ -88,7 +88,7 @@ export function MisEncuestas() {
           ))}
         </div>
       ) : (
-        <Tarjeta className="p-5 text-sm text-slate-600">No tiene encuestas pendientes.</Tarjeta>
+        <Tarjeta className="p-5 text-sm text-slate-600">Sin encuestas pendientes</Tarjeta>
       )}
       <Dialogo abierto={!!abierta} alCambiar={() => setAbierta(null)} titulo={abierta?.nombre ?? ""} descripcion={abierta?.descripcion ?? undefined} ancho="2xl">
         {abierta && <Responder encuesta={abierta} alCerrar={(enviada) => { setAbierta(null); setGracias(enviada); }} />}

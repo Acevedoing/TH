@@ -61,13 +61,13 @@ function NuevaVacante({ alCerrar }: { alCerrar: () => void }) {
   );
   return (
     <form className="space-y-3" onSubmit={handleSubmit((d) => crear.mutate(d, { onSuccess: alCerrar }))}>
-      <Campo etiqueta="Título del aviso"><Entrada required minLength={5} {...register("titulo")} placeholder="Ej.: Técnico de mantenimiento industrial" /></Campo>
+      <Campo etiqueta="Título del aviso"><Entrada required minLength={5} {...register("titulo")} placeholder="Técnico de mantenimiento" /></Campo>
       <div className="grid gap-3 sm:grid-cols-3">
         <Campo etiqueta="Cargo"><Select required {...register("cargo_id")}><option value="">Seleccione…</option>{cargos.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</Select></Campo>
         <Campo etiqueta="Área"><Select {...register("area_id")}><option value="">—</option>{areas.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}</Select></Campo>
         <Campo etiqueta="Sede"><Select {...register("sede_id")}><option value="">—</option>{sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</Select></Campo>
       </div>
-      <Campo etiqueta="Jefe que entrevista (opcional)" ayuda="Verá los candidatos de esta vacante y podrá registrar entrevistas; será el jefe inmediato en el contrato.">
+      <Campo etiqueta="Jefe que entrevista (opcional)" ayuda="Verá los candidatos y registrará entrevistas; será el jefe inmediato en el contrato.">
         <Select {...register("responsable_id")}><option value="">—</option>{(personas.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.nombre}{p.cargo ? ` — ${p.cargo}` : ""}</option>)}</Select>
       </Campo>
       <Campo etiqueta="Descripción del cargo"><AreaTexto required minLength={20} rows={4} {...register("descripcion")} /></Campo>
@@ -80,7 +80,7 @@ function NuevaVacante({ alCerrar }: { alCerrar: () => void }) {
         <Campo etiqueta="Salario hasta"><Entrada type="number" min={0} {...register("salario_max")} /></Campo>
         <Campo etiqueta="Recibe hasta (opcional)"><Entrada type="date" min={hoyISO()} {...register("cierra_el")} /></Campo>
       </div>
-      <Casilla etiqueta="Mostrar el rango salarial en el portal (recomendado: más postulaciones pertinentes)" {...register("mostrar_salario")} />
+      <Casilla etiqueta="Mostrar salario en el portal" {...register("mostrar_salario")} />
       <AlertaError error={crear.error} />
       <PieFormulario><Boton type="button" variante="secundario" onClick={alCerrar}>Cancelar</Boton><Boton type="submit" cargando={crear.isPending}>Crear vacante</Boton></PieFormulario>
     </form>
@@ -97,7 +97,6 @@ export function Vacantes() {
     <>
       <EncabezadoPagina
         titulo="Selección"
-        descripcion="Vacantes, postulaciones del portal de empleo y el avance de cada candidato."
         acciones={gestiona && (
           <div className="flex flex-wrap gap-2">
             <BotonEnlace a="/empleos" nuevaPestana variante="secundario"><OpenRegular className="size-4" /> Ver portal</BotonEnlace>
@@ -110,7 +109,7 @@ export function Vacantes() {
           filas={lista.data}
           cargando={lista.isLoading}
           clave={(v) => v.id}
-          vacio={gestiona ? "Cree la primera vacante y publíquela en el portal." : "No tiene vacantes a su cargo."}
+          vacio={gestiona ? "Sin vacantes" : "Sin vacantes"}
           columnas={[
             { titulo: "Vacante", celda: (v) => <Link to={`/seleccion/vacantes/${v.id}`} className="font-medium text-marca-800 hover:underline">{v.titulo}<span className="block text-xs font-normal text-slate-500">{v.cargo}{v.responsable ? ` · entrevista ${v.responsable}` : ""}</span></Link> },
             { titulo: "Estado", celda: (v) => <span><Insignia tono={ESTADO_VACANTE[v.estado].tono}>{ESTADO_VACANTE[v.estado].texto}</Insignia>{v.dias_abierta !== null && <span className="block text-xs text-slate-500">{contar(v.dias_abierta, "día")} publicada</span>}</span> },
@@ -138,10 +137,9 @@ function Convertir({ p, v, alCerrar }: { p: DetallePostulacion; v: Vacante; alCe
   );
   return (
     <form className="space-y-3" onSubmit={handleSubmit((d) => convertir.mutate(d, { onSuccess: (r) => { r.advertencias.forEach((a) => toast.warning(a)); toast.success(`${p.nombre} ya es colaborador`); alCerrar(r.colaborador_id); } }))}>
-      <p className="text-sm text-slate-600">Se crea la ficha de <b>{p.nombre}</b> con sus datos de la postulación, el contrato {TIPOS[v.tipo_contrato as keyof typeof TIPOS]?.toLowerCase()} como {v.cargo} (con la validación legal y el proceso de ingreso) y su hoja de vida pasa al expediente.</p>
       <div className="grid gap-3 sm:grid-cols-3">
         <Campo etiqueta="Fecha de nacimiento"><Entrada type="date" required max={hoyISO()} {...register("fecha_nacimiento")} /></Campo>
-        <Campo etiqueta="Sexo (según documento)"><Select {...register("sexo")}><option value="F">Femenino</option><option value="M">Masculino</option><option value="I">Indeterminado</option></Select></Campo>
+        <Campo etiqueta="Sexo"><Select {...register("sexo")}><option value="F">Femenino</option><option value="M">Masculino</option><option value="I">Indeterminado</option></Select></Campo>
         <Campo etiqueta="Correo corporativo"><Entrada type="email" {...register("email_corporativo")} /></Campo>
         <Campo etiqueta="Fecha de inicio"><Entrada type="date" required {...register("fecha_inicio")} /></Campo>
         {v.tipo_contrato === "fijo" && <Campo etiqueta="Fecha de terminación"><Entrada type="date" required {...register("fecha_fin_pactada")} /></Campo>}
@@ -149,9 +147,9 @@ function Convertir({ p, v, alCerrar }: { p: DetallePostulacion; v: Vacante; alCe
         <Campo etiqueta="Horas semanales"><Entrada type="number" required min={1} step="0.5" {...register("horas_semanales")} /></Campo>
         <Campo etiqueta="Periodo de prueba (días)"><Entrada type="number" min={0} {...register("periodo_prueba_dias")} /></Campo>
       </div>
-      {v.tipo_contrato === "obra_labor" && <Campo etiqueta="Descripción de la obra o labor"><AreaTexto required rows={2} {...register("descripcion_obra")} /></Campo>}
-      <Casilla etiqueta="El sábado es día laboral" {...register("sabado_laboral")} />
-      <p className="text-xs text-slate-500">La autorización que dio como candidato cubre solo la selección: al ingresar debe firmar la autorización de datos como colaborador (queda en su proceso de ingreso).</p>
+      {v.tipo_contrato === "obra_labor" && <Campo etiqueta="Obra o labor"><AreaTexto required rows={2} {...register("descripcion_obra")} /></Campo>}
+      <Casilla etiqueta="Sábado laboral" {...register("sabado_laboral")} />
+      <p className="text-xs text-slate-500">Al ingresar debe firmar la autorización de datos como colaborador.</p>
       <AlertaError error={convertir.error} />
       <PieFormulario><Boton type="button" variante="secundario" onClick={() => alCerrar()}>Cancelar</Boton><Boton type="submit" cargando={convertir.isPending}><PersonAvailableRegular className="size-4" /> Contratar</Boton></PieFormulario>
     </form>
@@ -179,7 +177,7 @@ function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerra
     setError(null);
     let motivo: string | null = null;
     if (estado === "descartada") {
-      const r = await pedir({ titulo: "Descartar candidato", mensaje: "El motivo queda en el registro interno; no se le muestra al candidato.", campos: [{ nombre: "motivo", etiqueta: "Motivo", tipo: "area", requerido: true, min: 5 }], accion: "Descartar" });
+      const r = await pedir({ titulo: "Descartar candidato", mensaje: "El candidato no ve el motivo.", campos: [{ nombre: "motivo", etiqueta: "Motivo", tipo: "area", requerido: true, min: 5 }], accion: "Descartar" });
       if (!r) return;
       motivo = r.motivo;
     }
@@ -191,7 +189,7 @@ function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerra
     }
   };
   const suprimir = async () => {
-    if (!(await confirmar({ titulo: "¿Eliminar los datos del candidato?", mensaje: "Atiende una solicitud de supresión (Ley 1581): se borran su documento, contacto, hoja de vida y notas, en todas sus postulaciones. No se puede deshacer.", accion: "Eliminar datos", peligro: true }))) return;
+    if (!(await confirmar({ titulo: "¿Eliminar los datos del candidato?", mensaje: "Se borran sus datos, hoja de vida y notas en todas sus postulaciones. No se puede deshacer.", accion: "Eliminar datos", peligro: true }))) return;
     await api(`/seleccion/postulaciones/${id}/suprimir`, { method: "POST" });
     await refrescar();
   };
@@ -227,7 +225,7 @@ function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerra
         )}
         {activa && (
           <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); nota.mutate(undefined, { onSuccess: () => { setTexto(""); setCalificacion(""); void refrescar(); } }); }}>
-            <AreaTexto required minLength={3} rows={2} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Observaciones de la entrevista o nota interna" aria-label="Nota" />
+            <AreaTexto required minLength={3} rows={2} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Nota interna" aria-label="Nota" />
             <div className="flex flex-wrap items-center gap-2">
               <Select className="w-32!" value={tipo} onChange={(e) => setTipo(e.target.value as "nota" | "entrevista")} aria-label="Tipo de nota"><option value="entrevista">Entrevista</option><option value="nota">Nota</option></Select>
               <Select className="w-44!" value={calificacion} onChange={(e) => setCalificacion(e.target.value)} aria-label="Calificación"><option value="">Sin calificación</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} de 5</option>)}</Select>
@@ -249,8 +247,8 @@ function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerra
           <Boton tamano="sm" onClick={() => setConvirtiendo(true)}><PersonAvailableRegular className="size-4" /> Convertir en colaborador</Boton>
         </div>
       )}
-      {p.colaborador_id && <Link to={`/colaboradores/${p.colaborador_id}`} className="inline-flex items-center gap-1 font-medium text-marca-700 hover:underline"><PersonAvailableRegular className="size-4" /> Ver la ficha del colaborador</Link>}
-      {gestiona && p.estado !== "contratada" && p.documento && <div className="border-t border-slate-100 pt-2"><Boton tamano="sm" variante="fantasma" onClick={() => void suprimir()}>Eliminar los datos del candidato (solicitud de supresión)</Boton></div>}
+      {p.colaborador_id && <Link to={`/colaboradores/${p.colaborador_id}`} className="inline-flex items-center gap-1 font-medium text-marca-700 hover:underline"><PersonAvailableRegular className="size-4" /> Ver ficha</Link>}
+      {gestiona && p.estado !== "contratada" && p.documento && <div className="border-t border-slate-100 pt-2"><Boton tamano="sm" variante="fantasma" onClick={() => void suprimir()}>Eliminar datos</Boton></div>}
     </div>
   );
 }
@@ -290,13 +288,13 @@ export function DetalleVacante() {
               <Boton tamano="sm" variante="secundario" onClick={() => void navigator.clipboard.writeText(enlacePublico(vac.codigo)).then(() => toast.success("Enlace copiado"))}><CopyRegular className="size-4" /> Copiar enlace</Boton>
             )}
             {gestiona && vac.estado !== "publicada" && vac.estado !== "cubierta" && <Boton tamano="sm" onClick={() => void accion("publicar")}>Publicar</Boton>}
-            {gestiona && vac.estado === "publicada" && <Boton tamano="sm" variante="secundario" onClick={() => void confirmar({ titulo: "¿Cerrar la vacante?", mensaje: "Deja de recibir postulaciones; puede seguir con los candidatos actuales.", accion: "Cerrar" }).then((ok) => { if (ok) void accion("cerrar"); })}>Cerrar</Boton>}
+            {gestiona && vac.estado === "publicada" && <Boton tamano="sm" variante="secundario" onClick={() => void confirmar({ titulo: "¿Cerrar la vacante?", mensaje: "Los candidatos actuales siguen en proceso.", accion: "Cerrar" }).then((ok) => { if (ok) void accion("cerrar"); })}>Cerrar</Boton>}
           </div>
         }
       />
       <AlertaError error={error} />
       {vac.estado === "cubierta" && (lista.data ?? []).some((p) => !["contratada", "descartada", "retirada"].includes(p.estado)) && (
-        <div className="mb-3"><Aviso>La vacante ya está cubierta. Descarte a los candidatos que siguen en proceso indicando el motivo y avíseles: es una buena práctica con quienes se postularon.</Aviso></div>
+        <div className="mb-3"><Aviso>Vacante cubierta. Descarte a los candidatos que siguen en proceso.</Aviso></div>
       )}
       {lista.isLoading ? <Cargando /> : (
         <div className="flex flex-col gap-2 pb-2 lg:flex-row lg:overflow-x-auto">
