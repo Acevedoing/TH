@@ -50,7 +50,7 @@ test("un diálogo sobre otro recibe el foco y al cancelarlo se conserva el prime
   await ingresar(page, "admin");
   await page.goto("/seleccion");
   await page.getByRole("link", { name: /Técnico de mantenimiento industrial/ }).click();
-  await page.getByRole("button", { name: /Mateo Rincón Vargas/ }).click();
+  await page.getByRole("button", { name: /^Mateo Rincón Vargas/ }).click();
   const ficha = page.getByRole("dialog", { name: "Mateo Rincón Vargas" });
   await ficha.getByRole("button", { name: "Descartar" }).click();
   const motivo = page.getByRole("dialog", { name: "Descartar candidato" });

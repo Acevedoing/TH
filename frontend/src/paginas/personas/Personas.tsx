@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Anillo } from "@/components/Portada";
 import { BriefcaseRegular, CalendarClockRegular, ChevronDownRegular, ChevronRightRegular, DocumentRegular, HatGraduationRegular, MailRegular, OrganizationRegular, PersonRegular, SearchRegular, TargetArrowRegular } from "@fluentui/react-icons";
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -25,7 +26,8 @@ export function ResumenFicha({ colaboradorId }: { colaboradorId: string }) {
     ...(d.salario ? [{ titulo: "Salario", valor: cop(d.salario) }] : []),
   ];
   return (
-    <Tarjeta className="mb-5 grid grid-cols-2 gap-x-6 gap-y-3 p-4 sm:grid-cols-3 2xl:grid-cols-6">
+    <div className={cn("mb-5 grid gap-3", d.expediente.length > 0 && "lg:grid-cols-[minmax(0,1fr)_auto]")}>
+    <Tarjeta className="grid grid-cols-2 content-center gap-x-6 gap-y-3 p-4 sm:grid-cols-3">
       {datos.map((x) => (
         <div key={x.titulo} className="min-w-0">
           <p className="text-xs text-slate-500">{x.titulo}</p>
@@ -33,11 +35,43 @@ export function ResumenFicha({ colaboradorId }: { colaboradorId: string }) {
         </div>
       ))}
       {(d.firmas_pendientes > 0 || d.certificados_formacion > 0) && (
-        <div className="flex flex-wrap gap-3 text-xs text-slate-600 col-span-2 sm:col-span-3 2xl:col-span-6">
+        <div className="flex flex-wrap gap-3 text-xs text-slate-600 col-span-2 sm:col-span-3">
           {d.firmas_pendientes > 0 && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-800">{d.firmas_pendientes} documentos por firmar</span>}
           {d.certificados_formacion > 0 && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-800">{d.certificados_formacion} certificados de formación</span>}
         </div>
       )}
+    </Tarjeta>
+    {d.expediente.length > 0 && <AvanceExpediente pasos={d.expediente} />}
+    </div>
+  );
+}
+
+/** Dónde se completa cada parte del expediente. */
+const PASOS: Record<ResumenColaborador["expediente"][number]["codigo"], { texto: string; seccion: string }> = {
+  contacto: { texto: "Datos de contacto", seccion: "datos" },
+  emergencia: { texto: "Contacto de emergencia", seccion: "familia" },
+  formacion: { texto: "Formación académica", seccion: "hoja" },
+  contrato: { texto: "Contrato vigente", seccion: "contratos" },
+  documentos: { texto: "Documentos", seccion: "documentos" },
+  eps: { texto: "EPS", seccion: "afiliaciones" },
+  arl: { texto: "ARL", seccion: "afiliaciones" },
+  autorizacion: { texto: "Autorización de datos", seccion: "habeas" },
+};
+
+function AvanceExpediente({ pasos }: { pasos: ResumenColaborador["expediente"] }) {
+  const listos = pasos.filter((p) => p.completo).length;
+  const faltan = pasos.filter((p) => !p.completo);
+  return (
+    <Tarjeta className="flex items-center gap-4 p-4 lg:w-80">
+      <span className="text-marca-700"><Anillo valor={listos} total={pasos.length} texto={`${listos}/${pasos.length}`} etiqueta={`Expediente: ${listos} de ${pasos.length} partes completas`} /></span>
+      <div className="min-w-0">
+        <h2 className="text-sm font-semibold">{faltan.length ? "Falta en el expediente" : "Expediente completo"}</h2>
+        {faltan.length > 0 && (
+          <ul className="mt-1 flex flex-wrap gap-x-3 text-sm">
+            {faltan.map((p) => <li key={p.codigo}><Link to={`?seccion=${PASOS[p.codigo].seccion}`} replace className="inline-block py-0.5 text-marca-700 hover:underline">{PASOS[p.codigo].texto}</Link></li>)}
+          </ul>
+        )}
+      </div>
     </Tarjeta>
   );
 }

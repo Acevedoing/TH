@@ -201,6 +201,13 @@ class ItemPrenomina(BaseModel):
     detalle: str
 
 
+class FestivoCalendario(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    fecha: date
+    nombre: str
+
+
 class Ausencia(BaseModel):
     """Una ausencia en el calendario del equipo. Las incapacidades y suspensiones no muestran el motivo:
     son datos de salud o disciplinarios, y para planear el trabajo basta saber que la persona no está."""

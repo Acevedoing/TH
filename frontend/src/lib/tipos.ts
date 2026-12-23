@@ -1224,6 +1224,11 @@ export interface Pendiente {
   acciones: ("aprobar" | "rechazar")[];
 }
 
+export interface FestivoCalendario {
+  fecha: string;
+  nombre: string;
+}
+
 export interface Ausencia {
   colaborador_id: string;
   colaborador_nombre: string;
@@ -1300,6 +1305,8 @@ export interface ResumenColaborador {
   salario: string | null;
   firmas_pendientes: number;
   certificados_formacion: number;
+  /** Vacío para retirados y para quien no es el titular ni gestiona. */
+  expediente: { codigo: "contacto" | "emergencia" | "formacion" | "contrato" | "documentos" | "eps" | "arl" | "autorizacion"; completo: boolean }[];
 }
 
 export interface EventoLinea {

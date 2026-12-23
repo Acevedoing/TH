@@ -1,15 +1,16 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AddRegular, ArrowLeftRegular, CopyRegular, DocumentRegular, OpenRegular, PersonAvailableRegular, StarFilled } from "@fluentui/react-icons";
+import { AddRegular, ArrowLeftRegular, ArrowRightRegular, CopyRegular, DocumentRegular, OpenRegular, PersonAvailableRegular, StarFilled } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { confirmar, pedir } from "@/components/Dialogos";
+import { Iniciales } from "@/components/Iniciales";
 import { AlertaError, AreaTexto, Aviso, Boton, BotonEnlace, Campo, Cargando, Casilla, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion as Select, Tabla, Tarjeta } from "@/components/ui";
 import { abrirArchivo, api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { contar, cop, fecha, fechaHora, hoyISO } from "@/lib/formato";
+import { cn, contar, cop, fecha, fechaHora, hoyISO } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { DetallePostulacion, EstadoPostulacion, EstadoVacante, PostulacionCandidato, Vacante } from "@/lib/tipos";
 import { useDirectorio } from "../personas/Personas";
@@ -163,7 +164,7 @@ function Estrellas({ valor }: { valor: number | null }) {
   return <span className="inline-flex items-center gap-0.5 text-xs text-amber-700" role="img" aria-label={`Calificación ${valor} de 5`}><StarFilled className="size-3" />{valor}</span>;
 }
 
-function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerrar: () => void }) {
+function DetalleCandidato({ id, v, contratar = false, alCerrar }: { id: string; v: Vacante; /** Abre directamente el formulario de contratación. */ contratar?: boolean; alCerrar: () => void }) {
   const cliente = useQueryClient();
   const { puede } = useSesion();
   const gestiona = puede("seleccion:gestionar", "empresa");
@@ -171,7 +172,7 @@ function DetalleCandidato({ id, v, alCerrar }: { id: string; v: Vacante; alCerra
   const [texto, setTexto] = useState("");
   const [tipo, setTipo] = useState<"nota" | "entrevista">("entrevista");
   const [calificacion, setCalificacion] = useState("");
-  const [convirtiendo, setConvirtiendo] = useState(false);
+  const [convirtiendo, setConvirtiendo] = useState(contratar);
   const [error, setError] = useState<unknown>(null);
   const refrescar = () => Promise.all([["postulacion", id], ["postulaciones", v.id], ["vacantes"], ["vacante", v.id], ["pendientes"]].map((queryKey) => cliente.invalidateQueries({ queryKey })));
   const nota = useAccion(() => api(`/seleccion/postulaciones/${id}/notas`, { method: "POST", body: { tipo, texto, calificacion: calificacion ? Number(calificacion) : null } }), {});
@@ -263,6 +264,33 @@ export function DetalleVacante() {
   const v = useQuery({ queryKey: ["vacante", id], queryFn: () => api<Vacante>(`/seleccion/vacantes/${id}`) });
   const lista = useQuery({ queryKey: ["postulaciones", id], queryFn: () => api<PostulacionCandidato[]>(`/seleccion/vacantes/${id}/postulaciones`) });
   const [abierta, setAbierta] = useState<PostulacionCandidato | null>(null);
+  const [contratar, setContratar] = useState(false);
+  const [arrastrada, setArrastrada] = useState<PostulacionCandidato | null>(null);
+  const [sobre, setSobre] = useState<EstadoPostulacion | null>(null);
+  const abrir = (p: PostulacionCandidato, conContrato = false) => {
+    setContratar(conContrato);
+    setAbierta(p);
+  };
+  /** Arrastrar y la flecha hacen lo mismo que «Mover a la etapa» en la ficha. Contratar pide los datos del contrato. */
+  const mover = async (p: PostulacionCandidato, estado: EstadoPostulacion, conFoco = false) => {
+    if (p.estado === estado) return;
+    if (estado === "contratada") return abrir(p, true);
+    setError(null);
+    const clave = ["postulaciones", id];
+    await cliente.cancelQueries({ queryKey: clave });
+    const ubicar = (e: EstadoPostulacion) => cliente.setQueryData<PostulacionCandidato[]>(clave, (l) => l?.map((x) => (x.id === p.id ? { ...x, estado: e } : x)));
+    ubicar(estado);
+    // La tarjeta cambia de columna: con teclado, el foco sigue en su flecha.
+    if (conFoco) setTimeout(() => document.getElementById(`avanzar-${p.id}`)?.focus(), 50);
+    try {
+      await api(`/seleccion/postulaciones/${p.id}/estado`, { method: "POST", body: { estado, motivo: null } });
+      toast.success(`${p.nombre}: ${ETAPAS.find((e) => e.estado === estado)?.titulo}`);
+    } catch (e) {
+      ubicar(p.estado);
+      setError(e);
+    }
+    await Promise.all([clave, ["postulacion", p.id], ["vacantes"], ["vacante", id], ["pendientes"]].map((queryKey) => cliente.invalidateQueries({ queryKey })));
+  };
   const [verDescartados, setVerDescartados] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const accion = async (a: "publicar" | "cerrar") => {
@@ -300,18 +328,54 @@ export function DetalleVacante() {
       )}
       {lista.isLoading ? <Cargando /> : (
         <div className="flex flex-col gap-2 pb-2 lg:flex-row lg:overflow-x-auto">
-          {ETAPAS.map((etapa) => {
+          {ETAPAS.map((etapa, i) => {
+            const siguiente = ETAPAS[i + 1];
             const tarjetas = (lista.data ?? []).filter((p) => p.estado === etapa.estado);
             return (
-              <section key={etapa.estado} className="min-w-0 rounded-lg bg-slate-100 p-2 lg:min-w-37 lg:flex-1" aria-label={etapa.titulo}>
+              <section
+                key={etapa.estado}
+                aria-label={etapa.titulo}
+                className={cn("min-w-0 rounded-xl p-2 transition-colors lg:min-h-72 lg:min-w-37 lg:flex-1", sobre === etapa.estado && arrastrada?.estado !== etapa.estado ? "bg-marca-100 ring-2 ring-marca-400 ring-inset" : "bg-slate-100")}
+                onDragOver={(e) => {
+                  if (!arrastrada) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                  setSobre(etapa.estado);
+                }}
+                onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setSobre(null)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (arrastrada) void mover(arrastrada, etapa.estado);
+                  setArrastrada(null);
+                  setSobre(null);
+                }}
+              >
                 <h2 className="flex justify-between px-1 py-1 text-sm font-semibold text-slate-700">{etapa.titulo}<span className="tabular-nums text-slate-500">{tarjetas.length}</span></h2>
                 {tarjetas.length > 0 && <ul className="mt-1 space-y-2">
                   {tarjetas.map((p) => (
-                    <li key={p.id}>
-                      <button type="button" onClick={() => setAbierta(p)} className="w-full rounded-md border border-slate-200 bg-white p-2.5 text-left shadow-sm hover:border-marca-400">
-                        <span className="flex items-start justify-between gap-1"><span className="min-w-0 break-words text-sm font-medium">{p.nombre}</span><Estrellas valor={p.puntaje} /></span>
-                        <span className="block text-xs text-slate-500">{p.ciudad ?? "—"} · {fecha(p.fecha)}</span>
+                    <li
+                      key={p.id}
+                      draggable={gestiona && !!siguiente}
+                      onDragStart={(e) => {
+                        e.dataTransfer.effectAllowed = "move";
+                        e.dataTransfer.setData("text/plain", p.nombre);
+                        setArrastrada(p);
+                      }}
+                      onDragEnd={() => {
+                        setArrastrada(null);
+                        setSobre(null);
+                      }}
+                      className={cn("relative rounded-lg border border-slate-200 bg-white hover:border-marca-400", gestiona && siguiente && "lg:cursor-grab lg:active:cursor-grabbing", arrastrada?.id === p.id && "opacity-50")}
+                    >
+                      <button type="button" onClick={() => abrir(p)} className="w-full cursor-[inherit] rounded-lg p-2.5 text-left">
+                        <span className="flex items-center gap-2"><Iniciales nombre={p.nombre} tamano={28} /><span className="min-w-0 text-sm font-medium break-words">{p.nombre}</span></span>
+                        <span className={cn("mt-1.5 block text-xs text-slate-500", gestiona && siguiente && "pr-7")}>{p.ciudad && <span className="block">{p.ciudad}</span>}<span className="flex flex-wrap items-center gap-x-2">{fecha(p.fecha)}<Estrellas valor={p.puntaje} /></span></span>
                       </button>
+                      {gestiona && siguiente && (
+                        <button id={`avanzar-${p.id}`} type="button" onClick={() => void mover(p, siguiente.estado, true)} aria-label={`Pasar a ${siguiente.titulo}: ${p.nombre}`} title={`Pasar a ${siguiente.titulo}`} className="absolute right-1 bottom-1 grid size-8 place-items-center rounded-md text-marca-700 hover:bg-marca-50">
+                          <ArrowRightRegular className="size-4 max-lg:rotate-90" />
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ul>}
@@ -326,14 +390,14 @@ export function DetalleVacante() {
           {verDescartados && (
             <ul className="mt-2 divide-y divide-slate-100 rounded-md border border-slate-200 bg-white">
               {descartados.map((p) => (
-                <li key={p.id}><button onClick={() => setAbierta(p)} className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-slate-50"><span>{p.nombre}</span><span className="text-xs text-slate-500">{p.estado === "retirada" ? "Retirado" : p.motivo_descarte}</span></button></li>
+                <li key={p.id}><button onClick={() => abrir(p)} className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-slate-50"><span>{p.nombre}</span><span className="text-xs text-slate-500">{p.estado === "retirada" ? "Retirado" : p.motivo_descarte}</span></button></li>
               ))}
             </ul>
           )}
         </div>
       )}
       <Dialogo abierto={!!abierta} alCambiar={(a) => !a && setAbierta(null)} titulo={abierta?.nombre ?? ""} descripcion={abierta ? `Postulación a «${vac.titulo}»` : undefined} ancho="2xl">
-        {abierta && <DetalleCandidato id={abierta.id} v={vac} alCerrar={() => setAbierta(null)} />}
+        {abierta && <DetalleCandidato id={abierta.id} v={vac} contratar={contratar} alCerrar={() => setAbierta(null)} />}
       </Dialogo>
     </>
   );

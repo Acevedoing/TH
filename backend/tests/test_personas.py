@@ -53,6 +53,20 @@ async def test_directorio_busqueda_resumen_y_linea_de_tiempo(cliente, admin):
     assert del_lider["cargo"] == "Técnico" and del_lider["salario"] is None
     assert (await cliente.get(f"{P}/{jefe['id']}/resumen", headers=trabajador)).status_code == 404
 
+    # Avance del expediente: lo ven el titular y quien gestiona; el líder no.
+    assert del_lider["expediente"] == []
+    avance = {p["codigo"]: p["completo"] for p in propio["expediente"]}
+    assert avance["contrato"] and not avance["emergencia"] and not avance["eps"]
+    await post(
+        cliente,
+        f"/api/v1/colaboradores/{c['id']}/contactos",
+        {"nombre": "Ana Ruiz", "parentesco": "madre", "telefono": "3001112233", "principal": True},
+        trabajador,
+    )
+    gestion = (await cliente.get(f"{P}/{c['id']}/resumen", headers=admin)).json()
+    assert {p["codigo"]: p["completo"] for p in gestion["expediente"]}["emergencia"]
+    assert "Ana Ruiz" not in str(gestion)
+
     # Línea de tiempo: contrato, novedades aprobadas e incapacidades sin diagnóstico.
     s = await post(
         cliente,

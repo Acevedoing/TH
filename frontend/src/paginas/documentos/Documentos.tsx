@@ -55,7 +55,7 @@ function SubirDocumento({ colaboradorId, soloTitular, alCerrar }: { colaboradorI
       if (descripcion) f.append("descripcion", descripcion);
       return subirArchivo<Archivo>("/documentos", f);
     },
-    { exito: "Documento cargado y cifrado", invalidar: [["documentos"]] },
+    { exito: "Documento cargado y cifrado", invalidar: [["documentos"], ["resumen"]] },
   );
 
   const enviar = (e: FormEvent) => {
@@ -182,7 +182,7 @@ export function PanelDocumentos({ colaboradorId }: { colaboradorId: string }) {
   const [aFirma, setAFirma] = useState<Archivo | null>(null);
   const [verFirmas, setVerFirmas] = useState<Archivo | null>(null);
   const docs = useQuery({ queryKey: ["documentos", colaboradorId], queryFn: () => api<Archivo[]>("/documentos", { query: { colaborador_id: colaboradorId } }) });
-  const eliminar = useAccion((a: Archivo) => api(`/documentos/${a.id}`, { method: "DELETE" }), { exito: "Documento eliminado", invalidar: [["documentos"]] });
+  const eliminar = useAccion((a: Archivo) => api(`/documentos/${a.id}`, { method: "DELETE" }), { exito: "Documento eliminado", invalidar: [["documentos"], ["resumen"]] });
 
   return (
     <Tarjeta>

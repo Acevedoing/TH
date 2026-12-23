@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { AddRegular, ArrowLeftRegular, EditRegular } from "@fluentui/react-icons";
+import { AddRegular, ArrowLeftRegular, CertificateRegular, EditRegular, MailRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   AlertaError,
   Boton,
+  BotonEnlace,
   Campo,
   Cargando,
   Casilla,
@@ -20,6 +21,7 @@ import {
   Tarjeta,
 } from "@/components/ui";
 import { Iniciales } from "@/components/Iniciales";
+import { Portada, useBotonesPortada } from "@/components/Portada";
 import { api } from "@/lib/api";
 import { nombrePor, useAccion, useCatalogoOrganizacion, useEntidades } from "@/lib/consultas";
 import { cop, etiqueta, fecha, fechaHora, hoyISO } from "@/lib/formato";
@@ -32,7 +34,6 @@ import { CertificadosLaborales } from "./CertificadoLaboral";
 import { Antecedentes, FamiliaYContactos, HojaDeVida } from "./Expediente";
 import { TramosIncapacidad } from "../tiempos/Incapacidades";
 import { SaldoVacaciones, SolicitarNovedad, TablaSolicitudes } from "../tiempos/Novedades";
-import { TONO_ESTADO } from "./Colaboradores";
 import { LineaTiempo, ResumenFicha } from "../personas/Personas";
 import { confirmar } from "@/components/Dialogos";
 
@@ -55,7 +56,7 @@ function EditarDatos({ c, alCerrar }: { c: Colaborador; alCerrar: () => void }) 
   const guardar = useAccion(
     (d: Record<string, string>) =>
       api(`/colaboradores/${c.id}`, { method: "PATCH", body: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v === "" ? null : v])) }),
-    { exito: "Datos actualizados", invalidar: [["colaborador", c.id], ["colaboradores"]] },
+    { exito: "Datos actualizados", invalidar: [["colaborador", c.id], ["colaboradores"], ["resumen", c.id]] },
   );
   return (
     <form onSubmit={handleSubmit((d) => guardar.mutate(d, { onSuccess: alCerrar }))} className="space-y-3">
@@ -161,7 +162,7 @@ function Afiliaciones({ c, editable }: { c: Colaborador; editable: boolean }) {
   const registrar = useAccion(
     (d: { entidad_id: string; fecha_afiliacion: string; nivel_riesgo_arl: string }) =>
       api(`/colaboradores/${c.id}/afiliaciones`, { method: "POST", body: { ...d, nivel_riesgo_arl: esArl ? Number(d.nivel_riesgo_arl) : null } }),
-    { exito: "Afiliación registrada", invalidar: [["afiliaciones", c.id]] },
+    { exito: "Afiliación registrada", invalidar: [["afiliaciones", c.id], ["resumen", c.id]] },
   );
 
   return (
@@ -234,7 +235,7 @@ function HabeasDataColaborador({ c }: { c: Colaborador }) {
   const vigente = useQuery({ queryKey: ["politicas", "vigente"], queryFn: () => api<Politica>("/habeas-data/politicas/vigente"), retry: false });
   const autorizaciones = useQuery({ queryKey: ["autorizaciones", c.id], queryFn: () => api<Autorizacion[]>(`/colaboradores/${c.id}/autorizaciones`) });
 
-  const invalidar = [["autorizaciones", c.id]];
+  const invalidar = [["autorizaciones", c.id], ["resumen", c.id]];
   const registrar = useAccion(
     () => api(`/colaboradores/${c.id}/autorizaciones`, { method: "POST", body: { politica_id: vigente.data?.id, finalidades, incluye_sensibles: sensibles, canal } }),
     { exito: "Autorización registrada", invalidar },
@@ -435,12 +436,15 @@ function TiempoColaborador({ c }: { c: Colaborador }) {
 export function DetalleColaborador() {
   const { id = "" } = useParams();
   const { me, puede } = useSesion();
+  const boton = useBotonesPortada();
   const colaborador = useQuery({ queryKey: ["colaborador", id], queryFn: () => api<Colaborador>(`/colaboradores/${id}`) });
 
   if (colaborador.isLoading) return <Cargando />;
   if (colaborador.error || !colaborador.data) return <AlertaError error={colaborador.error ?? new Error("Colaborador no encontrado")} />;
   const c = colaborador.data;
   const editable = puede("colaboradores:gestionar");
+  const esTitular = me?.colaborador_id === c.id;
+  const certificable = esTitular || editable;
 
   return (
     <>
@@ -449,18 +453,18 @@ export function DetalleColaborador() {
           <ArrowLeftRegular className="size-4" /> Colaboradores
         </Link>
       )}
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <Iniciales nombre={`${c.nombres.split(" ")[0]} ${c.apellidos}`} tamano={48} />
-        <div>
-          <h1 className="text-xl font-semibold">
-            {c.nombres} {c.apellidos}
-          </h1>
-          <p className="text-sm text-slate-500">
-            {c.tipo_documento} {c.numero_documento}
-          </p>
-        </div>
-        <Insignia tono={TONO_ESTADO[c.estado]} className="ml-1!">{etiqueta(c.estado)}</Insignia>
-      </div>
+      <Portada
+        titulo={`${c.nombres} ${c.apellidos}`}
+        avatar={<span className="rounded-full ring-3 ring-white/30"><Iniciales nombre={`${c.nombres.split(" ")[0]} ${c.apellidos}`} tamano={56} /></span>}
+        lado={
+          <div className="flex flex-wrap gap-2">
+            {certificable && <BotonEnlace a="?seccion=documentos" className={boton.claro}><CertificateRegular /> Certificado</BotonEnlace>}
+            {!esTitular && c.email_corporativo && <BotonEnlace a={`mailto:${c.email_corporativo}`} variante="secundario" className={boton.vidrio}><MailRegular /> Escribir</BotonEnlace>}
+          </div>
+        }
+      >
+        <p className="mt-1 text-sm">{c.tipo_documento} {c.numero_documento} · {etiqueta(c.estado)}</p>
+      </Portada>
       <ResumenFicha colaboradorId={c.id} />
       <Pestanas
         lateral
@@ -478,7 +482,7 @@ export function DetalleColaborador() {
             titulo: "Documentos",
             contenido: (
               <div className="space-y-4">
-                {(me?.colaborador_id === c.id || puede("colaboradores:gestionar")) && <CertificadosLaborales colaboradorId={c.id} />}
+                {certificable && <CertificadosLaborales colaboradorId={c.id} />}
                 <PanelDocumentos colaboradorId={c.id} />
               </div>
             ),

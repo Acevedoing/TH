@@ -168,6 +168,12 @@ async def ausencias(
     return await service.ausencias(session, principal, empresa_id, desde, hasta)
 
 
+@router.get("/festivos", response_model=list[s.FestivoCalendario])
+async def festivos(_: Leer, session: SessionDep, desde: date, hasta: date):
+    """Festivos para el calendario: quien ve ausencias no necesita permiso sobre los parámetros legales."""
+    return await service.festivos_calendario(session, desde, hasta)
+
+
 # ---------- asistencia (marcación) ----------
 
 

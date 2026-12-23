@@ -27,6 +27,11 @@ class Resultado(BaseModel):
     enlace: str
 
 
+class PasoExpediente(BaseModel):
+    codigo: str  # contacto | emergencia | formacion | contrato | documentos | eps | arl | autorizacion
+    completo: bool
+
+
 class Resumen(BaseModel):
     id: uuid.UUID
     nombre: str
@@ -45,6 +50,7 @@ class Resumen(BaseModel):
     salario: Decimal | None = None  # solo con contratos:leer en su alcance o el titular
     firmas_pendientes: int = 0
     certificados_formacion: int = 0
+    expediente: list[PasoExpediente] = []  # solo el titular o quien gestiona, y no para retirados
 
 
 class Evento(BaseModel):

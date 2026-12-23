@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import Conflicto, NoEncontrado, Prohibido, ReglaNegocio
 from app.core.rbac import Principal
+from app.modules.parametros.models import Festivo
 from app.modules.personal.alcance import con_filtro
 from app.modules.personal.models import Colaborador, EntidadSS, TipoEntidadSS
 from app.modules.personal.service import obtener_visible
@@ -568,6 +569,16 @@ _CLASE = {
     CategoriaNovedad.SUSPENSION: ("no_disponible", "No disponible"),
     CategoriaNovedad.AUSENCIA: ("no_disponible", "No disponible"),
 }
+
+
+async def festivos_calendario(session: AsyncSession, desde: date, hasta: date) -> list[Festivo]:
+    if hasta < desde or (hasta - desde).days > 62:
+        raise ReglaNegocio("Consulte un rango de hasta dos meses")
+    return list(
+        await session.scalars(
+            select(Festivo).where(Festivo.fecha >= desde, Festivo.fecha <= hasta).order_by(Festivo.fecha)
+        )
+    )
 
 
 async def ausencias(

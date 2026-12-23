@@ -130,9 +130,9 @@ function Seccion({ titulo, ayuda, c, ruta, campos, columnas, editable, vacio, il
       editando && editando !== "nuevo"
         ? api(`/colaboradores/${c.id}/${ruta}/${editando.id}`, { method: "PUT", body: datos })
         : api(`/colaboradores/${c.id}/${ruta}`, { method: "POST", body: datos }),
-    { exito: "Guardado", invalidar: [clave] },
+    { exito: "Guardado", invalidar: [clave, ["resumen", c.id]] },
   );
-  const retirar = useAccion((id: string) => api(`/colaboradores/${c.id}/${ruta}/${id}`, { method: "DELETE" }), { invalidar: [clave] });
+  const retirar = useAccion((id: string) => api(`/colaboradores/${c.id}/${ruta}/${id}`, { method: "DELETE" }), { invalidar: [clave, ["resumen", c.id]] });
   const inicial = editando && editando !== "nuevo" ? Object.fromEntries(campos.map((x) => [x.nombre, editando[x.nombre] ?? ""])) : Object.fromEntries(campos.map((x) => [x.nombre, x.tipo === "casilla" ? false : ""]));
   return (
     <Tarjeta>

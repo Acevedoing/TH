@@ -83,6 +83,11 @@ async def test_bandeja_de_pendientes_y_calendario(cliente, admin):
         f"{T}/ausencias", params={"desde": "2026-01-01", "hasta": "2026-12-31"}, headers=lider
     )
     assert r.status_code == 422  # rango máximo de dos meses
+    # Festivos del calendario: los ve quien ve ausencias, sin permiso sobre los parámetros legales.
+    diciembre = {"desde": "2026-12-01", "hasta": "2026-12-31"}
+    festivos = (await cliente.get(f"{T}/festivos", params=diciembre, headers=trabajador)).json()
+    assert [f["fecha"] for f in festivos] == ["2026-12-08", "2026-12-25"] and festivos[1]["nombre"]
+    assert (await cliente.get("/api/v1/parametros/festivos?anio=2026", headers=trabajador)).status_code == 403
     assert jefe["id"]
 
 

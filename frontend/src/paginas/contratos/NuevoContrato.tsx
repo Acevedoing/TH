@@ -51,7 +51,7 @@ export function NuevoContrato({ colaboradorId, alCerrar }: { colaboradorId?: str
         // Un <select> deshabilitado no se envía: el colaborador fijado llega por props.
         body: limpiar({ ...d, colaborador_id: colaboradorId ?? d.colaborador_id, fecha_fin_pactada: conFin ? d.fecha_fin_pactada : "", descripcion_obra: tipo === "obra_labor" ? d.descripcion_obra : "" }),
       }),
-    { exito: "Contrato creado", invalidar: [["contratos"], ["colaboradores"]] },
+    { exito: "Contrato creado", invalidar: [["contratos"], ["colaboradores"], ["resumen"]] },
   );
 
   const nombres = (colaboradores.data?.items ?? []).map((c) => [c.id, `${c.apellidos} ${c.nombres}`] as const);

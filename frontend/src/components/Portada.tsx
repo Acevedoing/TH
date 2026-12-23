@@ -30,13 +30,16 @@ export function useBotonesPortada() {
 }
 
 /** Franja con el degradado de marca (`.aurora` en index.css). Solo para portadas: nunca detrás de tablas ni formularios. */
-export function Portada({ titulo, sobre, children, lado, className }: { titulo: string; /** Dato corto encima del título. */ sobre?: string; children?: ReactNode; lado?: ReactNode; className?: string }) {
+export function Portada({ titulo, sobre, avatar, children, lado, className }: { titulo: string; avatar?: ReactNode; /** Dato corto encima del título. */ sobre?: string; children?: ReactNode; lado?: ReactNode; className?: string }) {
   return (
     <header className={cn("aurora mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-5 rounded-2xl p-5 sm:p-6", className)}>
-      <div className="min-w-0 max-w-full">
-        {sobre && <p className="text-[13px]">{sobre}</p>}
-        <h1 className="text-2xl">{titulo}</h1>
-        {children}
+      <div className="flex max-w-full min-w-0 items-center gap-4">
+        {avatar}
+        <div className="min-w-0">
+          {sobre && <p className="text-[13px]">{sobre}</p>}
+          <h1 className="text-2xl">{titulo}</h1>
+          {children}
+        </div>
       </div>
       {lado}
     </header>

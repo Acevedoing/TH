@@ -7,7 +7,7 @@ usuario tiene el permiso correspondiente sobre ese colaborador (o es el titular)
 import uuid
 from datetime import date
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
@@ -20,8 +20,15 @@ from app.modules.documentos.models import Archivo, EstadoFirma, SolicitudFirma
 from app.modules.formacion.models import Certificado
 from app.modules.organizacion.models import Area, Cargo, Sede
 from app.modules.personal.alcance import con_filtro
-from app.modules.personal.expediente_models import CertificadoLaboral
-from app.modules.personal.models import Colaborador, EstadoColaborador
+from app.modules.personal.expediente_models import CertificadoLaboral, ContactoEmergencia, FormacionAcademica
+from app.modules.personal.models import (
+    Afiliacion,
+    AutorizacionDatos,
+    Colaborador,
+    EstadoColaborador,
+    TipoEntidadSS,
+)
+from app.modules.personal.service import politica_vigente
 from app.modules.personas import schemas as s
 from app.modules.tiempos.models import EstadoSolicitud, Incapacidad, SolicitudNovedad
 
@@ -182,6 +189,45 @@ def _meses(desde: date, hasta: date) -> int:
     return max(0, (hasta.year - desde.year) * 12 + hasta.month - desde.month - (hasta.day < desde.day))
 
 
+async def _expediente(session: AsyncSession, c: Colaborador) -> list[s.PasoExpediente]:
+    """Qué partes básicas del expediente ya tienen datos. Solo dice si existen, nunca su contenido.
+
+    De seguridad social cuenta EPS y ARL, las mismas de la carga masiva: pensión y caja no aplican a todos
+    (pensionados, aprendices).
+    """
+
+    async def hay(*condiciones) -> bool:
+        return bool(await session.scalar(select(exists().where(*condiciones))))
+
+    afiliado = set(
+        await session.scalars(
+            select(Afiliacion.tipo).where(
+                Afiliacion.colaborador_id == c.id, Afiliacion.fecha_retiro.is_(None)
+            )
+        )
+    )
+    pasos = {
+        "contacto": bool(c.celular and c.direccion),
+        "emergencia": await hay(
+            ContactoEmergencia.colaborador_id == c.id, ContactoEmergencia.deleted_at.is_(None)
+        ),
+        "formacion": await hay(
+            FormacionAcademica.colaborador_id == c.id, FormacionAcademica.deleted_at.is_(None)
+        ),
+        "contrato": await hay(Contrato.colaborador_id == c.id, Contrato.estado == EstadoContrato.VIGENTE),
+        "documentos": await hay(Archivo.colaborador_id == c.id, Archivo.deleted_at.is_(None)),
+        "eps": TipoEntidadSS.EPS in afiliado,
+        "arl": TipoEntidadSS.ARL in afiliado,
+    }
+    if politica := await politica_vigente(session):
+        pasos["autorizacion"] = await hay(
+            AutorizacionDatos.colaborador_id == c.id,
+            AutorizacionDatos.politica_id == politica.id,
+            AutorizacionDatos.revocada_at.is_(None),
+        )
+    return [s.PasoExpediente(codigo=k, completo=v) for k, v in pasos.items()]
+
+
 async def resumen(
     session: AsyncSession, principal: Principal, colaborador_id: uuid.UUID, hoy: date
 ) -> s.Resumen:
@@ -227,6 +273,8 @@ async def resumen(
             )
             or 0
         )
+        if c.estado != EstadoColaborador.RETIRADO:
+            salida.expediente = await _expediente(session, c)
     if await puede(session, principal, c.id, "formacion:leer"):
         salida.certificados_formacion = (
             await session.scalar(

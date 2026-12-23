@@ -19,11 +19,11 @@ test("un candidato se postula en el portal y Talento Humano lo pasa a entrevista
   await page.goto("/seleccion");
   await page.getByRole("link", { name: /Técnico de mantenimiento industrial/ }).click();
   const recibidas = page.getByRole("region", { name: "Recibidas" });
-  await recibidas.getByRole("button", { name: /Camilo Prueba Automática/ }).click();
+  await recibidas.getByRole("button", { name: /^Camilo Prueba Automática/ }).click();
   const ficha = page.getByRole("dialog", { name: "Camilo Prueba Automática" });
   await expect(ficha.getByText(`CC ${documento}`)).toBeVisible();
   await ficha.getByLabel("Mover a la etapa").selectOption({ label: "Entrevista" });
   await page.keyboard.press("Escape");
   await expect(ficha).toBeHidden();
-  await expect(page.getByRole("region", { name: "Entrevista" }).getByRole("button", { name: /Camilo Prueba Automática/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Entrevista" }).getByRole("button", { name: /^Camilo Prueba Automática/ })).toBeVisible();
 });
