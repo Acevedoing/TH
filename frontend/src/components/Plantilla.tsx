@@ -42,6 +42,7 @@ import { BusquedaGlobal } from "@/components/Busqueda";
 import { Isotipo, LogoEccosis } from "@/components/Marca";
 import { SECCIONES, type SeccionMenu } from "@/components/menu";
 import { CampanaNotificaciones } from "@/components/Notificaciones";
+import { usePendientes } from "@/components/Pendientes";
 import { Cargando, movimientoGlobo, movimientoPanel, Plegable } from "@/components/ui";
 import { useEmpresa } from "@/lib/empresa";
 import { cn } from "@/lib/formato";
@@ -138,8 +139,10 @@ const useEstilos = makeStyles({
     flexGrow: 1,
     flexBasis: 0,
     minWidth: "44px",
-    minHeight: "56px",
+    minHeight: "60px",
     padding: "0",
+    touchAction: "manipulation",
+    WebkitTapHighlightColor: "transparent",
     border: "none",
     backgroundColor: "transparent",
     color: tokens.colorNeutralForeground3,
@@ -149,7 +152,7 @@ const useEstilos = makeStyles({
     textDecorationLine: "none",
     cursor: "pointer",
   },
-  barraActiva: { color: tokens.colorBrandForeground1, fontWeight: tokens.fontWeightSemibold },
+  barraActiva: { color: tokens.colorBrandForeground1, fontWeight: tokens.fontWeightSemibold, "& .pildora": { backgroundColor: tokens.colorBrandBackground2 } },
   iconoBarra: { fontSize: "24px" },
 });
 
@@ -255,6 +258,13 @@ const useMediaEscritorio = () =>
     },
     () => matchMedia(ESCRITORIO).matches,
   );
+
+/** Pendientes en la barra del celular; hasta «9+», para que quepa junto al ícono. */
+function CuentaPendientes() {
+  const n = usePendientes().data?.length ?? 0;
+  if (!n) return null;
+  return <span className="absolute top-0 right-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-marca-700 px-1 text-[10px] leading-none font-semibold text-white tabular-nums">{n > 9 ? "9+" : n}</span>;
+}
 
 export function Plantilla() {
   const e = useEstilos();
@@ -407,12 +417,12 @@ export function Plantilla() {
       <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[#e0e0e0] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Accesos rápidos">
         {barraMovil.map((i) => (
           <NavLink key={i.a} to={i.a} end={i.a === "/"} className={({ isActive }) => mergeClasses(e.barra, isActive && e.barraActiva)}>
-            <i.icono className={e.iconoBarra} />
+            <span className="pildora relative grid h-7 w-14 place-items-center rounded-full"><i.icono className={e.iconoBarra} />{i.a === "/pendientes" && !escritorio && <CuentaPendientes />}</span>
             {i.titulo}
           </NavLink>
         ))}
         <button type="button" className={mergeClasses(e.barra, (masAbierto || (!!seleccionado && !enBarra.has(seleccionado))) && e.barraActiva)} aria-haspopup="dialog" aria-expanded={masAbierto} onClick={() => setMasAbierto(true)}>
-          <MoreHorizontalRegular className={e.iconoBarra} />
+          <span className="pildora grid h-7 w-14 place-items-center rounded-full"><MoreHorizontalRegular className={e.iconoBarra} /></span>
           Más
         </button>
       </nav>

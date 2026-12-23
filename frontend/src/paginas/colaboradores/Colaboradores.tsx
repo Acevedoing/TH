@@ -172,7 +172,7 @@ export function Colaboradores() {
               celda: (c) => (
                 <span onClick={(ev) => ev.stopPropagation()}>
                   {c.email_corporativo && <BotonEnlace a={`mailto:${c.email_corporativo}`} tamano="sm" variante="fantasma" nombre={`Escribir a ${c.nombres} ${c.apellidos}`}><MailRegular /></BotonEnlace>}
-                  <BotonEnlace a={`/colaboradores/${c.id}`} tamano="sm" variante="fantasma" nombre={`Expediente de ${c.nombres} ${c.apellidos}`}><FolderPersonRegular /></BotonEnlace>
+                  <BotonEnlace a={`/colaboradores/${c.id}`} conAvatar tamano="sm" variante="fantasma" nombre={`Expediente de ${c.nombres} ${c.apellidos}`}><FolderPersonRegular /></BotonEnlace>
                 </span>
               ),
             },

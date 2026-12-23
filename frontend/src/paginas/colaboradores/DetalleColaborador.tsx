@@ -455,7 +455,7 @@ export function DetalleColaborador() {
       )}
       <Portada
         titulo={`${c.nombres} ${c.apellidos}`}
-        avatar={<span className="rounded-full ring-3 ring-white/30"><Iniciales nombre={`${c.nombres.split(" ")[0]} ${c.apellidos}`} tamano={56} /></span>}
+        avatar={<span data-avatar-ficha style={{ viewTransitionName: "avatar-persona" }} className="rounded-full ring-3 ring-white/30"><Iniciales nombre={`${c.nombres.split(" ")[0]} ${c.apellidos}`} tamano={56} /></span>}
         lado={
           <div className="flex flex-wrap gap-2">
             {certificable && <BotonEnlace a="?seccion=documentos" className={boton.claro}><CertificateRegular /> Certificado</BotonEnlace>}

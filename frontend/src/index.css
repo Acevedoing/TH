@@ -84,12 +84,20 @@ h1 { font-family: var(--font-titulo); font-weight: 700 !important; letter-spacin
   .anillo { animation: anillo 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   .trazo { stroke-dasharray: 1; animation: trazo 800ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   .relleno { animation: aparecer 500ms 200ms ease-out backwards; }
+  /* Confirmación de una marca o una aprobación. */
+  .confirma { animation: confirma 250ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .onda { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #047857; animation: onda 700ms ease-out forwards; pointer-events: none; }
   .crece { transform-origin: left; animation: crece 500ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 }
 @keyframes deriva { to { transform: translate(7%, -6%) rotate(9deg) scale(1.08); } }
 @keyframes anillo { from { stroke-dashoffset: var(--largo); } }
 @keyframes trazo { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes aparecer { from { opacity: 0; } }
+@keyframes confirma { from { opacity: 0; transform: scale(0.5); } }
+@keyframes onda { to { opacity: 0; transform: scale(1.45); } }
+/* El avatar va de la lista a la ficha; el resto se funde. */
+::view-transition-group(avatar-persona) { animation-duration: 280ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
 @keyframes crece { from { transform: scaleX(0); } }
 
 @keyframes entrar { from { opacity: 0; transform: translateY(6px); } }

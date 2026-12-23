@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AddRegular, ArrowEnterRegular, CheckmarkCircleRegular, ClockRegular, DeleteRegular, DesktopRegular, LocationRegular, MyLocationRegular, QrCodeRegular, SignOutRegular } from "@fluentui/react-icons";
+import { AddRegular, ArrowEnterRegular, CheckmarkCircleRegular, CheckmarkRegular, ClockRegular, DeleteRegular, DesktopRegular, FingerprintRegular, LocationRegular, MyLocationRegular, QrCodeRegular, SignOutRegular } from "@fluentui/react-icons";
+import { Spinner } from "@fluentui/react-components";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -9,7 +10,7 @@ import { AlertaError, Aviso, Boton, BotonAprobar, Campo, Cargando, Dialogo, Enca
 import { ApiError, api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { cn, fecha, hoyISO, numero } from "@/lib/formato";
+import { cn, fecha, hoyISO, hoyLargo, numero } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { EstadoMarcacion, JornadaMarcada, Marcacion, PuntoMarcacion } from "@/lib/tipos";
 import { useDirectorio } from "../personas/Personas";
@@ -34,6 +35,21 @@ function ubicacion(): Promise<GeolocationPosition> {
 
 // ---------- marcar (colaborador, pensado para el teléfono) ----------
 
+/** Hora de Colombia, la misma con que se registra la marca. */
+function Reloj() {
+  const [ahora, setAhora] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setAhora(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <>
+      <p className="text-5xl font-semibold tracking-tight tabular-nums">{ahora.toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</p>
+      <p className="mt-1 text-sm text-slate-500">{hoyLargo()}</p>
+    </>
+  );
+}
+
 export function Marcar() {
   const cliente = useQueryClient();
   const [parametros, setParametros] = useSearchParams();
@@ -44,6 +60,7 @@ export function Marcar() {
   const [error, setError] = useState<unknown>(null);
   const [enviando, setEnviando] = useState<"qr" | "gps" | null>(null);
   const [hecha, setHecha] = useState<Marcacion | null>(null);
+  const [confirmando, setConfirmando] = useState(false);
 
   const enviar = async (metodo: "qr" | "gps") => {
     setError(null);
@@ -56,6 +73,7 @@ export function Marcar() {
         Object.assign(cuerpo, { latitud: pos.coords.latitude, longitud: pos.coords.longitude });
       }
       setHecha(await api<Marcacion>("/tiempos/marcaciones", { method: "POST", body: cuerpo }));
+      navigator.vibrate?.(40);
       if (metodo === "qr") setParametros({}, { replace: true }); // el enlace del QR no se reutiliza
       await cliente.invalidateQueries({ queryKey: ["mis-marcas"] });
     } catch (e) {
@@ -65,25 +83,42 @@ export function Marcar() {
     }
   };
 
+  // El botón confirma un momento antes de ofrecer la marca contraria: un segundo toque no registra la salida.
+  useEffect(() => {
+    if (!hecha) return;
+    setConfirmando(true);
+    const t = setTimeout(() => setConfirmando(false), 4000);
+    return () => clearTimeout(t);
+  }, [hecha]);
+
   const siguiente = estado.data?.siguiente ?? "entrada";
+  const conQr = !!punto && !!token;
+  const Icono = confirmando ? CheckmarkRegular : enviando ? null : conQr ? QrCodeRegular : FingerprintRegular;
+  const ultimaEntrada = estado.data?.marcas.filter((m) => m.tipo === "entrada" && !m.anulada).at(-1);
   return (
     <div className="mx-auto max-w-md">
       <EncabezadoPagina titulo="Marcar asistencia" />
-      <Tarjeta className="mb-4 p-6 text-center">
+      <Tarjeta className="mb-4 px-6 pt-5 pb-6 text-center">
         {estado.isLoading ? <Cargando /> : (
           <>
-            <p className="mb-5 text-2xl font-semibold">{estado.data?.dentro ? "Dentro" : "Fuera"}</p>
-            {punto && token ? (
-              <Boton className="h-14! w-full! text-base!" cargando={enviando === "qr"} onClick={() => void enviar("qr")}>
-                <QrCodeRegular className="size-5" /> Marcar {siguiente} con el QR
-              </Boton>
-            ) : (
-              <Boton className="h-14! w-full! text-base!" cargando={enviando === "gps"} onClick={() => void enviar("gps")}>
-                {siguiente === "entrada" ? <ArrowEnterRegular className="size-5" /> : <SignOutRegular className="size-5" />} Marcar {siguiente} con mi ubicación
-              </Boton>
-            )}
-            <p className="mt-3 text-xs text-slate-500">
-              {punto ? "Código válido por 2 minutos" : "También con el QR del punto"} · Sus coordenadas no se guardan
+            <Reloj />
+            <p className="mt-3 flex justify-center"><Insignia tono={estado.data?.dentro ? "exito" : "neutro"}>{estado.data?.dentro ? (ultimaEntrada ? `Dentro desde ${ultimaEntrada.hora_local.slice(11)}` : "Dentro") : "Fuera"}</Insignia></p>
+            <button
+              type="button"
+              disabled={!!enviando || confirmando}
+              aria-busy={!!enviando}
+              onClick={() => void enviar(conQr ? "qr" : "gps")}
+              className={cn(
+                "relative mx-auto my-6 grid size-44 touch-manipulation place-content-center place-items-center gap-1.5 rounded-full text-base font-semibold text-white transition-[background-color,scale] duration-200 outline-offset-4 focus-visible:outline-3 focus-visible:outline-marca-700 enabled:cursor-pointer enabled:active:scale-95 motion-reduce:transition-none",
+                confirmando ? "bg-emerald-700" : "bg-marca-700 enabled:hover:bg-marca-800",
+              )}
+            >
+              {Icono ? <Icono className={cn("size-12", confirmando && "confirma")} /> : <Spinner size="large" appearance="inverted" />}
+              <span>{confirmando && hecha ? `${hecha.tipo === "entrada" ? "Entrada" : "Salida"} ${hecha.hora_local.slice(11)}` : enviando ? "Registrando" : `Marcar ${siguiente}`}</span>
+              {confirmando && <span aria-hidden className="onda" />}
+            </button>
+            <p className="text-xs text-slate-500">
+              {conQr ? "Código válido por 2 minutos" : "Con su ubicación o el QR del punto"} · Sus coordenadas no se guardan
             </p>
           </>
         )}

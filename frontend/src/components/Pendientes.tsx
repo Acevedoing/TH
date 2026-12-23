@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { BriefcaseRegular, CalendarClockRegular, CheckmarkRegular, ChevronRightRegular, ClipboardCheckmarkRegular, ClipboardTaskRegular, ClockRegular, DismissRegular, DocumentSignatureRegular, MegaphoneRegular, PeopleChatRegular, PersonAvailableRegular, PersonFeedbackRegular, PollRegular, RadioButtonRegular, TargetArrowRegular, VoteRegular } from "@fluentui/react-icons";
-import type { ComponentType } from "react";
+import { useState, type ComponentType } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { pedir } from "@/components/Dialogos";
@@ -38,7 +38,11 @@ export function usePendientes() {
   });
 }
 
+/** Lo que dura a la vista la confirmación antes de que la fila salga de la bandeja. */
+const CONFIRMACION_MS = 700;
+
 function Fila({ p }: { p: Pendiente }) {
+  const [aprobada, setAprobada] = useState(false);
   const Icono = ICONOS[p.tipo] ?? RadioButtonRegular; // un tipo nuevo del backend nunca debe romper la bandeja
   const decidir = useAccion(
     async (aprobar: boolean) => {
@@ -50,12 +54,16 @@ function Fila({ p }: { p: Pendiente }) {
       }
       await api(`/tiempos/novedades/${p.id}/decision`, { method: "POST", body: { aprobar, comentario } });
       toast.success(aprobar ? "Solicitud aprobada" : "Solicitud rechazada");
+      if (aprobar) {
+        setAprobada(true);
+        await new Promise((r) => setTimeout(r, CONFIRMACION_MS));
+      }
       return true;
     },
     { invalidar: [["pendientes"], ["novedades"]] },
   );
   return (
-    <li className="flex items-center gap-3 px-4 py-2.5">
+    <li className={cn("flex items-center gap-3 px-4 py-2.5 transition-colors duration-200", aprobada && "bg-emerald-50")}>
       <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", p.urgente ? "bg-red-50 text-red-600" : "bg-marca-50 text-marca-700")}>
         <Icono className="size-4" />
       </span>
@@ -67,7 +75,9 @@ function Fila({ p }: { p: Pendiente }) {
         </p>
       </Link>
       {p.urgente && <Insignia tono="peligro" className="hidden! sm:inline-flex!">Urgente</Insignia>}
-      {p.acciones.includes("aprobar") ? (
+      {aprobada ? (
+        <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-emerald-800"><span className="confirma grid size-6 place-items-center rounded-full bg-emerald-700 text-white"><CheckmarkRegular className="size-4" /></span><span className="max-sm:sr-only">Aprobada</span></span>
+      ) : p.acciones.includes("aprobar") ? (
         <div className="flex shrink-0 gap-1">
           <BotonAprobar tamano="sm" title="Aprobar" aria-label={`Aprobar: ${p.titulo}`} cargando={decidir.isPending && decidir.variables === true} onClick={() => decidir.mutate(true)}><CheckmarkRegular className="size-4" /><span className="hidden sm:inline">Aprobar</span></BotonAprobar>
           <Boton tamano="sm" variante="secundario" title="Rechazar" aria-label={`Rechazar: ${p.titulo}`} onClick={() => decidir.mutate(false)}><DismissRegular className="size-4" /></Boton>

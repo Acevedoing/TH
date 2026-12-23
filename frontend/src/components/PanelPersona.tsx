@@ -49,7 +49,7 @@ export function PanelPersona({ id, persona, rutaPersona, alCerrar }: { id: strin
           {nombre}
         </DrawerHeaderTitle>
       </DrawerHeader>
-      <DrawerBody>
+      <DrawerBody data-persona>
         <div className="mb-5 flex items-center gap-3">
           <Iniciales nombre={nombre} tamano={56} />
           <div className="min-w-0 space-y-1 text-sm">
@@ -59,7 +59,7 @@ export function PanelPersona({ id, persona, rutaPersona, alCerrar }: { id: strin
         </div>
         {(r || p?.email_corporativo) && (
           <div className="mb-5 flex flex-wrap gap-2">
-            {r && <BotonEnlace a={`/colaboradores/${r.id}`}><OpenRegular /> Abrir expediente</BotonEnlace>}
+            {r && <BotonEnlace a={`/colaboradores/${r.id}`} conAvatar><OpenRegular /> Abrir expediente</BotonEnlace>}
             {p?.email_corporativo && <BotonEnlace a={`mailto:${p.email_corporativo}`} variante="secundario"><MailRegular /> Escribir</BotonEnlace>}
           </div>
         )}

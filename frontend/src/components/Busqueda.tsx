@@ -3,7 +3,6 @@ import { ArrowEnterLeftRegular, PersonRegular, SearchRegular, type FluentIcon } 
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { movimientoDialogo } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useEmpresa } from "@/lib/empresa";
 import type { ResultadoBusqueda } from "@/lib/tipos";
@@ -129,8 +128,9 @@ export function BusquedaGlobal({ paginas }: { paginas: PaginaBuscable[] }) {
       <div className="lg:hidden">
         <Button appearance="subtle" className={e.tactil} icon={<SearchRegular />} onClick={() => setAbierta(true)} aria-label="Buscar personas y pantallas" />
       </div>
-      <Dialog surfaceMotion={movimientoDialogo} open={abierta} onOpenChange={(_, d) => setAbierta(d.open)}>
-        <DialogSurface className={e.superficie} aria-label="Búsqueda global">
+      {/* Se usa muchas veces al día y con el teclado: aparece al instante. */}
+      <Dialog surfaceMotion={null} open={abierta} onOpenChange={(_, d) => setAbierta(d.open)}>
+        <DialogSurface backdropMotion={null} className={e.superficie} aria-label="Búsqueda global">
           <SearchBox
             autoFocus
             size="large"

@@ -1,6 +1,7 @@
 import { Button, makeStyles, mergeClasses, Spinner, tokens } from "@fluentui/react-components";
-import { forwardRef, type ComponentProps, type ReactNode } from "react";
-import { useHref, useLinkClickHandler } from "react-router-dom";
+import { forwardRef, type ComponentProps, type MouseEvent, type ReactNode } from "react";
+import { useHref, useLinkClickHandler, useNavigate } from "react-router-dom";
+import { abrirConAvatar } from "@/lib/transicion";
 
 const MOVIL = "@media (max-width: 1023px)";
 
@@ -85,16 +86,25 @@ interface BotonEnlaceProps {
   nuevaPestana?: boolean;
   /** Nombre para lectores de pantalla y globo del navegador, si el enlace solo lleva un ícono. */
   nombre?: string;
+  /** Lleva a la ficha el avatar de su fila o panel (`tr` o `data-persona`). */
+  conAvatar?: boolean;
   children: ReactNode;
   className?: string;
 }
 
 /** Enlace con aspecto de botón: navega dentro de la aplicación, o abre `mailto:` y direcciones externas. */
-export function BotonEnlace({ a, estado, variante = "primario", tamano = "md", nuevaPestana, nombre, children, className }: BotonEnlaceProps) {
+export function BotonEnlace({ a, estado, variante = "primario", tamano = "md", nuevaPestana, nombre, conAvatar, children, className }: BotonEnlaceProps) {
   const e = useEstilos();
   const externo = /^[a-z]+:/i.test(a);
   const interno = useHref(externo ? "/" : a);
-  const navegar = useLinkClickHandler<HTMLAnchorElement>(externo ? "/" : a, { state: estado });
+  const alEnlace = useLinkClickHandler<HTMLAnchorElement>(externo ? "/" : a, { state: estado });
+  const irA = useNavigate();
+  const navegar = (ev: MouseEvent<HTMLAnchorElement>) => {
+    const normal = ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey;
+    if (!conAvatar || !normal) return alEnlace(ev);
+    ev.preventDefault();
+    abrirConAvatar(irA, a, ev.currentTarget.closest("tr, [data-persona]")?.querySelector<HTMLElement>("[data-letras]"));
+  };
   return (
     <Button
       as="a"
