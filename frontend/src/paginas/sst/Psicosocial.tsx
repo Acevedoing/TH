@@ -132,7 +132,7 @@ export function Psicosocial() {
       </div>
       <div className="space-y-4">
         {lista.data?.map((a) => <TarjetaAplicacion key={a.id} a={a} />)}
-        {lista.data?.length === 0 && <Tarjeta><Vacio ilustracion="escudo" accion={<Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}>Registrar aplicación</Boton>}>Sin aplicaciones</Vacio></Tarjeta>}
+        {lista.data?.length === 0 && <Tarjeta><Vacio ilustracion="escudo" accion={<Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}>Nueva aplicación</Boton>}>Sin aplicaciones</Vacio></Tarjeta>}
       </div>
       <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva aplicación" ancho="3xl"><NuevaAplicacion alCerrar={() => setNueva(false)} /></Dialogo>
     </>

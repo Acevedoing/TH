@@ -132,7 +132,7 @@ function ContratosColaborador({ c }: { c: Colaborador }) {
         cargando={contratos.isLoading}
         clave={(k) => k.id}
         alSeleccionar={(k) => navegar(`/contratos/${k.id}`)}
-        vacio="Sin contratos" ilustracion="documento" accion={puede("contratos:gestionar", "empresa") && <Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Nuevo contrato</Boton>}
+        vacio="Sin contratos" ilustracion="documento" accion={puede("contratos:gestionar", "empresa") && <Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Crear contrato</Boton>}
         columnas={[
           { titulo: "Número", celda: (k) => <span className="font-mono text-xs">{k.numero}</span> },
           { titulo: "Tipo", celda: (k) => etiqueta(k.tipo) },
@@ -256,7 +256,7 @@ function HabeasDataColaborador({ c }: { c: Colaborador }) {
         filas={autorizaciones.data}
         cargando={autorizaciones.isLoading}
         clave={(a) => a.id}
-        vacio="Sin autorizaciones" ilustracion="documento" accion={(esTitular || gestiona) && vigente.data && <Boton tamano="sm" variante="secundario" onClick={() => { registrar.reset(); setNueva(true); }}>Registrar autorización</Boton>}
+        vacio="Sin autorizaciones" ilustracion="documento" accion={(esTitular || gestiona) && vigente.data && <Boton tamano="sm" variante="secundario" onClick={() => { registrar.reset(); setNueva(true); }}>Nueva autorización</Boton>}
         columnas={[
           { titulo: "Otorgada", celda: (a) => fechaHora(a.otorgada_at) },
           { titulo: "Política", celda: (a) => nombrePor(politicas.data ?? [], a.politica_id, "numero_version") },

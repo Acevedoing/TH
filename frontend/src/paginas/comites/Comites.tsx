@@ -186,7 +186,7 @@ function TarjetaComite({ comite }: { comite: Comite }) {
       <Tabla
         filas={comite.miembros.filter((m) => !m.hasta)}
         clave={(m) => m.id}
-        vacio="Sin miembros" ilustracion="personas" accion={gestiona && <Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Agregar miembro</Boton>} compacto
+        vacio="Sin miembros" ilustracion="personas" accion={gestiona && <Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Nuevo miembro</Boton>} compacto
         columnas={[
           { titulo: "Miembro", celda: (m) => <CeldaPersona nombre={m.colaborador_nombre} detalle={m.cargo_comite && etiqueta(m.cargo_comite)} /> },
           { titulo: "Representa a", celda: (m) => (m.representacion === "empleador" ? "Empleador" : "Trabajadores") },

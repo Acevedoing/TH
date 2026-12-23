@@ -196,7 +196,7 @@ export function PanelDocumentos({ colaboradorId }: { colaboradorId: string }) {
         filas={docs.data}
         cargando={docs.isLoading}
         clave={(a) => a.id}
-        vacio="Sin documentos" ilustracion="documento" accion={(gestiona || esTitular) && <Boton tamano="sm" variante="secundario" onClick={() => setSubir(true)}>Cargar documento</Boton>}
+        vacio="Sin documentos" ilustracion="documento" accion={(gestiona || esTitular) && <Boton tamano="sm" variante="secundario" onClick={() => setSubir(true)}>Subir documento</Boton>}
         columnas={[
           { titulo: "Documento", celda: (a) => (<><p className="font-medium">{a.tipo.nombre} {a.es_sensible && <Insignia tono="aviso">Sensible</Insignia>}</p><p className="text-xs text-slate-500">{a.nombre_original} · {tamano(a.tamano)}</p></>) },
           { titulo: "Cargado", celda: (a) => fecha(a.created_at) },
@@ -268,7 +268,7 @@ export function Documentos() {
                   filas={empresariales.data}
                   cargando={empresariales.isLoading}
                   clave={(a) => a.id}
-                  vacio="Sin documentos" ilustracion="documento" accion={<Boton tamano="sm" variante="secundario" onClick={() => setSubir(true)}>Cargar documento</Boton>}
+                  vacio="Sin documentos" ilustracion="documento" accion={<Boton tamano="sm" variante="secundario" onClick={() => setSubir(true)}>Subir documento</Boton>}
                   columnas={[
                     { titulo: "Documento", celda: (a) => (<><p className="font-medium">{a.descripcion || a.nombre_original}</p><p className="text-xs text-slate-500">{a.tipo.nombre} · {a.nombre_original}</p></>) },
                     { titulo: "Cargado", celda: (a) => fecha(a.created_at) },

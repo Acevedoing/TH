@@ -208,7 +208,7 @@ function Sesiones({ cursos }: { cursos: Curso[] | undefined }) {
         cargando={sesiones.isLoading}
         clave={(s) => s.id}
         alSeleccionar={(s) => navegar(`/formacion/sesiones/${s.id}`)}
-        vacio="Sin sesiones" ilustracion="calendario" accion={!!cursos?.length && <Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}>Programar sesión</Boton>}
+        vacio="Sin sesiones" ilustracion="calendario" accion={!!cursos?.length && <Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}>Crear sesión</Boton>}
         columnas={[
           { titulo: "Curso", celda: (s) => <span className="font-medium">{s.curso_nombre}</span> },
           { titulo: "Inicio", celda: (s) => horaBogota(s.inicio) },

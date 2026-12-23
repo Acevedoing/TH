@@ -128,7 +128,7 @@ function PlanAnual() {
               filas={actividades.data}
               cargando={actividades.isLoading}
               clave={(a) => a.id}
-              vacio="Sin actividades" ilustracion="calendario" accion={<Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}>Programar actividad</Boton>}
+              vacio="Sin actividades" ilustracion="calendario" accion={<Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}>Crear actividad</Boton>}
               columnas={[
                 { titulo: "Actividad", celda: (a) => <><p className="font-medium">{a.nombre}</p><p className="text-xs text-slate-500">{TIPOS_ACTIVIDAD[a.tipo]}{a.aliado && ` · ${a.aliado}`}{a.incluye_familia && " · con familia"}</p></> },
                 { titulo: "Fecha", celda: (a) => fecha(a.fecha_programada) },

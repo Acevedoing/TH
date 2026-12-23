@@ -5,7 +5,7 @@ test("la colaboradora solicita vacaciones y Talento Humano las aprueba desde «M
   const desde = lunesEnSemanas(6);
   await ingresar(page, "colaboradora");
   await page.goto("/novedades");
-  await page.getByRole("button", { name: "Solicitar" }).click();
+  await page.getByRole("button", { name: "Solicitar", exact: true }).click();
   const dialogo = page.getByRole("dialog");
   await dialogo.getByLabel("Tipo de novedad").selectOption({ label: "Vacaciones" });
   await dialogo.getByLabel("Desde").fill(desde);

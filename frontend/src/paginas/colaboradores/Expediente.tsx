@@ -150,7 +150,7 @@ function Seccion({ titulo, ayuda, c, ruta, campos, columnas, editable, vacio, il
         clave={(r) => r.id}
         vacio={vacio}
         ilustracion={ilustracion}
-        accion={editable && <Boton tamano="sm" variante="secundario" onClick={() => setEditando("nuevo")}>Agregar</Boton>}
+        accion={editable && <Boton tamano="sm" variante="secundario" onClick={() => setEditando("nuevo")}>Crear registro</Boton>}
         compacto
         columnas={[
           ...columnas,
