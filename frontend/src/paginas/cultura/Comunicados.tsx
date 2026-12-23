@@ -22,7 +22,8 @@ const CATEGORIAS: Record<Comunicado["categoria"], { titulo: string; tono: "neutr
 
 function ComunicadoLector({ c }: { c: Comunicado }) {
   const cliente = useQueryClient();
-  const [abierto, setAbierto] = useState(!c.leido_at);
+  // El obligatorio sigue abierto hasta que se confirma, aunque ya se haya leído: el botón debe estar a la vista.
+  const [abierto, setAbierto] = useState(!c.leido_at || (c.requiere_confirmacion && !c.confirmado_at));
   const refrescar = () => Promise.all([cliente.invalidateQueries({ queryKey: ["comunicados-mios"] }), cliente.invalidateQueries({ queryKey: ["pendientes"] })]);
   const leer = useAccion(() => api(`/cultura/comunicados/${c.id}/leer`, { method: "POST" }), {});
   const confirmarLectura = useAccion(() => api(`/cultura/comunicados/${c.id}/confirmar`, { method: "POST" }), { exito: "Lectura confirmada" });
