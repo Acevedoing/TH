@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AddRegular, ArrowUploadRegular, DeleteRegular, DocumentSignatureRegular, EyeRegular, PeopleRegular } from "@fluentui/react-icons";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { CeldaPersona } from "@/components/Iniciales";
 import { AlertaError, AreaTexto, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { abrirArchivo, api, subirArchivo } from "@/lib/api";
 import { mensajeError, useAccion } from "@/lib/consultas";
@@ -159,9 +160,9 @@ function FirmasDeArchivo({ archivo }: { archivo: Archivo }) {
         filas={firmas.data}
         cargando={firmas.isLoading}
         clave={(f) => f.id}
-        vacio="Sin envíos a firma"
+        vacio="Sin envíos a firma" ilustracion="documento" compacto
         columnas={[
-          { titulo: "Firmante", celda: (f) => f.colaborador_nombre },
+          { titulo: "Firmante", celda: (f) => <CeldaPersona nombre={f.colaborador_nombre} /> },
           { titulo: "Estado", celda: (f) => <Insignia tono={TONO_FIRMA[f.estado]}>{etiqueta(f.estado)}</Insignia> },
           { titulo: "Leído", celda: (f) => (f.visto_at ? fechaHora(f.visto_at) : "No") },
           { titulo: "Firmado", celda: (f) => fechaHora(f.firmado_at) },
@@ -195,7 +196,7 @@ export function PanelDocumentos({ colaboradorId }: { colaboradorId: string }) {
         filas={docs.data}
         cargando={docs.isLoading}
         clave={(a) => a.id}
-        vacio="Sin documentos"
+        vacio="Sin documentos" ilustracion="documento" accion={(gestiona || esTitular) && <Boton tamano="sm" variante="secundario" onClick={() => setSubir(true)}>Cargar documento</Boton>}
         columnas={[
           { titulo: "Documento", celda: (a) => (<><p className="font-medium">{a.tipo.nombre} {a.es_sensible && <Insignia tono="aviso">Sensible</Insignia>}</p><p className="text-xs text-slate-500">{a.nombre_original} · {tamano(a.tamano)}</p></>) },
           { titulo: "Cargado", celda: (a) => fecha(a.created_at) },
@@ -267,7 +268,7 @@ export function Documentos() {
                   filas={empresariales.data}
                   cargando={empresariales.isLoading}
                   clave={(a) => a.id}
-                  vacio="Sin documentos"
+                  vacio="Sin documentos" ilustracion="documento" accion={<Boton tamano="sm" variante="secundario" onClick={() => setSubir(true)}>Cargar documento</Boton>}
                   columnas={[
                     { titulo: "Documento", celda: (a) => (<><p className="font-medium">{a.descripcion || a.nombre_original}</p><p className="text-xs text-slate-500">{a.tipo.nombre} · {a.nombre_original}</p></>) },
                     { titulo: "Cargado", celda: (a) => fecha(a.created_at) },
@@ -303,9 +304,9 @@ export function Documentos() {
                   filas={vencen.data}
                   cargando={vencen.isLoading}
                   clave={(v) => v.archivo.id}
-                  vacio="Sin vencimientos"
+                  vacio="Sin vencimientos" ilustracion="calendario"
                   columnas={[
-                    { titulo: "Colaborador", celda: (v) => v.colaborador_nombre ?? "Empresa" },
+                    { titulo: "Colaborador", celda: (v) => (v.colaborador_nombre ? <CeldaPersona nombre={v.colaborador_nombre} /> : "Empresa") },
                     { titulo: "Documento", celda: (v) => v.archivo.tipo.nombre },
                     { titulo: "Vence", celda: (v) => fecha(v.archivo.vence_el) },
                     { titulo: "Estado", celda: (v) => (v.dias_para_vencer < 0 ? <Insignia tono="peligro">Venció hace {contar(-v.dias_para_vencer, "día")}</Insignia> : <Insignia tono={v.dias_para_vencer <= 15 ? "peligro" : "aviso"}>{v.dias_para_vencer === 0 ? "Vence hoy" : `En ${contar(v.dias_para_vencer, "día")}`}</Insignia>) },

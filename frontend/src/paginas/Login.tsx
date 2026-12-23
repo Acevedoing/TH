@@ -32,31 +32,25 @@ export function Login() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-marca-900 p-4">
-      <LogoEccosis alto={64} blanco />
-      <form onSubmit={enviar} className="w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl">
-        <div className="mb-6">
-          <h1 className="text-lg font-semibold">Talento Humano</h1>
-        </div>
-        <div className="space-y-4">
-          <Campo etiqueta="Correo">
-            <Entrada type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          </Campo>
-          <Campo etiqueta="Contraseña">
-            <Entrada
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </Campo>
-          <AlertaError error={error} />
-          <Boton type="submit" className="w-full!" cargando={enviando}>
-            Ingresar
-          </Boton>
-        </div>
-      </form>
+    <div className="flex min-h-screen flex-col bg-white lg:grid lg:grid-cols-[1.1fr_1fr]">
+      <div className="aurora grid min-h-52 place-items-center p-8">
+        <LogoEccosis alto={64} blanco />
+      </div>
+      <main className="flex flex-1 justify-center px-5 py-10 lg:items-center">
+        <form onSubmit={enviar} className="w-full max-w-sm">
+          <h1 className="mb-6 text-2xl">Talento Humano</h1>
+          <div className="space-y-4">
+            <Campo etiqueta="Correo">
+              <Entrada type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </Campo>
+            <Campo etiqueta="Contraseña">
+              <Entrada type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            </Campo>
+            <AlertaError error={error} />
+            <Boton type="submit" className="w-full!" cargando={enviando}>Ingresar</Boton>
+          </div>
+        </form>
+      </main>
     </div>
   );
 }

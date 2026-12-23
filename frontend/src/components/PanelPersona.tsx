@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Iniciales } from "@/components/Iniciales";
-import { BotonEnlace, Cargando, Dato, Insignia } from "@/components/ui";
+import { BotonEnlace, Cargando, Dato, Insignia, movimientoPanel } from "@/components/ui";
 import { api } from "@/lib/api";
 import { antiguedad, cop, etiqueta, fecha } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
@@ -43,7 +43,7 @@ export function PanelPersona({ id, persona, rutaPersona, alCerrar }: { id: strin
   const jefe = r?.jefe ?? p?.jefe;
 
   return (
-    <OverlayDrawer open={!!id} onOpenChange={(_, d) => !d.open && alCerrar()} position="end" className={e.panel} aria-label={`Resumen de ${nombre}`}>
+    <OverlayDrawer surfaceMotion={movimientoPanel} open={!!id} onOpenChange={(_, d) => !d.open && alCerrar()} position="end" className={e.panel} aria-label={`Resumen de ${nombre}`}>
       <DrawerHeader>
         <DrawerHeaderTitle heading={{ as: "h2", className: e.titulo }} action={<Button appearance="subtle" icon={<DismissRegular />} aria-label="Cerrar" onClick={alCerrar} />}>
           {nombre}

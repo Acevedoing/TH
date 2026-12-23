@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import type { SeccionMenu } from "@/components/menu";
 import { Ayuda, Tarjeta } from "@/components/ui";
 import { cn } from "@/lib/formato";
 
@@ -27,7 +28,7 @@ export function BarraSegmentada({ datos, className }: { datos: Segmento[]; class
   const visibles = datos.filter((d) => d.valor > 0);
   return (
     <div className={className}>
-      <div className="flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+      <div className="crece flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden>
         {visibles.length ? visibles.map((d) => (
           <span key={d.etiqueta} className="min-w-1.5 rounded-xs" style={{ flexGrow: d.valor, flexBasis: 0, backgroundColor: d.color }} title={`${d.etiqueta}: ${d.valor.toLocaleString("es-CO")}`} />
         )) : <span className="flex-1 bg-slate-100" />}
@@ -54,19 +55,44 @@ export function EnlaceTarjeta({ a, de, children = "Ver" }: { a: string; de: stri
   );
 }
 
+/** Cuenta desde cero la primera vez que llega el número; después cambia de una vez. */
+function Cifra({ valor }: { valor: number }) {
+  const [visto, setVisto] = useState(() => (matchMedia("(prefers-reduced-motion: reduce)").matches ? valor : 0));
+  const contado = useRef(false);
+  useEffect(() => {
+    if (contado.current || valor < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVisto(valor);
+      return;
+    }
+    let cuadro = 0;
+    let inicio: number | undefined;
+    const paso = (t: number) => {
+      inicio ??= t;
+      const avance = Math.min(1, (t - inicio) / 500);
+      setVisto(Math.round(valor * (1 - (1 - avance) ** 3)));
+      if (avance < 1) cuadro = requestAnimationFrame(paso);
+      else contado.current = true;
+    };
+    cuadro = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(cuadro);
+  }, [valor]);
+  return <>{visto.toLocaleString("es-CO")}</>;
+}
+
 /** Tarjeta de resumen: título, enlace, cifra grande y, abajo, su distribución. */
-export function TarjetaResumen({ titulo, ayuda, valor, unidad, enlace, children }: { titulo: string; ayuda?: string; valor: ReactNode; unidad?: string; enlace?: { a: string; texto?: string }; children?: ReactNode }) {
+export function TarjetaResumen({ titulo, seccion, className, ayuda, valor, unidad, enlace, children }: { titulo: string; /** Categoría del menú de la que toma ícono y color. */ seccion?: SeccionMenu; className?: string; ayuda?: string; valor: ReactNode; unidad?: string; enlace?: { a: string; texto?: string }; children?: ReactNode }) {
   return (
-    <Tarjeta className="flex flex-col p-4 sm:p-5">
+    <Tarjeta className={cn("flex flex-col p-4 sm:p-5", className)}>
       <div className="flex min-h-10 items-start justify-between gap-2 sm:min-h-7 sm:items-center">
         <div className="flex min-w-0 items-center gap-1">
+          {seccion?.icono && <span className="mr-1 grid size-7 shrink-0 place-items-center rounded-lg max-sm:hidden" style={{ backgroundColor: seccion.fondo, color: seccion.color }}><seccion.icono className="size-4" /></span>}
           <h2 className="text-sm font-medium text-slate-600">{titulo}</h2>
           {ayuda && <Ayuda>{ayuda}</Ayuda>}
         </div>
         {enlace && <EnlaceTarjeta a={enlace.a} de={titulo}>{enlace.texto}</EnlaceTarjeta>}
       </div>
       <p className="my-3 text-3xl font-semibold tabular-nums text-slate-900">
-        {valor}
+        {typeof valor === "number" ? <Cifra valor={valor} /> : valor}
         {unidad && <span className="ml-1.5 text-sm font-normal text-slate-500">{unidad}</span>}
       </p>
       {children && <div className="mt-auto">{children}</div>}
@@ -85,16 +111,20 @@ function escala(max: number, enteros: boolean) {
   return { marcas, tope: marcas[marcas.length - 1] };
 }
 
-function useAncho() {
+function useMedida() {
   const ref = useRef<HTMLDivElement>(null);
   const [ancho, setAncho] = useState(0);
+  const [alto, setAlto] = useState(0);
   useEffect(() => {
     if (!ref.current) return;
-    const o = new ResizeObserver(([r]) => setAncho(Math.round(r.contentRect.width)));
+    const o = new ResizeObserver(([r]) => {
+      setAncho(Math.round(r.contentRect.width));
+      setAlto(Math.round(r.contentRect.height));
+    });
     o.observe(ref.current);
     return () => o.disconnect();
   }, []);
-  return [ref, ancho] as const;
+  return [ref, ancho, alto] as const;
 }
 
 function Globo({ x, ancho, children }: { x: number; ancho: number; children: ReactNode }) {
@@ -107,9 +137,9 @@ interface Punto {
   valor: number | null;
 }
 
-/** Una serie en el tiempo. El valor aparece al pasar el cursor o al tocar. */
-export function GraficoLinea({ nombre, puntos, sufijo = "", enteros = false, alto = 200 }: { nombre: string; puntos: Punto[]; sufijo?: string; enteros?: boolean; alto?: number }) {
-  const [ref, W] = useAncho();
+/** Una serie en el tiempo; ocupa el alto libre de su tarjeta (mínimo 200 px). El valor aparece al pasar el cursor o al tocar. */
+export function GraficoLinea({ nombre, puntos, sufijo = "", enteros = false }: { nombre: string; puntos: Punto[]; sufijo?: string; enteros?: boolean }) {
+  const [ref, W, alto] = useMedida();
   const [activo, setActivo] = useState<number | null>(null);
   const M = { t: 12, r: 12, b: 24, l: 44 };
   const texto = (v: number | null) => (v === null ? "—" : `${v.toLocaleString("es-CO", { maximumFractionDigits: 2 })}${sufijo}`);
@@ -120,6 +150,9 @@ export function GraficoLinea({ nombre, puntos, sufijo = "", enteros = false, alt
   const y = (v: number) => alto - M.b - (v / tope) * (alto - M.t - M.b);
   const cada = Math.max(1, Math.ceil(52 / paso));
   let d = "";
+  // Relleno suave bajo la línea; solo si no hay meses sin dato.
+  const completa = puntos.length > 1 && puntos.every((p) => p.valor !== null);
+  const relleno = useId();
   puntos.forEach((p, i) => {
     if (p.valor !== null) d += `${i > 0 && puntos[i - 1].valor !== null ? "L" : "M"}${x(i)},${y(p.valor)} `;
   });
@@ -129,9 +162,9 @@ export function GraficoLinea({ nombre, puntos, sufijo = "", enteros = false, alt
     setActivo(Math.min(puntos.length - 1, Math.max(0, i)));
   };
   return (
-    <div ref={ref} className="relative" style={{ height: alto }}>
+    <div ref={ref} className="relative min-h-[200px] flex-1">
       {W > 0 && (
-        <svg width={W} height={alto} className="block touch-pan-y" role="img" aria-label={`${nombre}: ${puntos.map((p) => `${p.etiqueta} ${texto(p.valor)}`).join(", ")}`} onPointerMove={ubicar} onPointerDown={ubicar} onPointerLeave={() => setActivo(null)}>
+        <svg width={W} height={alto} className="absolute inset-0 touch-pan-y" role="img" aria-label={`${nombre}: ${puntos.map((p) => `${p.etiqueta} ${texto(p.valor)}`).join(", ")}`} onPointerMove={ubicar} onPointerDown={ubicar} onPointerLeave={() => setActivo(null)}>
           {marcas.map((v) => (
             <g key={v}>
               <line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} className="stroke-gray-100" />
@@ -142,7 +175,13 @@ export function GraficoLinea({ nombre, puntos, sufijo = "", enteros = false, alt
             <text key={p.etiqueta} x={x(i)} y={alto - 6} textAnchor={i === puntos.length - 1 ? "end" : "middle"} className="fill-slate-500 text-[11px]">{p.etiqueta}</text>
           ))}
           {activo !== null && <line x1={x(activo)} x2={x(activo)} y1={M.t} y2={alto - M.b} className="stroke-slate-400" strokeDasharray="3 3" />}
-          <path d={d} fill="none" className="stroke-marca-600" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+          {completa && (
+            <>
+              <defs><linearGradient id={relleno} x1="0" x2="0" y1="0" y2="1"><stop stopColor="#1e56a3" stopOpacity={0.18} /><stop offset="1" stopColor="#1e56a3" stopOpacity={0} /></linearGradient></defs>
+              <path key={`r-${nombre}`} d={`${d}L${x(puntos.length - 1)},${alto - M.b} L${x(0)},${alto - M.b} Z`} fill={`url(#${relleno})`} className="relleno" />
+            </>
+          )}
+          <path key={nombre} d={d} pathLength={completa ? 1 : undefined} fill="none" className={cn("stroke-marca-600", completa && "trazo")} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
           {activo !== null && sel?.valor != null && <circle cx={x(activo)} cy={y(sel.valor)} r={5} className="fill-marca-600 stroke-white" strokeWidth={2} />}
         </svg>
       )}
@@ -153,7 +192,7 @@ export function GraficoLinea({ nombre, puntos, sufijo = "", enteros = false, alt
 
 /** Barras verticales delgadas; con varias partes se apilan de abajo hacia arriba. */
 export function GraficoBarras({ nombre, barras, alto = 200 }: { nombre: string; barras: { etiqueta: string; partes: { valor: number; color: string }[]; cifra: string; detalle: string }[]; alto?: number }) {
-  const [ref, W] = useAncho();
+  const [ref, W] = useMedida();
   const [activo, setActivo] = useState<number | null>(null);
   const totales = barras.map((b) => b.partes.reduce((s, p) => s + p.valor, 0));
   const max = Math.max(1, ...totales);

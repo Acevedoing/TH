@@ -38,7 +38,7 @@ test("en el celular las tablas se muestran como tarjetas, sin desplazamiento lat
 test("el directorio abre el resumen y se cierra sin perder la lista", async ({ page }) => {
   await ingresar(page, "colaboradora");
   await page.goto("/directorio");
-  await page.getByRole("button", { name: /Laura/ }).first().click();
+  await page.getByRole("main").getByRole("button", { name: /Laura/ }).first().click();
   const panel = page.getByRole("dialog", { name: /Resumen de/ });
   await expect(panel).toBeVisible();
   await panel.getByRole("button", { name: "Cerrar" }).click();
@@ -60,4 +60,48 @@ test("un diálogo sobre otro recibe el foco y al cancelarlo se conserva el prime
   await page.keyboard.press("Escape");
   await expect(motivo).toHaveCount(0);
   await expect(ficha).toBeVisible();
+  await expect(ficha.getByRole("button", { name: "Descartar" })).toBeFocused();
+});
+
+test("los filtros de estado muestran su cantidad y filtran la lista", async ({ page }) => {
+  await ingresar(page, "admin");
+  await page.goto("/contratos");
+  const estado = page.getByRole("group", { name: "Estado" });
+  const vigentes = estado.getByRole("button", { name: /^Vigentes \d+$/ });
+  await expect(vigentes).toHaveAttribute("aria-pressed", "true");
+  for (const boton of [vigentes, estado.getByRole("button", { name: /^Todos \d+$/ })]) {
+    await boton.click();
+    await expect(boton).toHaveAttribute("aria-pressed", "true");
+    const cantidad = Number((await boton.innerText()).match(/\d+/)![0]);
+    expect(cantidad).toBeGreaterThan(0);
+    await expect(page.locator("tbody").getByRole("row")).toHaveCount(cantidad);
+  }
+});
+
+test("los accesos de la fila abren el expediente sin abrir el resumen", async ({ page }) => {
+  await ingresar(page, "admin");
+  await page.goto("/colaboradores");
+  await page.getByRole("link", { name: /^Expediente de Laura/ }).click();
+  await expect(page).toHaveURL(/\/colaboradores\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("una búsqueda sin resultados ofrece limpiar los filtros", async ({ page }) => {
+  await ingresar(page, "admin");
+  await page.goto("/colaboradores");
+  const buscar = page.getByLabel("Buscar colaboradores");
+  await buscar.fill("zzzz");
+  await expect(page.getByText("Sin resultados")).toBeVisible();
+  await page.getByRole("button", { name: "Limpiar filtros" }).click();
+  await expect(buscar).toHaveValue("");
+  await expect(page.getByRole("row").filter({ hasText: "Laura" }).first()).toBeVisible();
+});
+
+test("una lista vacía invita a crear el primer registro", async ({ page }) => {
+  await ingresar(page, "admin");
+  await page.route(/\/api\/v1\/contratos(\?|$)/, (r) => r.fulfill({ json: [] }));
+  await page.goto("/contratos");
+  await expect(page.getByText("Sin contratos")).toBeVisible();
+  await page.getByRole("button", { name: "Crear contrato" }).click();
+  await expect(page.getByRole("dialog", { name: "Nuevo contrato" })).toBeVisible();
 });

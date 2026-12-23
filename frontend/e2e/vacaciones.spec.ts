@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ingresar, lunesEnSemanas, sumarDias } from "./util";
+import { ingresar, lunesEnSemanas, sumarDias, salir } from "./util";
 
 test("la colaboradora solicita vacaciones y Talento Humano las aprueba desde «Mis pendientes»", async ({ page }) => {
   const desde = lunesEnSemanas(6);
@@ -14,7 +14,7 @@ test("la colaboradora solicita vacaciones y Talento Humano las aprueba desde «M
   await dialogo.getByRole("button", { name: "Registrar" }).click();
   await expect(dialogo).toBeHidden();
   await expect(page.getByText("Viaje familiar").or(page.getByText("Pendiente").first())).toBeVisible();
-  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await salir(page);
 
   await ingresar(page, "admin");
   await page.goto("/pendientes");

@@ -127,7 +127,7 @@ export function Encuestas() {
                   cargando={aplicaciones.isLoading}
                   clave={(a) => a.id}
                   alSeleccionar={(a) => navegar(`/encuestas/aplicaciones/${a.id}`)}
-                  vacio="Sin lanzamientos"
+                  vacio="Sin lanzamientos" ilustracion="grafico"
                   columnas={[
                     { titulo: "Encuesta", celda: (a) => (<><p className="font-medium">{a.encuesta_nombre}</p><p className="text-xs text-slate-500">{a.tipo ? TIPOS[a.tipo] : ""}</p></>) },
                     { titulo: "Periodo", celda: (a) => `${fecha(a.desde)} – ${fecha(a.hasta)}` },
@@ -148,7 +148,7 @@ export function Encuestas() {
                   filas={encuestas.data}
                   cargando={encuestas.isLoading}
                   clave={(e) => e.id}
-                  vacio="Sin encuestas"
+                  vacio="Sin encuestas" ilustracion="grafico" accion={<Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}>Crear encuesta</Boton>}
                   columnas={[
                     { titulo: "Encuesta", celda: (e) => <span className="font-medium">{e.nombre}</span> },
                     { titulo: "Tipo", celda: (e) => TIPOS[e.tipo] },

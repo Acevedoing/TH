@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { AddRegular, LockClosedRegular } from "@fluentui/react-icons";
+import { AddRegular } from "@fluentui/react-icons";
 import { useState } from "react";
-import { AlertaError, AreaTexto, Aviso, Boton, Campo, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Campo, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -87,7 +87,7 @@ export function Convivencia() {
             )}
           </Tarjeta>
         ))}
-        {casos.data?.length === 0 && <Tarjeta className="flex items-center gap-2 p-5 text-sm text-slate-600"><LockClosedRegular className="size-4" /> Sin casos</Tarjeta>}
+        {casos.data?.length === 0 && <Tarjeta><Vacio ilustracion="escudo">Sin casos</Vacio></Tarjeta>}
       </div>
       <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Radicar caso" ancho="2xl">
         <div className="space-y-3">

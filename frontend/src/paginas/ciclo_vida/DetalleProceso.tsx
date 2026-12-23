@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AddRegular, ArrowLeftRegular, BoxRegular, CheckmarkCircleRegular, CircleRegular, KeyRegular, SubtractCircleRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { AlertaError, AreaTexto, Aviso, Boton, Cargando, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { cn, contar, cop, etiqueta, fecha, fechaHora, hoyISO } from "@/lib/formato";
@@ -214,7 +214,7 @@ export function DetalleProceso() {
                   </div>
                   <Insignia tono={e.respondida ? "exito" : "neutro"}>{e.respondida ? "Respondida" : "Sin responder"}</Insignia>
                 </div>
-              )) : <p className="p-3 text-sm text-slate-500">Sin encuestas</p>}
+              )) : <Vacio ilustracion="mensaje" compacto>Sin encuestas</Vacio>}
             </Tarjeta>
           </section>
         </div>
@@ -229,7 +229,7 @@ export function DetalleProceso() {
           <Tabla
             filas={p.activos}
             clave={(a) => a.id}
-            vacio="Sin activos"
+            vacio="Sin activos" ilustracion="documento" compacto
             columnas={[
               { titulo: "Activo", celda: (a) => <><p>{a.descripcion}</p><p className="text-xs text-slate-500">{TIPOS_ACTIVO[a.tipo]}{a.serial && ` · ${a.serial}`}</p></> },
               { titulo: "Entregado", celda: (a) => fecha(a.entregado_el) },
@@ -245,7 +245,7 @@ export function DetalleProceso() {
           <Tabla
             filas={p.accesos}
             clave={(a) => a.id}
-            vacio="Sin accesos"
+            vacio="Sin accesos" ilustracion="escudo" compacto
             columnas={[
               { titulo: "Sistema", celda: (a) => <><p>{a.sistema}</p>{a.usuario && <p className="font-mono text-xs text-slate-500">{a.usuario}</p>}</> },
               { titulo: "Otorgado", celda: (a) => fecha(a.otorgado_el) },

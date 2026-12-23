@@ -3,9 +3,10 @@ import { AddRegular, CheckmarkCircleRegular, ChevronDownRegular, MegaphoneRegula
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { confirmar } from "@/components/Dialogos";
-import { AlertaError, AreaTexto, Boton, Campo, Cargando, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Boton, Campo, Cargando, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Plegable, Seleccion, Tabla, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { nombrePor, useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
+import { useAbrirNuevo } from "@/lib/abrirNuevo";
 import { useEmpresa } from "@/lib/empresa";
 import { cn, fecha, fechaHora } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
@@ -48,7 +49,7 @@ function ComunicadoLector({ c }: { c: Comunicado }) {
         </span>
         <ChevronDownRegular className={cn("size-4 shrink-0 text-slate-500 transition-transform", abierto && "rotate-180")} />
       </button>
-      {abierto && (
+      <Plegable abierto={abierto}>
         <div className="border-t border-slate-100 px-4 pb-4 pt-3 sm:pl-12">
           <p className="whitespace-pre-line text-sm text-slate-700">{c.cuerpo}</p>
           {c.requiere_confirmacion && (
@@ -64,7 +65,7 @@ function ComunicadoLector({ c }: { c: Comunicado }) {
             </div>
           )}
         </div>
-      )}
+      </Plegable>
     </Tarjeta>
   );
 }
@@ -73,7 +74,7 @@ function MisComunicados() {
   const lista = useQuery({ queryKey: ["comunicados-mios"], queryFn: () => api<Comunicado[]>("/cultura/comunicados/mios") });
   if (lista.isLoading) return <Cargando />;
   if (lista.error) return <AlertaError error={lista.error} />;
-  if (!lista.data!.length) return <Tarjeta className="p-6 text-center text-sm text-slate-500">Sin comunicados</Tarjeta>;
+  if (!lista.data!.length) return <Tarjeta><Vacio ilustracion="mensaje">Sin comunicados</Vacio></Tarjeta>;
   return <div className="space-y-2">{lista.data!.map((c) => <ComunicadoLector key={c.id} c={c} />)}</div>;
 }
 
@@ -122,7 +123,7 @@ function Pendientes({ id }: { id: string }) {
 function Gestion() {
   const { empresa } = useEmpresa();
   const { areas, sedes } = useCatalogoOrganizacion(empresa?.id);
-  const [nuevo, setNuevo] = useState(false);
+  const [nuevo, setNuevo] = useAbrirNuevo();
   const [detalle, setDetalle] = useState<Comunicado | null>(null);
   const lista = useQuery({ queryKey: ["comunicados", empresa?.id], queryFn: () => api<Comunicado[]>("/cultura/comunicados", { query: { empresa_id: empresa!.id } }), enabled: !!empresa });
   const retirar = useAccion((id: string) => api(`/cultura/comunicados/${id}`, { method: "DELETE" }), { exito: "Comunicado retirado", invalidar: [["comunicados"], ["comunicados-mios"]] });
@@ -134,7 +135,7 @@ function Gestion() {
           filas={lista.data}
           cargando={lista.isLoading}
           clave={(c) => c.id}
-          vacio="Sin comunicados"
+          vacio="Sin comunicados" ilustracion="mensaje" accion={<Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Crear comunicado</Boton>}
           columnas={[
             { titulo: "Comunicado", celda: (c) => <span><span className="font-medium">{c.titulo}</span><span className="block text-xs text-slate-500">{CATEGORIAS[c.categoria].titulo} · {fecha(c.publicado_el)}</span></span> },
             { titulo: "Audiencia", celda: (c) => [c.area_id && nombrePor(areas, c.area_id, "nombre"), c.sede_id && nombrePor(sedes, c.sede_id, "nombre")].filter(Boolean).join(" · ") || "Toda la empresa" },
@@ -152,7 +153,7 @@ function Gestion() {
                 );
               },
             },
-            { titulo: "", className: "text-right", celda: (c) => <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar «${c.titulo}»?`, mensaje: "Las lecturas se conservan.", accion: "Retirar", peligro: true }).then((ok) => ok && retirar.mutate(c.id))}>Retirar</Boton> },
+            { titulo: "", className: "text-right", revelar: true, celda: (c) => <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar «${c.titulo}»?`, mensaje: "Las lecturas se conservan.", accion: "Retirar", peligro: true }).then((ok) => ok && retirar.mutate(c.id))}>Retirar</Boton> },
           ]}
         />
       </Tarjeta>

@@ -1,6 +1,7 @@
 import { Button, makeStyles, Popover, PopoverSurface, PopoverTrigger, tokens } from "@fluentui/react-components";
 import { QuestionCircleRegular } from "@fluentui/react-icons";
 import type { ReactNode } from "react";
+import { movimientoGlobo } from "./movimiento";
 
 const useEstilos = makeStyles({
   boton: { minWidth: "24px", width: "24px", height: "24px", padding: "0", color: tokens.colorNeutralForeground3, flexShrink: 0 },
@@ -11,7 +12,7 @@ const useEstilos = makeStyles({
 export function Ayuda({ children }: { children: ReactNode }) {
   const e = useEstilos();
   return (
-    <Popover withArrow openOnHover mouseLeaveDelay={150} positioning="above" size="small">
+    <Popover withArrow openOnHover mouseLeaveDelay={150} positioning="above" size="small" surfaceMotion={movimientoGlobo}>
       <PopoverTrigger disableButtonEnhancement>
         <Button type="button" appearance="transparent" size="small" className={e.boton} icon={<QuestionCircleRegular fontSize={16} />} aria-label="Ayuda" />
       </PopoverTrigger>

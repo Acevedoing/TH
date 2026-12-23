@@ -43,11 +43,11 @@ function Expedir({ colaboradorId, alCerrar }: { colaboradorId: string; alCerrar:
 }
 
 /** Botón que abre el diálogo para expedir el certificado laboral (autoservicio o Talento Humano). */
-export function BotonCertificadoLaboral({ colaboradorId, variante = "secundario", className }: { colaboradorId: string; variante?: "primario" | "secundario"; className?: string }) {
+export function BotonCertificadoLaboral({ colaboradorId, variante = "secundario", className, texto = "Certificado laboral" }: { colaboradorId: string; texto?: string; variante?: "primario" | "secundario"; className?: string }) {
   const [abierto, setAbierto] = useState(false);
   return (
     <>
-      <Boton variante={variante} className={className} onClick={() => setAbierto(true)}><DocumentArrowDownRegular className="size-4" /> Certificado laboral</Boton>
+      <Boton variante={variante} className={className} onClick={() => setAbierto(true)}><DocumentArrowDownRegular className="size-4" /> {texto}</Boton>
       <Dialogo abierto={abierto} alCambiar={setAbierto} titulo="Certificado laboral">
         {abierto && <Expedir colaboradorId={colaboradorId} alCerrar={() => setAbierto(false)} />}
       </Dialogo>
@@ -69,7 +69,7 @@ export function CertificadosLaborales({ colaboradorId }: { colaboradorId: string
         filas={lista.data}
         cargando={lista.isLoading}
         clave={(c) => c.id}
-        vacio="Sin certificados"
+        vacio="Sin certificados" ilustracion="documento" compacto
         columnas={[
           { titulo: "Expedido", celda: (c) => fecha(c.emitido_el) },
           { titulo: "Dirigido a", celda: (c) => c.dirigido_a },

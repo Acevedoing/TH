@@ -145,7 +145,7 @@ export function Parametros() {
                   filas={vigentes.data}
                   cargando={vigentes.isLoading}
                   clave={(p) => p.id}
-                  vacio="Sin parámetros vigentes"
+                  vacio="Sin parámetros vigentes" ilustracion="escudo"
                   columnas={[
                     { titulo: "Código", celda: (p) => <span className="break-all font-mono text-xs md:whitespace-nowrap">{p.codigo}</span> },
                     { titulo: "Valor", celda: (p) => <span className="font-semibold">{valorParametro(p)}</span> },
@@ -223,7 +223,7 @@ export function Parametros() {
                   filas={festivos.data}
                   cargando={festivos.isLoading}
                   clave={(f) => f.fecha}
-                  vacio="Sin festivos"
+                  vacio="Sin festivos" ilustracion="calendario"
                   columnas={[
                     { titulo: "Festivo", celda: (f) => <span className="font-medium">{f.nombre}</span> },
                     { titulo: "Fecha", celda: (f) => fecha(f.fecha) },

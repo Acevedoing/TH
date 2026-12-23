@@ -2,9 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { AddRegular, DocumentMultipleRegular, SearchRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Boton, Dialogo, EncabezadoPagina, Entrada, Insignia, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { CeldaPersona } from "@/components/Iniciales";
+import { Boton, Dialogo, EncabezadoPagina, Entrada, Filtro, Insignia, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { nombrePor, useCatalogoOrganizacion } from "@/lib/consultas";
+import { useAbrirNuevo } from "@/lib/abrirNuevo";
 import { useEmpresa } from "@/lib/empresa";
 import { cop, ETIQUETAS, etiqueta, fecha } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
@@ -20,15 +22,18 @@ export function Contratos() {
   const [estado, setEstado] = useState("vigente");
   const [tipo, setTipo] = useState("");
   const [buscar, setBuscar] = useState("");
-  const [nuevo, setNuevo] = useState(false);
+  const [nuevo, setNuevo] = useAbrirNuevo();
   const [lote, setLote] = useState(false);
 
   const contratos = useQuery({
-    queryKey: ["contratos", estado, tipo],
-    queryFn: () => api<Contrato[]>("/contratos", { query: { estado, tipo } }),
+    queryKey: ["contratos", "", tipo],
+    queryFn: () => api<Contrato[]>("/contratos", { query: { tipo } }),
   });
   const texto = buscar.trim().toLowerCase();
-  const filas = contratos.data?.filter((k) => (!empresa || k.empresa_id === empresa.id) && (!texto || `${k.colaborador_nombre ?? ""} ${k.numero}`.toLowerCase().includes(texto)));
+  // Se piden de todos los estados para mostrar la cantidad de cada uno.
+  const visibles = contratos.data?.filter((k) => (!empresa || k.empresa_id === empresa.id) && (!texto || `${k.colaborador_nombre ?? ""} ${k.numero}`.toLowerCase().includes(texto)));
+  const filas = visibles?.filter((k) => !estado || k.estado === estado);
+  const cuantos = (e: string) => visibles?.filter((k) => k.estado === e).length;
 
   return (
     <>
@@ -46,26 +51,25 @@ export function Contratos() {
       <Tarjeta>
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-3">
           <Entrada className="max-w-xs!" antes={<SearchRegular />} placeholder="Nombre o número de contrato" value={buscar} onChange={(e) => setBuscar(e.target.value)} aria-label="Buscar contratos" />
-          <Seleccion className="w-40!" value={estado} onChange={(e) => setEstado(e.target.value)} aria-label="Estado">
-            <option value="">Todos</option>
-            <option value="vigente">Vigentes</option>
-            <option value="terminado">Terminados</option>
-            <option value="anulado">Anulados</option>
-          </Seleccion>
+          <Filtro etiqueta="Estado" valor={estado} alCambiar={setEstado} opciones={[{ valor: "", etiqueta: "Todos", cantidad: visibles?.length }, { valor: "vigente", etiqueta: "Vigentes", cantidad: cuantos("vigente") }, { valor: "terminado", etiqueta: "Terminados", cantidad: cuantos("terminado") }, { valor: "anulado", etiqueta: "Anulados", cantidad: cuantos("anulado") }]} />
           <Seleccion className="w-48!" value={tipo} onChange={(e) => setTipo(e.target.value)} aria-label="Tipo">
             <option value="">Todos los tipos</option>
             {TIPOS_CONTRATO.map((t) => <option key={t} value={t}>{ETIQUETAS[t]}</option>)}
           </Seleccion>
-          <span className="ml-auto text-xs text-slate-500">{filas?.length ?? 0} {filas?.length === 1 ? "contrato" : "contratos"}</span>
         </div>
         <Tabla
           filas={filas}
+          vacio={contratos.data?.length || tipo ? "Sin resultados" : "Sin contratos"}
+          ilustracion={contratos.data?.length || tipo ? "lupa" : "documento"}
+          accion={contratos.data?.length || tipo
+            ? <Boton tamano="sm" variante="secundario" onClick={() => { setBuscar(""); setTipo(""); setEstado(""); }}>Limpiar filtros</Boton>
+            : puede("contratos:gestionar", "empresa") && <Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Crear contrato</Boton>}
           cargando={contratos.isLoading}
           clave={(k) => k.id}
           alSeleccionar={(k) => navegar(`/contratos/${k.id}`)}
           columnas={[
-            { titulo: "Colaborador", celda: (k) => (<><p className="font-medium">{k.colaborador_nombre ?? "—"}</p><p className="text-xs whitespace-nowrap text-slate-500">{k.numero}</p></>) },
-            { titulo: "Tipo", celda: (k) => etiqueta(k.tipo) },
+            { titulo: "Colaborador", celda: (k) => <CeldaPersona nombre={k.colaborador_nombre} detalle={k.numero} /> },
+            { titulo: "Tipo", className: "md:whitespace-nowrap", celda: (k) => etiqueta(k.tipo) },
             { titulo: "Cargo", celda: (k) => nombrePor(cargos, k.cargo_id, "nombre") },
             { titulo: "Inicio", celda: (k) => fecha(k.fecha_inicio) },
             { titulo: "Vence", celda: (k) => fecha(k.terminacion?.fecha ?? k.fecha_fin_vigente) },

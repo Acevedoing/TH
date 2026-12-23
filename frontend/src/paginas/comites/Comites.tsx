@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { AddRegular, LockClosedRegular, VoteRegular } from "@fluentui/react-icons";
 import { useState } from "react";
+import { CeldaPersona } from "@/components/Iniciales";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
-import { AlertaError, AreaTexto, Aviso, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -167,7 +168,7 @@ function Reuniones({ comite }: { comite: Comite }) {
           )}
         </details>
       ))}
-      {lista.data?.length === 0 && <p className="text-sm text-slate-500">Sin reuniones</p>}
+      {lista.data?.length === 0 && <Vacio ilustracion="calendario" compacto>Sin reuniones</Vacio>}
       <Dialogo abierto={nueva} alCambiar={setNueva} titulo={`Reunión — ${comite.nombre}`} ancho="3xl"><NuevaReunion comite={comite} alCerrar={() => setNueva(false)} /></Dialogo>
     </div>
   );
@@ -185,13 +186,13 @@ function TarjetaComite({ comite }: { comite: Comite }) {
       <Tabla
         filas={comite.miembros.filter((m) => !m.hasta)}
         clave={(m) => m.id}
-        vacio="Sin miembros"
+        vacio="Sin miembros" ilustracion="personas" accion={gestiona && <Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Agregar miembro</Boton>} compacto
         columnas={[
-          { titulo: "Miembro", celda: (m) => <><span className="font-medium">{m.colaborador_nombre}</span>{m.cargo_comite && <span className="text-xs text-slate-500"> · {etiqueta(m.cargo_comite)}</span>}</> },
+          { titulo: "Miembro", celda: (m) => <CeldaPersona nombre={m.colaborador_nombre} detalle={m.cargo_comite && etiqueta(m.cargo_comite)} /> },
           { titulo: "Representa a", celda: (m) => (m.representacion === "empleador" ? "Empleador" : "Trabajadores") },
           { titulo: "Calidad", celda: (m) => (m.calidad === "principal" ? "Principal" : "Suplente") },
           { titulo: "Desde", celda: (m) => fecha(m.desde) },
-          { titulo: "", celda: (m) => gestiona && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar a ${m.colaborador_nombre} del comité?`, peligro: true }).then((ok) => ok && retirar.mutate(m.id))}>Retirar</Boton> },
+          { titulo: "", revelar: true, celda: (m) => gestiona && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: `¿Retirar a ${m.colaborador_nombre} del comité?`, peligro: true }).then((ok) => ok && retirar.mutate(m.id))}>Retirar</Boton> },
         ]}
       />
       {gestiona && <Boton className="mt-2!" tamano="sm" variante="secundario" onClick={() => setNuevo(true)}><AddRegular className="size-4" /> Agregar miembro</Boton>}
@@ -239,7 +240,7 @@ export function Comites() {
       />
       <div className="space-y-4">
         {lista.data?.map((c) => <TarjetaComite key={c.id} comite={c} />)}
-        {lista.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">Sin comités</Tarjeta>}
+        {lista.data?.length === 0 && <Tarjeta><Vacio ilustracion="personas" accion={puede("comites:gestionar", "empresa") && <Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Crear comité</Boton>}>Sin comités</Vacio></Tarjeta>}
       </div>
       <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo comité" ancho="xl"><NuevoComite alCerrar={() => setNuevo(false)} /></Dialogo>
     </>
@@ -274,7 +275,7 @@ export function Votaciones() {
           </Tarjeta>
         ))}
       </div>
-      {mias.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">Sin votaciones abiertas</Tarjeta>}
+      {mias.data?.length === 0 && <Tarjeta><Vacio ilustracion="alDia">Sin votaciones abiertas</Vacio></Tarjeta>}
       <Dialogo abierto={!!eleccion} alCambiar={() => setEleccion(null)} titulo={eleccion?.comite_nombre ?? ""} descripcion="Voto secreto. No se puede cambiar.">
         <div className="space-y-1.5" role="radiogroup" aria-label="Candidatos">
           {eleccion?.candidatos.map((c) => <Opcion key={c.id} texto={c.colaborador_nombre} elegida={voto === c.id} alElegir={() => setVoto(c.id)} />)}

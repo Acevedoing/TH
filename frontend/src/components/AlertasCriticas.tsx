@@ -109,7 +109,7 @@ export function AlertasCriticas({ contratos, cuota }: { contratos?: AlertaVencim
 
   if (!alertas.length) return null;
   return (
-    <section aria-label="Alertas críticas" className="mb-4 flex flex-wrap gap-2">
+    <section aria-label="Alertas críticas" className="mt-4 flex flex-wrap gap-2 text-slate-900">
       {alertas.map((a) => {
         const grave = a.intencion === "error";
         const Icono = grave ? ErrorCircleRegular : WarningRegular;

@@ -189,7 +189,7 @@ export function Plantillas() {
                   filas={plantillas.data}
                   cargando={plantillas.isLoading}
                   clave={(p) => p.id}
-                  vacio="Sin plantillas"
+                  vacio="Sin plantillas" ilustracion="documento"
                   columnas={[
                     { titulo: "Plantilla", celda: (p) => (<><p className="font-medium">{p.nombre}</p><p className="text-xs text-slate-500">{p.nombre_original}</p></>) },
                     { titulo: "Documento", celda: (p) => <Insignia>{CLASES[p.clase]}</Insignia> },

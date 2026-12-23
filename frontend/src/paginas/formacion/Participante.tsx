@@ -19,7 +19,7 @@ export function TablaCertificados({ filas, cargando }: { filas?: Certificado[]; 
       filas={filas}
       cargando={cargando}
       clave={(c) => c.id}
-      vacio="Sin certificados"
+      vacio="Sin certificados" ilustracion="documento"
       columnas={[
         { titulo: "Curso", celda: (c) => (<><p className="font-medium">{c.curso_nombre}</p><p className="text-xs text-slate-500">{c.origen === "externo" ? c.emisor_externo : "Interno"}</p></>) },
         { titulo: "Expedido", celda: (c) => fecha(c.emitido_el) },
@@ -48,7 +48,7 @@ export function FormacionColaborador({ colaboradorId }: { colaboradorId: string 
           filas={cumplimiento.data}
           cargando={cumplimiento.isLoading}
           clave={(d) => d.curso_id}
-          vacio="Sin formación obligatoria"
+          vacio="Sin formación obligatoria" ilustracion="alDia"
           columnas={[
             { titulo: "Curso", celda: (d) => d.curso_nombre },
             { titulo: "Estado", celda: (d) => <Semaforo estado={d.estado} /> },
@@ -78,7 +78,7 @@ export function MiFormacion() {
           filas={sesiones.data}
           cargando={sesiones.isLoading}
           clave={(m) => m.sesion.id}
-          vacio="Sin sesiones"
+          vacio="Sin sesiones" ilustracion="calendario"
           columnas={[
             { titulo: "Curso", celda: (m) => <span className="font-medium">{m.sesion.curso_nombre}</span> },
             { titulo: "Cuándo y dónde", celda: (m) => (<><p>{horaBogota(m.sesion.inicio)}</p><p className="text-xs text-slate-500">{m.sesion.lugar}</p></>) },

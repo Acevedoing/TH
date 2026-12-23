@@ -18,7 +18,7 @@ export const CATEGORIAS: Record<CategoriaCurso, string> = {
   certificacion_critica: "Certificación crítica",
 };
 
-const SEMAFORO: Record<CumplimientoItem["estado"], { texto: string; tono: "exito" | "aviso" | "peligro" | "neutro" | "info" }> = {
+export const SEMAFORO: Record<CumplimientoItem["estado"], { texto: string; tono: "exito" | "aviso" | "peligro" | "neutro" | "info" }> = {
   vigente: { texto: "Vigente", tono: "exito" },
   por_vencer: { texto: "Por vencer", tono: "aviso" },
   vencido: { texto: "Vencido", tono: "peligro" },

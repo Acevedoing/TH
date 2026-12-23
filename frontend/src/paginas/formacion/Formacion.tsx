@@ -2,14 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { AddRegular, DeleteRegular, EditRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { CeldaPersona } from "@/components/Iniciales";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
-import { AlertaError, AreaTexto, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Boton, Campo, COLOR_TONO, Dialogo, EncabezadoPagina, Entrada, Filtro, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { nombrePor, useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
-import { cn, etiqueta, fecha, numero } from "@/lib/formato";
+import { etiqueta, fecha, numero } from "@/lib/formato";
 import type { CategoriaCurso, CumplimientoItem, Curso, Pregunta, Requisito, SesionFormacion } from "@/lib/tipos";
-import { aIsoBogota, CATEGORIAS, horaBogota, Semaforo } from "./comun";
+import { SEMAFORO, aIsoBogota, CATEGORIAS, horaBogota, Semaforo } from "./comun";
 
 // ---------- cursos ----------
 
@@ -111,8 +112,9 @@ function Cursos({ cursos }: { cursos: Curso[] | undefined }) {
       <div className="flex justify-end border-b border-slate-100 p-3"><Boton tamano="sm" onClick={() => setEditando("nuevo")}><AddRegular /> Nuevo curso</Boton></div>
       <Tabla
         filas={cursos}
+        cargando={!cursos}
         clave={(c) => c.id}
-        vacio="Sin cursos"
+        vacio="Sin cursos" ilustracion="documento" accion={<Boton tamano="sm" variante="secundario" onClick={() => setEditando("nuevo")}>Crear curso</Boton>}
         columnas={[
           { titulo: "Curso", celda: (c) => (<><p className="font-medium">{c.nombre}</p><p className="font-mono text-xs text-slate-500">{c.codigo}</p></>) },
           { titulo: "Categoría", celda: (c) => <Insignia tono={c.categoria === "certificacion_critica" ? "aviso" : "neutro"}>{CATEGORIAS[c.categoria]}</Insignia> },
@@ -152,7 +154,7 @@ function Matriz({ cursos }: { cursos: Curso[] | undefined }) {
         filas={requisitos.data?.slice().sort((a, b) => nombrePor(cargos, a.cargo_id, "nombre").localeCompare(nombrePor(cargos, b.cargo_id, "nombre")))}
         cargando={requisitos.isLoading}
         clave={(r) => r.id}
-        vacio="Matriz vacía"
+        vacio="Matriz vacía" ilustracion="documento"
         columnas={[
           { titulo: "Cargo", celda: (r) => <span className="font-medium">{nombrePor(cargos, r.cargo_id, "nombre")}</span> },
           { titulo: "Curso", celda: (r) => r.curso_nombre },
@@ -206,7 +208,7 @@ function Sesiones({ cursos }: { cursos: Curso[] | undefined }) {
         cargando={sesiones.isLoading}
         clave={(s) => s.id}
         alSeleccionar={(s) => navegar(`/formacion/sesiones/${s.id}`)}
-        vacio="Sin sesiones"
+        vacio="Sin sesiones" ilustracion="calendario" accion={!!cursos?.length && <Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}>Programar sesión</Boton>}
         columnas={[
           { titulo: "Curso", celda: (s) => <span className="font-medium">{s.curso_nombre}</span> },
           { titulo: "Inicio", celda: (s) => horaBogota(s.inicio) },
@@ -226,7 +228,7 @@ function Sesiones({ cursos }: { cursos: Curso[] | undefined }) {
 
 function Cumplimiento({ cursos }: { cursos: Curso[] | undefined }) {
   const { empresa } = useEmpresa();
-  const [estado, setEstado] = useState("");
+  const [estado, setEstado] = useState<CumplimientoItem["estado"] | "">("");
   const [externo, setExterno] = useState(false);
   const [f, setF] = useState({ colaborador_id: "", curso_id: "", emitido_el: "", vence_el: "", emisor_externo: "" });
   const datos = useQuery({ queryKey: ["cumplimiento", empresa?.id], queryFn: () => api<CumplimientoItem[]>("/formacion/cumplimiento", { query: { empresa_id: empresa!.id } }), enabled: !!empresa });
@@ -235,16 +237,17 @@ function Cumplimiento({ cursos }: { cursos: Curso[] | undefined }) {
     invalidar: [["cumplimiento"]],
   });
   const filas = datos.data?.filter((d) => !estado || d.estado === estado);
-  const conteo = (e: string) => datos.data?.filter((d) => d.estado === e).length ?? 0;
+  const conteo = (e: string) => datos.data?.filter((d) => d.estado === e).length;
 
   return (
     <Tarjeta>
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3">
-        {(["vencido", "atrasado", "por_vencer", "pendiente", "vigente"] as const).map((e) => (
-          <button key={e} type="button" aria-pressed={estado === e} title="Filtrar por este estado" onClick={() => setEstado(estado === e ? "" : e)} className={cn("rounded-full py-1 pl-1 pr-2 hover:bg-slate-50", estado === e && "bg-marca-50 ring-2 ring-marca-600")}>
-            <Semaforo estado={e} /> <span className="text-xs tabular-nums text-slate-600">{conteo(e)}</span>
-          </button>
-        ))}
+        <Filtro
+          etiqueta="Estado"
+          valor={estado}
+          alCambiar={setEstado}
+          opciones={[{ valor: "", etiqueta: "Todos", cantidad: datos.data?.length }, ...(["vencido", "atrasado", "por_vencer", "pendiente", "vigente"] as const).map((e) => ({ valor: e, etiqueta: SEMAFORO[e].texto, cantidad: conteo(e), color: COLOR_TONO[SEMAFORO[e].tono] }))]}
+        />
         <Boton tamano="sm" variante="secundario" className="ml-auto!" onClick={() => setExterno(true)}><AddRegular /> Certificado externo</Boton>
       </div>
       <Tabla
@@ -252,8 +255,10 @@ function Cumplimiento({ cursos }: { cursos: Curso[] | undefined }) {
         cargando={datos.isLoading}
         clave={(d) => `${d.colaborador_id}-${d.curso_id}`}
         vacio={estado ? "Sin resultados" : "Sin requisitos"}
+        ilustracion={estado ? "lupa" : "documento"}
+        accion={estado && <Boton tamano="sm" variante="secundario" onClick={() => setEstado("")}>Ver todos</Boton>}
         columnas={[
-          { titulo: "Colaborador", celda: (d) => (<><p className="font-medium">{d.colaborador_nombre}</p><p className="text-xs text-slate-500">{d.cargo}</p></>) },
+          { titulo: "Colaborador", celda: (d) => <CeldaPersona apellidosPrimero nombre={d.colaborador_nombre} detalle={d.cargo} /> },
           { titulo: "Curso", celda: (d) => (<><p>{d.curso_nombre}</p>{d.categoria === "certificacion_critica" && <Insignia tono="aviso">Crítica</Insignia>}</>) },
           { titulo: "Estado", celda: (d) => <Semaforo estado={d.estado} /> },
           { titulo: "Vence / límite", celda: (d) => fecha(d.vence_el ?? d.fecha_limite) },

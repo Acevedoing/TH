@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertaError, AreaTexto, Aviso, Boton, Cargando, Dialogo, EncabezadoPagina, Escala, Insignia, PieFormulario, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Cargando, Dialogo, EncabezadoPagina, Escala, Insignia, PieFormulario, Tabla, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { fecha } from "@/lib/formato";
@@ -67,7 +67,7 @@ export function MisEvaluaciones() {
             </Tarjeta>
           ))}
         </div>
-      ) : <Tarjeta className="mb-6 p-5 text-sm text-slate-600">Sin evaluaciones pendientes</Tarjeta>}
+      ) : <Tarjeta className="mb-6"><Vacio ilustracion="alDia">Sin evaluaciones pendientes</Vacio></Tarjeta>}
 
       {(aCargo.data?.length ?? 0) > 0 && (
         <>
@@ -94,7 +94,7 @@ export function MisEvaluaciones() {
           filas={resultados.data}
           cargando={resultados.isLoading}
           clave={(e) => e.id}
-          vacio="Sin resultados"
+          vacio="Sin resultados" ilustracion="grafico" compacto
           alSeleccionar={(e) => navegar(`/desempeno/evaluaciones/${e.id}`)}
           columnas={[
             { titulo: "Ciclo", celda: (e) => e.ciclo_nombre },

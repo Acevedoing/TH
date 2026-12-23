@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { CeldaPersona } from "@/components/Iniciales";
 import { Ayuda, Campo, EncabezadoPagina, Entrada, Insignia, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { conFechas, fecha, hoyISO } from "@/lib/formato";
@@ -44,9 +45,9 @@ export function Vencimientos() {
           cargando={alertas.isLoading}
           clave={(a) => a.contrato_id}
           alSeleccionar={(a) => navegar(`/contratos/${a.contrato_id}`)}
-          vacio="Sin vencimientos"
+          vacio="Sin vencimientos" ilustracion="calendario"
           columnas={[
-            { titulo: "Colaborador", celda: (a) => (<><p className="font-medium">{a.colaborador_nombre ?? "—"}</p><p className="text-xs whitespace-nowrap text-slate-500">{a.numero}</p></>) },
+            { titulo: "Colaborador", celda: (a) => <CeldaPersona nombre={a.colaborador_nombre} detalle={a.numero} /> },
             { titulo: "Vence", celda: (a) => (<><p>{fecha(a.fecha_fin_vigente)}</p><p className="text-xs text-slate-500">{a.dias_para_vencer >= 0 ? `en ${a.dias_para_vencer} días` : `hace ${-a.dias_para_vencer} días`}</p></>) },
             { titulo: "Límite de preaviso", celda: (a) => fecha(a.fecha_limite_preaviso) },
             { titulo: "Prórrogas", className: "text-center", celda: (a) => a.prorrogas_realizadas },

@@ -31,6 +31,12 @@ export function fecha(valor: string | null | undefined) {
   return `${d}\u00a0${MESES_CORTOS[m - 1]}\u00a0${a}`;
 }
 
+/** Día de hoy en Colombia: «Miércoles, 23 de diciembre». */
+export function hoyLargo() {
+  const texto = new Date().toLocaleDateString("es-CO", { timeZone: "America/Bogota", weekday: "long", day: "numeric", month: "long" });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 export function fechaHora(valor: string | null | undefined) {
   if (!valor) return "—";
   // Siempre en hora de Colombia, aunque el equipo tenga otra zona.

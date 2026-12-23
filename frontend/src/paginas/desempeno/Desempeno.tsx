@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { AddRegular, ChevronDownRegular, DeleteRegular, RocketRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertaError, Aviso, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { CeldaPersona } from "@/components/Iniciales";
+import { AlertaError, Aviso, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -56,7 +57,7 @@ function DetalleCiclo({ ciclo }: { ciclo: CicloDesempeno }) {
       filas={evaluaciones.data}
       cargando={evaluaciones.isLoading}
       clave={(e) => e.id}
-      vacio="Sin lanzar"
+      vacio="Sin lanzar" ilustracion="grafico" compacto
       alSeleccionar={(e) => navegar(`/desempeno/evaluaciones/${e.id}`)}
       columnas={[
         { titulo: "Evaluado", celda: (e) => <><p className="font-medium">{e.evaluado_nombre}</p><p className="text-xs text-slate-500">{e.cargo_nombre}</p></> },
@@ -113,7 +114,7 @@ function Ciclos() {
             {abierto === c.id && <div className="border-t border-slate-100"><DetalleCiclo ciclo={c} /></div>}
           </Tarjeta>
         ))}
-        {ciclos.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">Sin ciclos</Tarjeta>}
+        {ciclos.data?.length === 0 && <Tarjeta><Vacio ilustracion="grafico" accion={<Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Crear ciclo</Boton>}>Sin ciclos</Vacio></Tarjeta>}
       </div>
       <Dialogo abierto={nuevo} alCambiar={setNuevo} titulo="Nuevo ciclo" ancho="2xl"><NuevoCiclo alCerrar={() => setNuevo(false)} /></Dialogo>
       <Dialogo abierto={!!lanzando} alCambiar={() => setLanzando(null)} titulo={`Lanzar ${lanzando?.nombre ?? ""}`} ayuda="Una evaluación por colaborador activo con jefe y competencias en su cargo.">
@@ -147,9 +148,9 @@ function PeriodosPrueba() {
         filas={lista.data}
         cargando={lista.isLoading}
         clave={(p) => p.contrato_id}
-        vacio="Sin periodos de prueba"
+        vacio="Sin periodos de prueba" ilustracion="calendario"
         columnas={[
-          { titulo: "Colaborador", celda: (p) => <><p className="font-medium">{p.colaborador_nombre}</p><p className="text-xs text-slate-500">{p.cargo_nombre} · jefe {p.jefe_nombre ?? "sin asignar"}</p></> },
+          { titulo: "Colaborador", celda: (p) => <CeldaPersona nombre={p.colaborador_nombre} detalle={`${p.cargo_nombre} · jefe ${p.jefe_nombre ?? "sin asignar"}`} /> },
           { titulo: "Periodo", celda: (p) => <span className="text-xs">{fecha(p.inicio)} – {fecha(p.fin)}</span> },
           {
             titulo: "Vence",
@@ -190,7 +191,7 @@ function Competencias() {
           <Boton disabled={nombre.length < 2} cargando={crear.isPending} onClick={() => crear.mutate(undefined, { onSuccess: () => { setNombre(""); setDescripcion(""); } })}>Crear</Boton>
         </div>
         <AlertaError error={crear.error} />
-        <Tabla filas={lista.data} cargando={lista.isLoading} clave={(c) => c.id} vacio="Sin competencias" columnas={[{ titulo: "Competencia", celda: (c) => <><p>{c.nombre}</p>{c.descripcion && <p className="text-xs text-slate-500">{c.descripcion}</p>}</> }]} />
+        <Tabla filas={lista.data} cargando={lista.isLoading} clave={(c) => c.id} vacio="Sin competencias" ilustracion="grafico" compacto columnas={[{ titulo: "Competencia", celda: (c) => <><p>{c.nombre}</p>{c.descripcion && <p className="text-xs text-slate-500">{c.descripcion}</p>}</> }]} />
       </Tarjeta>
       <Tarjeta>
         <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Nivel esperado por cargo</h2>
@@ -205,7 +206,7 @@ function Competencias() {
           filas={matriz.data}
           cargando={matriz.isLoading}
           clave={(m) => m.id}
-          vacio="Sin competencias"
+          vacio="Sin competencias" ilustracion="grafico" compacto
           columnas={[
             { titulo: "Cargo", celda: (m) => m.cargo_nombre },
             { titulo: "Competencia", celda: (m) => m.competencia_nombre },

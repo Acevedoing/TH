@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { AddRegular, CheckmarkRegular, DismissRegular } from "@fluentui/react-icons";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { CeldaPersona } from "@/components/Iniciales";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
 import { AlertaError, AreaTexto, Boton, BotonAprobar, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -115,7 +116,7 @@ export function SolicitarNovedad({ colaboradorFijo, alCerrar }: { colaboradorFij
   );
 }
 
-export function TablaSolicitudes({ filas, cargando, decidir, mostrarColaborador = true }: { filas?: Solicitud[]; cargando?: boolean; decidir?: boolean; mostrarColaborador?: boolean }) {
+export function TablaSolicitudes({ filas, cargando, decidir, mostrarColaborador = true, vacio = "Sin solicitudes", accion }: { filas?: Solicitud[]; cargando?: boolean; decidir?: boolean; mostrarColaborador?: boolean; vacio?: string; accion?: ReactNode }) {
   const { me } = useSesion();
   const [rechazando, setRechazando] = useState<Solicitud | null>(null);
   const [comentario, setComentario] = useState("");
@@ -134,9 +135,11 @@ export function TablaSolicitudes({ filas, cargando, decidir, mostrarColaborador 
         filas={filas}
         cargando={cargando}
         clave={(s) => s.id}
-        vacio="Sin solicitudes"
+        vacio={vacio}
+        ilustracion={vacio === "Al día" ? "alDia" : "calendario"}
+        accion={accion}
         columnas={[
-          ...(mostrarColaborador ? [{ titulo: "Colaborador", celda: (s: Solicitud) => <span className="font-medium">{s.colaborador_nombre}</span> }] : []),
+          ...(mostrarColaborador ? [{ titulo: "Colaborador", celda: (s: Solicitud) => <CeldaPersona nombre={s.colaborador_nombre} /> }] : []),
           { titulo: "Novedad", celda: (s) => s.tipo.nombre },
           { titulo: "Fechas", celda: (s) => (s.fecha_inicio === s.fecha_fin ? fecha(s.fecha_inicio) : `${fecha(s.fecha_inicio)} – ${fecha(s.fecha_fin)}`) },
           { titulo: "Cantidad", celda: cantidad },
@@ -188,8 +191,8 @@ export function Novedades() {
   const todas = useQuery({ queryKey: ["novedades", "todas"], queryFn: () => api<Solicitud[]>("/tiempos/novedades"), enabled: veTodas });
 
   const pestanas = [
-    ...(aprueba ? [{ id: "aprobar", titulo: `Por aprobar${porAprobar.data?.length ? ` (${porAprobar.data.length})` : ""}`, contenido: <Tarjeta><TablaSolicitudes filas={porAprobar.data} cargando={porAprobar.isLoading} decidir /></Tarjeta> }] : []),
-    ...(propio ? [{ id: "mias", titulo: "Mis solicitudes", contenido: (<div className="space-y-4"><SaldoVacaciones colaboradorId={me!.colaborador_id!} /><Tarjeta><TablaSolicitudes filas={mias.data} cargando={mias.isLoading} mostrarColaborador={false} /></Tarjeta></div>) }] : []),
+    ...(aprueba ? [{ id: "aprobar", titulo: `Por aprobar${porAprobar.data?.length ? ` (${porAprobar.data.length})` : ""}`, contenido: <Tarjeta><TablaSolicitudes filas={porAprobar.data} cargando={porAprobar.isLoading} decidir vacio="Al día" /></Tarjeta> }] : []),
+    ...(propio ? [{ id: "mias", titulo: "Mis solicitudes", contenido: (<div className="space-y-4"><SaldoVacaciones colaboradorId={me!.colaborador_id!} /><Tarjeta><TablaSolicitudes filas={mias.data} cargando={mias.isLoading} mostrarColaborador={false} accion={<Boton tamano="sm" variante="secundario" onClick={() => setNueva("propia")}>Solicitar vacaciones</Boton>} /></Tarjeta></div>) }] : []),
     ...(veTodas ? [{ id: "todas", titulo: "Todas", contenido: <Tarjeta><TablaSolicitudes filas={todas.data} cargando={todas.isLoading} decidir={aprueba} /></Tarjeta> }] : []),
   ];
 

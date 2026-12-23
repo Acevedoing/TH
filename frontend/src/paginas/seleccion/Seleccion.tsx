@@ -109,7 +109,9 @@ export function Vacantes() {
           filas={lista.data}
           cargando={lista.isLoading}
           clave={(v) => v.id}
-          vacio={gestiona ? "Sin vacantes" : "Sin vacantes"}
+          vacio="Sin vacantes"
+          ilustracion="personas"
+          accion={gestiona && <Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}>Publicar vacante</Boton>}
           columnas={[
             { titulo: "Vacante", celda: (v) => <Link to={`/seleccion/vacantes/${v.id}`} className="font-medium text-marca-800 hover:underline">{v.titulo}<span className="block text-xs font-normal text-slate-500">{v.cargo}{v.responsable ? ` · entrevista ${v.responsable}` : ""}</span></Link> },
             { titulo: "Estado", celda: (v) => <span><Insignia tono={ESTADO_VACANTE[v.estado].tono}>{ESTADO_VACANTE[v.estado].texto}</Insignia>{v.dias_abierta !== null && <span className="block text-xs text-slate-500">{contar(v.dias_abierta, "día")} publicada</span>}</span> },

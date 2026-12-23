@@ -1,5 +1,5 @@
-import { makeStyles, mergeClasses, MessageBar, MessageBarBody, MessageBarTitle, shorthands, Skeleton, SkeletonItem, tokens } from "@fluentui/react-components";
-import type { ComponentProps, ReactNode } from "react";
+import { makeStyles, mergeClasses, MessageBar, MessageBarBody, MessageBarTitle, Skeleton, SkeletonItem, tokens } from "@fluentui/react-components";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { detallesError, mensajeError } from "@/lib/consultas";
 import { cn } from "@/lib/formato";
 import { Ayuda } from "./ayuda";
@@ -8,20 +8,16 @@ const useEstilos = makeStyles({
   insignia: {
     display: "inline-flex",
     alignItems: "center",
+    columnGap: "6px",
     minHeight: "20px",
-    padding: "0 8px",
-    borderRadius: tokens.borderRadiusCircular,
-    border: "1px solid transparent",
+    color: tokens.colorNeutralForeground1,
     fontSize: tokens.fontSizeBase200,
     lineHeight: tokens.lineHeightBase200,
     fontWeight: tokens.fontWeightMedium,
     whiteSpace: "nowrap",
+    "::before": { content: "''", flexShrink: 0, width: "7px", height: "7px", borderRadius: tokens.borderRadiusCircular, backgroundColor: "var(--punto)" },
   },
-  neutro: { color: tokens.colorNeutralForeground2, backgroundColor: tokens.colorNeutralBackground4 },
-  exito: { color: tokens.colorStatusSuccessForeground1, backgroundColor: tokens.colorStatusSuccessBackground1, ...shorthands.borderColor(tokens.colorStatusSuccessBorder1) },
-  aviso: { color: tokens.colorStatusWarningForeground1, backgroundColor: tokens.colorStatusWarningBackground1, ...shorthands.borderColor(tokens.colorStatusWarningBorder1) },
-  peligro: { color: tokens.colorStatusDangerForeground1, backgroundColor: tokens.colorStatusDangerBackground1, ...shorthands.borderColor(tokens.colorStatusDangerBorder1) },
-  info: { color: tokens.colorBrandForeground2, backgroundColor: tokens.colorBrandBackground2, ...shorthands.borderColor(tokens.colorBrandStroke2) },
+  peligro: { color: tokens.colorStatusDangerForeground1 },
   lista: { margin: "4px 0 0", paddingLeft: "16px", listStyleType: "disc" },
   datoTitulo: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, fontWeight: tokens.fontWeightMedium },
   dato: { margin: "2px 0 0", fontSize: tokens.fontSizeBase300, fontVariantNumeric: "tabular-nums" },
@@ -48,12 +44,15 @@ export function EncabezadoPagina({ titulo, descripcion, ayuda, acciones }: { tit
   );
 }
 
-type Tono = "neutro" | "exito" | "aviso" | "peligro" | "info";
+export type Tono = "neutro" | "exito" | "aviso" | "peligro" | "info";
 
-/** Etiqueta de estado. Es un <span> para poder ir dentro de un párrafo (Badge de Fluent es un <div>). */
-export function Insignia({ tono, className, ...props }: ComponentProps<"span"> & { tono?: Tono | null }) {
+/** Color del punto de cada tono; `Filtro` usa los mismos. */
+export const COLOR_TONO: Record<Tono, string> = { neutro: "#94a3b8", exito: "#2e9e5b", aviso: "#d99a1c", peligro: "#c4314b", info: "#3b7cd1" };
+
+/** Estado: punto de color y texto. Es un <span> para poder ir dentro de un párrafo (Badge de Fluent es un <div>). */
+export function Insignia({ tono, className, style, ...props }: ComponentProps<"span"> & { tono?: Tono | null }) {
   const e = useEstilos();
-  return <span className={mergeClasses(e.insignia, e[tono ?? "neutro"], className)} {...props} />;
+  return <span className={mergeClasses("insignia", e.insignia, tono === "peligro" && e.peligro, className)} style={{ "--punto": COLOR_TONO[tono ?? "neutro"], ...style } as CSSProperties} {...props} />;
 }
 
 export function AlertaError({ error }: { error: unknown }) {

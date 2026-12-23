@@ -77,23 +77,29 @@ export const BotonAprobar = forwardRef<HTMLButtonElement, Omit<BotonProps, "vari
 
 interface BotonEnlaceProps {
   a: string;
+  /** Estado de la navegación, por ejemplo `{ nuevo: true }`. */
+  estado?: unknown;
   variante?: "primario" | "secundario" | "fantasma";
   tamano?: "md" | "sm";
   /** Abre en otra pestaña (por ejemplo, el portal público). */
   nuevaPestana?: boolean;
+  /** Nombre para lectores de pantalla y globo del navegador, si el enlace solo lleva un ícono. */
+  nombre?: string;
   children: ReactNode;
   className?: string;
 }
 
 /** Enlace con aspecto de botón: navega dentro de la aplicación, o abre `mailto:` y direcciones externas. */
-export function BotonEnlace({ a, variante = "primario", tamano = "md", nuevaPestana, children, className }: BotonEnlaceProps) {
+export function BotonEnlace({ a, estado, variante = "primario", tamano = "md", nuevaPestana, nombre, children, className }: BotonEnlaceProps) {
   const e = useEstilos();
   const externo = /^[a-z]+:/i.test(a);
   const interno = useHref(externo ? "/" : a);
-  const navegar = useLinkClickHandler<HTMLAnchorElement>(externo ? "/" : a);
+  const navegar = useLinkClickHandler<HTMLAnchorElement>(externo ? "/" : a, { state: estado });
   return (
     <Button
       as="a"
+      aria-label={nombre}
+      title={nombre}
       href={externo ? a : interno}
       target={nuevaPestana ? "_blank" : undefined}
       rel={nuevaPestana ? "noreferrer" : undefined}

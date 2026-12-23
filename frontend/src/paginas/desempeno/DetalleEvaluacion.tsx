@@ -216,7 +216,7 @@ export function DetalleEvaluacion() {
             <Tabla
               filas={e.competencias}
               clave={(c) => c.competencia_id}
-              vacio="Sin calificaciones"
+              vacio="Sin calificaciones" ilustracion="grafico" compacto
               columnas={[
                 { titulo: "Competencia", celda: (c) => c.nombre },
                 ...relaciones.map((r) => ({ titulo: RELACIONES[r] ?? r, celda: (c: EvaluacionDetalle["competencias"][number]) => c.por_relacion[r] ? Number(c.por_relacion[r]).toLocaleString("es-CO") : "—" })),

@@ -3,8 +3,9 @@ import { AddRegular, ArrowEnterRegular, CheckmarkCircleRegular, ClockRegular, De
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { CeldaPersona } from "@/components/Iniciales";
 import { confirmar } from "@/components/Dialogos";
-import { AlertaError, Aviso, Boton, BotonAprobar, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, Aviso, Boton, BotonAprobar, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta, Vacio } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -95,7 +96,7 @@ export function Marcar() {
       </Tarjeta>
       <Tarjeta className="p-4">
         <h2 className="mb-2 text-sm font-semibold">Marcas de hoy</h2>
-        {!estado.data?.marcas.length ? <p className="text-sm text-slate-500">Sin marcas</p> : (
+        {!estado.data?.marcas.length ? <Vacio ilustracion="calendario" compacto>Sin marcas</Vacio> : (
           <ul className="divide-y divide-slate-100 text-sm">
             {estado.data.marcas.map((m) => (
               <li key={m.id} className={cn("flex items-center gap-2 py-2", m.anulada && "text-slate-500 line-through")}>
@@ -184,9 +185,9 @@ function ListaJornadas() {
           filas={lista.data}
           cargando={lista.isLoading}
           clave={(j) => j.colaborador_id + j.fecha}
-          vacio="Sin marcas"
+          vacio="Sin marcas" ilustracion="calendario"
           columnas={[
-            { titulo: "Colaborador", celda: (j) => <span className="font-medium">{j.colaborador_nombre}</span> },
+            { titulo: "Colaborador", celda: (j) => <CeldaPersona nombre={j.colaborador_nombre} /> },
             { titulo: "Fecha", celda: (j) => fecha(j.fecha) },
             { titulo: "Tramos", celda: (j) => j.intervalos.length ? <div className="flex flex-wrap gap-x-3">{j.intervalos.map(([a, b]) => <span key={a} className="whitespace-nowrap">{a}–{b}</span>)}</div> : "—" },
             { titulo: "Horas", className: "md:whitespace-nowrap", celda: (j) => <span className="tabular-nums">{Number(j.horas).toLocaleString("es-CO")}{j.ordinarias && <span className="text-xs text-slate-500"> / {Number(j.ordinarias).toLocaleString("es-CO")}</span>}</span> },
@@ -287,7 +288,7 @@ function Puntos() {
           filas={puntos.data}
           cargando={puntos.isLoading}
           clave={(p) => p.id}
-          vacio="Sin puntos"
+          vacio="Sin puntos" ilustracion="lupa" accion={<Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Crear punto</Boton>}
           columnas={[
             { titulo: "Punto", celda: (p) => <span className="font-medium">{p.nombre}</span> },
             { titulo: "Marcación", celda: (p) => (p.radio_m ? <span className="inline-flex items-center gap-1 text-sm"><LocationRegular className="size-3.5" /> QR y ubicación ({p.radio_m} m)</span> : "Solo QR") },

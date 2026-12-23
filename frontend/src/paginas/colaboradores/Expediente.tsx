@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { AddRegular, DeleteRegular, EditRegular, StarFilled, WarningRegular } from "@fluentui/react-icons";
 import { useState, type ReactNode } from "react";
-import { AlertaError, AreaTexto, Ayuda, Boton, Campo, Casilla, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Ayuda, Boton, Campo, Casilla, Dialogo, Entrada, type Ilustracion, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { fecha } from "@/lib/formato";
@@ -111,7 +111,7 @@ function Formulario({ campos, inicial, colaboradorId, alGuardar, alCerrar, guard
   );
 }
 
-function Seccion({ titulo, ayuda, c, ruta, campos, columnas, editable, vacio }: {
+function Seccion({ titulo, ayuda, c, ruta, campos, columnas, editable, vacio, ilustracion }: {
   titulo: string;
   ayuda?: string;
   c: Colaborador;
@@ -120,6 +120,7 @@ function Seccion({ titulo, ayuda, c, ruta, campos, columnas, editable, vacio }: 
   columnas: { titulo: string; celda: (r: Registro) => ReactNode }[];
   editable: boolean;
   vacio: string;
+  ilustracion: Ilustracion;
 }) {
   const [editando, setEditando] = useState<Registro | "nuevo" | null>(null);
   const clave = ["expediente", c.id, ruta];
@@ -148,6 +149,9 @@ function Seccion({ titulo, ayuda, c, ruta, campos, columnas, editable, vacio }: 
         cargando={lista.isLoading}
         clave={(r) => r.id}
         vacio={vacio}
+        ilustracion={ilustracion}
+        accion={editable && <Boton tamano="sm" variante="secundario" onClick={() => setEditando("nuevo")}>Agregar</Boton>}
+        compacto
         columnas={[
           ...columnas,
           {
@@ -194,7 +198,7 @@ export function FamiliaYContactos({ c }: { c: Colaborador }) {
         c={c}
         ruta="contactos"
         editable={editable}
-        vacio="Sin contactos"
+        vacio="Sin contactos" ilustracion="mensaje"
         campos={[
           { nombre: "nombre", etiqueta: "Nombre", requerido: true },
           { nombre: "parentesco", etiqueta: "Parentesco", tipo: "seleccion", opciones: PARENTESCOS, requerido: true },
@@ -213,7 +217,7 @@ export function FamiliaYContactos({ c }: { c: Colaborador }) {
         c={c}
         ruta="familiares"
         editable={editable}
-        vacio="Sin familiares"
+        vacio="Sin familiares" ilustracion="personas"
         campos={[
           { nombre: "nombres", etiqueta: "Nombres y apellidos", requerido: true },
           { nombre: "parentesco", etiqueta: "Parentesco", tipo: "seleccion", opciones: PARENTESCOS, requerido: true },
@@ -244,7 +248,7 @@ export function HojaDeVida({ c }: { c: Colaborador }) {
         c={c}
         ruta="formacion-academica"
         editable={editable}
-        vacio="Sin estudios"
+        vacio="Sin estudios" ilustracion="documento"
         campos={[
           { nombre: "nivel", etiqueta: "Nivel", tipo: "seleccion", opciones: NIVELES, requerido: true },
           { nombre: "titulo", etiqueta: "Título", requerido: true },
@@ -266,7 +270,7 @@ export function HojaDeVida({ c }: { c: Colaborador }) {
         c={c}
         ruta="experiencia"
         editable={editable}
-        vacio="Sin experiencia"
+        vacio="Sin experiencia" ilustracion="grafico"
         campos={[
           { nombre: "empresa", etiqueta: "Empresa", requerido: true },
           { nombre: "cargo", etiqueta: "Cargo", requerido: true },
@@ -294,7 +298,7 @@ export function Antecedentes({ c }: { c: Colaborador }) {
       c={c}
       ruta="antecedentes"
       editable
-      vacio="Sin consultas"
+      vacio="Sin consultas" ilustracion="lupa"
       campos={[
         { nombre: "tipo", etiqueta: "Consulta", tipo: "seleccion", opciones: TIPOS_ANTECEDENTE, requerido: true },
         { nombre: "fecha_consulta", etiqueta: "Fecha de consulta", tipo: "fecha", requerido: true },

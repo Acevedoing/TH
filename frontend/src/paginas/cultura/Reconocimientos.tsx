@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AddRegular, BalloonRegular, DeleteRegular, EyeOffRegular, GiftRegular, RibbonRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { confirmar, pedir } from "@/components/Dialogos";
-import { AlertaError, AreaTexto, Boton, Campo, Cargando, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Boton, Campo, Cargando, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -122,7 +122,7 @@ function Muro() {
       <div className="space-y-3">
         <Boton className="w-full! lg:hidden!" onClick={() => document.getElementById("reconocer")?.scrollIntoView({ behavior: "smooth" })}><RibbonRegular className="size-4" /> Reconocer a un compañero</Boton>
         {lista.isLoading ? <Cargando /> : lista.error ? <AlertaError error={lista.error} /> : lista.data!.length === 0 ? (
-          <Tarjeta className="p-6 text-center text-sm text-slate-500">Sin reconocimientos</Tarjeta>
+          <Tarjeta><Vacio ilustracion="mensaje">Sin reconocimientos</Vacio></Tarjeta>
         ) : lista.data!.map((r) => <TarjetaReconocimiento key={r.id} r={r} moderar={moderar} />)}
       </div>
       <div className="space-y-4">
@@ -138,7 +138,7 @@ function Muro() {
                 </li>
               ))}
             </ul>
-          ) : <p className="text-sm text-slate-500">Sin aniversarios en 30 días</p>}
+          ) : <Vacio ilustracion="calendario" compacto>Sin aniversarios en 30 días</Vacio>}
         </Tarjeta>
       </div>
     </div>

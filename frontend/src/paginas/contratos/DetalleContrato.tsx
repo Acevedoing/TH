@@ -184,7 +184,7 @@ export function DetalleContrato() {
               <Tabla
                 filas={k.prorrogas}
                 clave={(p) => String(p.numero)}
-                vacio="Sin prórrogas"
+                vacio="Sin prórrogas" ilustracion="calendario" compacto
                 columnas={[
                   { titulo: "N.º", celda: (p) => p.numero },
                   { titulo: "Periodo", celda: (p) => `${fecha(p.fecha_inicio)} – ${fecha(p.fecha_fin)}` },
@@ -202,7 +202,7 @@ export function DetalleContrato() {
           filas={otrosies.data}
           cargando={otrosies.isLoading}
           clave={(o) => o.id}
-          vacio="Sin otrosíes"
+          vacio="Sin otrosíes" ilustracion="documento" compacto
           columnas={[
             { titulo: "Vigente desde", celda: (o) => fecha(o.vigente_desde) },
             { titulo: "Descripción", celda: (o) => o.descripcion },

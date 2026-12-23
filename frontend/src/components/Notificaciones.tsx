@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { movimientoGlobo } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { fechaHora } from "@/lib/formato";
@@ -58,7 +59,7 @@ export function CampanaNotificaciones() {
   const noLeidas = bandeja.data?.no_leidas ?? 0;
 
   return (
-    <Popover open={abierta} onOpenChange={(_, d) => setAbierta(d.open)} positioning="below-end" trapFocus>
+    <Popover surfaceMotion={movimientoGlobo} open={abierta} onOpenChange={(_, d) => setAbierta(d.open)} positioning="below-end" trapFocus>
       <PopoverTrigger disableButtonEnhancement>
         <Button appearance="subtle" className={e.campana} title="Notificaciones" aria-label={`Notificaciones${noLeidas ? `: ${noLeidas} sin leer` : ""}`} icon={<AlertRegular />}>
           {noLeidas > 0 && <CounterBadge count={noLeidas} color="danger" size="small" className={e.contador} />}

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeftRegular, ChevronRightRegular } from "@fluentui/react-icons";
 import { useState } from "react";
-import { Boton, Cargando, EncabezadoPagina, Insignia, Tarjeta } from "@/components/ui";
+import { Boton, Cargando, EncabezadoPagina, Insignia, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useEmpresa } from "@/lib/empresa";
 import { cn, fecha } from "@/lib/formato";
@@ -83,7 +83,7 @@ export function Calendario() {
       </div>
       <Tarjeta className="overflow-hidden">
         {ausencias.isLoading ? <Cargando /> : personas.length === 0 ? (
-          <p className="p-6 text-center text-sm text-slate-500">Sin ausencias</p>
+          <Vacio ilustracion="calendario">Sin ausencias</Vacio>
         ) : (
           <>
           <Agenda ausencias={ausencias.data ?? []} hoy={hoyIso} />

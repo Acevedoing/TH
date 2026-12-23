@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AddRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { CeldaPersona } from "@/components/Iniciales";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
 import { AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -119,9 +120,9 @@ export function Incapacidades() {
           filas={lista.data}
           cargando={lista.isLoading}
           clave={(i) => i.id}
-          vacio="Sin incapacidades"
+          vacio="Sin incapacidades" ilustracion="escudo"
           columnas={[
-            { titulo: "Colaborador", celda: (i) => <span className={i.anulada ? "text-slate-500 line-through" : "font-medium"}>{i.colaborador_nombre}</span> },
+            { titulo: "Colaborador", celda: (i) => <CeldaPersona nombre={i.colaborador_nombre} anulado={i.anulada} /> },
             { titulo: "Periodo", celda: (i) => (<><p>{fecha(i.fecha_inicio)} – {fecha(i.fecha_fin)}</p><p className="text-xs text-slate-500">{i.dias} días{i.prorroga_de_id ? ` · prórroga (acumula ${i.dias_previos + i.dias})` : ""}</p></>) },
             { titulo: "Origen", celda: (i) => (<><Insignia tono={i.origen === "laboral" ? "peligro" : "neutro"}>{i.origen === "laboral" ? "Laboral" : "Común"}</Insignia>{i.diagnostico_cie10 && <p className="mt-1 text-xs text-slate-500">{i.diagnostico_cie10}</p>}</>) },
             { titulo: "Quién paga", celda: (i) => <TramosIncapacidad i={i} /> },
@@ -136,7 +137,7 @@ export function Incapacidades() {
                   COBRO[i.estado_cobro]
                 ),
             },
-            { titulo: "", className: "text-right", celda: (i) => gestiona && !i.anulada && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Anular esta incapacidad?", peligro: true }).then((ok) => ok && anular.mutate(i))}>Anular</Boton> },
+            { titulo: "", className: "text-right", revelar: true, celda: (i) => gestiona && !i.anulada && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Anular esta incapacidad?", peligro: true }).then((ok) => ok && anular.mutate(i))}>Anular</Boton> },
           ]}
         />
       </Tarjeta>

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { LockClosedRegular, PersonRegular } from "@fluentui/react-icons";
 import { useState } from "react";
-import { AlertaError, AreaTexto, Aviso, Boton, Cargando, Casilla, Dialogo, EncabezadoPagina, Escala, PieFormulario, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Cargando, Casilla, Dialogo, EncabezadoPagina, Escala, PieFormulario, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { cn, fecha } from "@/lib/formato";
@@ -88,7 +88,7 @@ export function MisEncuestas() {
           ))}
         </div>
       ) : (
-        <Tarjeta className="p-5 text-sm text-slate-600">Sin encuestas pendientes</Tarjeta>
+        <Tarjeta><Vacio ilustracion="alDia">Sin encuestas pendientes</Vacio></Tarjeta>
       )}
       <Dialogo abierto={!!abierta} alCambiar={() => setAbierta(null)} titulo={abierta?.nombre ?? ""} descripcion={abierta?.descripcion ?? undefined} ancho="2xl">
         {abierta && <Responder encuesta={abierta} alCerrar={(enviada) => { setAbierta(null); setGracias(enviada); }} />}

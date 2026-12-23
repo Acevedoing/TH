@@ -17,6 +17,7 @@ import {
   Tabla,
   Tarjeta,
 } from "@/components/ui";
+import { CeldaPersona } from "@/components/Iniciales";
 import { api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -202,7 +203,7 @@ export function Usuarios() {
         cargando={usuarios.isLoading}
         clave={(u) => u.id}
         columnas={[
-          { titulo: "Usuario", celda: (u) => (<><p className="font-medium">{u.nombre}</p><p className="text-xs text-slate-500">{u.email}</p></>) },
+          { titulo: "Usuario", celda: (u) => <CeldaPersona nombre={u.nombre} detalle={u.email} /> },
           {
             titulo: "Roles",
             celda: (u) => (

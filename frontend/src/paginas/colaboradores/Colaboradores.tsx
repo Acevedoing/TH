@@ -1,12 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
-import { AddRegular, ArrowUploadRegular, SearchRegular } from "@fluentui/react-icons";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { AddRegular, ArrowUploadRegular, SearchRegular, FolderPersonRegular, MailRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { CeldaPersona } from "@/components/Iniciales";
 import { PanelPersona } from "@/components/PanelPersona";
-import { AlertaError, Boton, BotonEnlace, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, Boton, BotonEnlace, Campo, Dialogo, EncabezadoPagina, Entrada, Filtro, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
+import { useAbrirNuevo } from "@/lib/abrirNuevo";
 import { useEmpresa } from "@/lib/empresa";
 import { etiqueta, fecha, limpiar } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
@@ -81,6 +83,8 @@ function NuevoColaborador({ alCerrar }: { alCerrar: () => void }) {
   );
 }
 
+const ESTADOS = [{ valor: "", etiqueta: "Todos" }, { valor: "activo", etiqueta: "Activos" }, { valor: "aspirante", etiqueta: "Aspirantes" }, { valor: "retirado", etiqueta: "Retirados" }];
+
 export function Colaboradores() {
   const { puede } = useSesion();
   const { empresa } = useEmpresa();
@@ -89,12 +93,21 @@ export function Colaboradores() {
   const [buscar, setBuscar] = useState("");
   const [estado, setEstado] = useState("");
   const [pagina, setPagina] = useState(1);
-  const [nuevo, setNuevo] = useState(false);
+  const [nuevo, setNuevo] = useAbrirNuevo();
 
   const consulta = useQuery({
     queryKey: ["colaboradores", empresa?.id, buscar, estado, pagina],
     queryFn: () => api<Pagina<Colaborador>>("/colaboradores", { query: { empresa_id: empresa?.id, buscar, estado, pagina, tamano: 50 } }),
     placeholderData: (previo) => previo,
+  });
+  // Cantidad de cada estado, sin la búsqueda.
+  const cantidades = useQueries({
+    queries: ESTADOS.map((o) => ({
+      queryKey: ["colaboradores", "total", o.valor, empresa?.id],
+      queryFn: () => api<Pagina<unknown>>("/colaboradores", { query: { estado: o.valor, tamano: 1, empresa_id: empresa?.id } }),
+      select: (p: Pagina<unknown>) => p.total,
+      enabled: !!empresa,
+    })),
   });
   const total = consulta.data?.total ?? 0;
   const persona = consulta.data?.items.find((c) => c.id === elegido);
@@ -123,28 +136,46 @@ export function Colaboradores() {
               setPagina(1);
             }}
           />
-          <Seleccion className="w-40!" value={estado} onChange={(e) => { setEstado(e.target.value); setPagina(1); }} aria-label="Estado">
-            <option value="">Todos los estados</option>
-            <option value="activo">Activos</option>
-            <option value="aspirante">Aspirantes</option>
-            <option value="retirado">Retirados</option>
-          </Seleccion>
-          <span className="ml-auto text-xs text-slate-500">{total} colaboradores</span>
-          <Boton tamano="sm" variante="secundario" disabled={pagina === 1} onClick={() => setPagina((p) => p - 1)}>Anterior</Boton>
-          <Boton tamano="sm" variante="secundario" disabled={pagina * 50 >= total} onClick={() => setPagina((p) => p + 1)}>Siguiente</Boton>
+          <Filtro
+            etiqueta="Estado"
+            valor={estado}
+            alCambiar={(v) => { setEstado(v); setPagina(1); }}
+            opciones={ESTADOS.map((o, i) => ({ ...o, cantidad: buscar ? undefined : cantidades[i].data }))}
+          />
+          {total > 50 && (
+            <div className="ml-auto flex gap-2">
+              <Boton tamano="sm" variante="secundario" disabled={pagina === 1} onClick={() => setPagina((p) => p - 1)}>Anterior</Boton>
+              <Boton tamano="sm" variante="secundario" disabled={pagina * 50 >= total} onClick={() => setPagina((p) => p + 1)}>Siguiente</Boton>
+            </div>
+          )}
         </div>
         <Tabla
           filas={consulta.data?.items}
           cargando={consulta.isLoading}
           clave={(c) => c.id}
           alSeleccionar={(c) => setParametros({ persona: c.id })}
-          vacio="Sin resultados"
+          vacio={buscar || estado ? "Sin resultados" : "Sin colaboradores"}
+          ilustracion={buscar || estado ? "lupa" : "personas"}
+          accion={buscar || estado
+            ? <Boton tamano="sm" variante="secundario" onClick={() => { setBuscar(""); setEstado(""); setPagina(1); }}>Limpiar filtros</Boton>
+            : puede("colaboradores:gestionar", "empresa") && empresa && <Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Agregar colaborador</Boton>}
           columnas={[
-            { titulo: "Nombre", celda: (c) => <span className="font-medium">{c.apellidos} {c.nombres}</span> },
-            { titulo: "Documento", celda: (c) => `${c.tipo_documento} ${c.numero_documento}` },
+            { titulo: "Colaborador", celda: (c) => <CeldaPersona nombre={`${c.apellidos} ${c.nombres}`} iniciales={`${c.nombres} ${c.apellidos}`} detalle={`${c.tipo_documento} ${c.numero_documento}`} /> },
             { titulo: "Correo", celda: (c) => c.email_corporativo ?? "—" },
             { titulo: "Estado", celda: (c) => <Insignia tono={TONO_ESTADO[c.estado]}>{etiqueta(c.estado)}</Insignia> },
             { titulo: "Ingreso", celda: (c) => fecha(c.fecha_ingreso_empresa) },
+            {
+              titulo: "",
+              className: "text-right whitespace-nowrap max-md:hidden!",
+              revelar: true,
+              // La fila abre el resumen: estos accesos no deben abrirlo también.
+              celda: (c) => (
+                <span onClick={(ev) => ev.stopPropagation()}>
+                  {c.email_corporativo && <BotonEnlace a={`mailto:${c.email_corporativo}`} tamano="sm" variante="fantasma" nombre={`Escribir a ${c.nombres} ${c.apellidos}`}><MailRegular /></BotonEnlace>}
+                  <BotonEnlace a={`/colaboradores/${c.id}`} tamano="sm" variante="fantasma" nombre={`Expediente de ${c.nombres} ${c.apellidos}`}><FolderPersonRegular /></BotonEnlace>
+                </span>
+              ),
+            },
           ]}
         />
       </Tarjeta>

@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { AddRegular, EyeRegular, LockClosedRegular } from "@fluentui/react-icons";
 import { useState } from "react";
+import { CeldaPersona } from "@/components/Iniciales";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
-import { AlertaError, AreaTexto, Aviso, Boton, Campo, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Campo, Dialogo, Entrada, Filtro, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -161,10 +162,11 @@ export function Examenes() {
   const [resultado, setResultado] = useState<OrdenExamen | null>(null);
   const [viendo, setViendo] = useState<OrdenExamen | null>(null);
   const ordenes = useQuery({
-    queryKey: ["ordenes-examen", empresa?.id, estado],
-    queryFn: () => api<OrdenExamen[]>("/sst/examenes", { query: { empresa_id: empresa?.id, estado } }),
+    queryKey: ["ordenes-examen", empresa?.id],
+    queryFn: () => api<OrdenExamen[]>("/sst/examenes", { query: { empresa_id: empresa?.id } }),
     enabled: !!empresa,
   });
+  const cuantos = (e: EstadoOrden) => ordenes.data?.filter((o) => o.estado === e).length;
   const anular = useAccion(async (o: OrdenExamen) => {
     const datos = await pedir({ titulo: `Anular la orden de ${o.colaborador_nombre}`, campos: [{ nombre: "motivo", etiqueta: "Motivo" }], accion: "Anular orden" });
     if (!datos) return null;
@@ -176,22 +178,18 @@ export function Examenes() {
       <Tarjeta>
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
           <h2 className="w-full text-sm font-semibold sm:w-auto">Órdenes de examen</h2>
-          <Seleccion className="w-40! sm:ml-auto!" value={estado} onChange={(e) => setEstado(e.target.value as EstadoOrden | "")} aria-label="Estado">
-            <option value="ordenada">Pendientes</option>
-            <option value="realizada">Realizadas</option>
-            <option value="anulada">Anuladas</option>
-            <option value="">Todas</option>
-          </Seleccion>
+          <div className="max-w-full sm:ml-auto"><Filtro etiqueta="Estado" valor={estado} alCambiar={setEstado} opciones={[{ valor: "", etiqueta: "Todas", cantidad: ordenes.data?.length }, { valor: "ordenada", etiqueta: "Pendientes", cantidad: cuantos("ordenada") }, { valor: "realizada", etiqueta: "Realizadas", cantidad: cuantos("realizada") }, { valor: "anulada", etiqueta: "Anuladas", cantidad: cuantos("anulada") }]} /></div>
           <Boton onClick={() => setNueva(true)}><AddRegular className="size-4" /> Nueva orden</Boton>
         </div>
         <AlertaError error={anular.error} />
         <Tabla
-          filas={ordenes.data}
+          filas={ordenes.data?.filter((o) => !estado || o.estado === estado)}
           cargando={ordenes.isLoading}
           clave={(o) => o.id}
-          vacio="Sin órdenes"
+          vacio={estado === "ordenada" ? "Sin órdenes pendientes" : "Sin órdenes"}
+          ilustracion={estado === "ordenada" ? "alDia" : "escudo"}
           columnas={[
-            { titulo: "Colaborador", celda: (o) => <><p className="font-medium">{o.colaborador_nombre}</p><p className="text-xs text-slate-500">{o.cargo_nombre}</p></> },
+            { titulo: "Colaborador", celda: (o) => <CeldaPersona nombre={o.colaborador_nombre} detalle={o.cargo_nombre} /> },
             { titulo: "Momento", celda: (o) => MOMENTOS[o.momento] },
             { titulo: "Exámenes", celda: (o) => <span className="text-xs">{o.examenes.join(", ")}{o.ips && <span className="block text-slate-500">{o.ips}</span>}</span> },
             { titulo: "Orden", celda: (o) => <span className="text-xs">{fecha(o.fecha_orden)}{o.fecha_limite && <span className="block">límite {fecha(o.fecha_limite)}</span>}{o.vencida && <Insignia tono="peligro" className="mt-0.5!">Vencida</Insignia>}</span> },
@@ -278,9 +276,9 @@ export function Restricciones() {
         filas={lista.data}
         cargando={lista.isLoading}
         clave={(r) => r.id}
-        vacio="Sin restricciones"
+        vacio="Sin restricciones" ilustracion="escudo"
         columnas={[
-          { titulo: "Colaborador", celda: (r) => <span className="font-medium">{r.colaborador_nombre}</span> },
+          { titulo: "Colaborador", celda: (r) => <CeldaPersona nombre={r.colaborador_nombre} /> },
           { titulo: "Origen", celda: (r) => ({ examen: "Examen médico", incapacidad: "Incapacidad", calificacion_pcl: "Calificación PCL", otro: "Otro" })[r.origen] },
           { titulo: "Vigencia", celda: (r) => <span className="text-xs">{fecha(r.desde)} – {r.hasta ? fecha(r.hasta) : "indefinida"}</span> },
           { titulo: "Estado", celda: (r) => <Insignia tono={r.vigente ? "aviso" : "neutro"}>{r.vigente ? "Vigente" : "Terminada"}</Insignia> },

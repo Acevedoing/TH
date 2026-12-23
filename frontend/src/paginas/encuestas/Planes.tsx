@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AddRegular, CheckmarkCircleRegular, CircleRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { pedir } from "@/components/Dialogos";
-import { Aviso, AlertaError, AreaTexto, Boton, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, BotonEnlace, Campo, Cargando, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -77,7 +77,7 @@ function Diagnostico() {
   });
   const [elegida, setElegida] = useState<DimensionEncuesta | null>(null);
   if (aplicaciones.isLoading) return <Cargando />;
-  if (!anonimas.length) return <Tarjeta className="p-6 text-center text-sm text-slate-500">Sin encuestas de clima</Tarjeta>;
+  if (!anonimas.length) return <Tarjeta><Vacio ilustracion="grafico" accion={<BotonEnlace a="/encuestas" tamano="sm" variante="secundario">Ir a encuestas</BotonEnlace>}>Sin encuestas de clima</Vacio></Tarjeta>;
   return (
     <>
       <div className="mb-3 flex flex-wrap gap-2">
@@ -89,7 +89,7 @@ function Diagnostico() {
         </Seleccion>
       </div>
       <Tarjeta className="p-5">
-        {dims.isLoading ? <Cargando /> : !dims.data?.length ? <p className="text-sm text-slate-500">Sin resultados publicables</p> : (
+        {dims.isLoading ? <Cargando /> : !dims.data?.length ? <Vacio ilustracion="grafico" compacto>Sin resultados publicables</Vacio> : (
           <ul className="space-y-3 sm:space-y-2">
             {dims.data.map((d) => (
               <li key={d.segmento + d.dimension} className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">

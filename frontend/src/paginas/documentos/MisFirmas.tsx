@@ -123,6 +123,7 @@ export function MisFirmas() {
           cargando={firmas.isLoading}
           clave={(f) => f.id}
           vacio={pendientes.length ? "Sin firmas anteriores" : "Sin documentos por firmar"}
+          ilustracion={pendientes.length ? "documento" : "alDia"}
           columnas={[
             { titulo: "Documento", celda: (f) => (<><p className="font-medium">{f.archivo_nombre}</p><p className="text-xs text-slate-500">{f.tipo_documento}</p></>) },
             { titulo: "Recibido", celda: (f) => fecha(f.created_at) },

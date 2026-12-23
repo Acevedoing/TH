@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AddRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { CeldaPersona } from "@/components/Iniciales";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
 import { AlertaError, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -80,9 +81,9 @@ export function Horas() {
           filas={lista.data}
           cargando={lista.isLoading}
           clave={(r) => r.id}
-          vacio="Sin registros"
+          vacio="Sin registros" ilustracion="calendario"
           columnas={[
-            { titulo: "Colaborador", celda: (r) => <span className={r.anulado ? "text-slate-500 line-through" : "font-medium"}>{r.colaborador_nombre}</span> },
+            { titulo: "Colaborador", celda: (r) => <CeldaPersona nombre={r.colaborador_nombre} anulado={r.anulado} /> },
             { titulo: "Fecha", celda: (r) => fecha(r.fecha) },
             { titulo: "Horario", celda: (r) => `${r.hora_inicio.slice(0, 5)} – ${r.hora_fin.slice(0, 5)}` },
             { titulo: "Tipo", celda: (r) => <Insignia tono={r.es_extra ? "aviso" : "neutro"}>{r.es_extra ? "Extra" : "Ordinaria"}</Insignia> },
@@ -99,7 +100,7 @@ export function Horas() {
                 </ul>
               ),
             },
-            { titulo: "", className: "text-right", celda: (r) => registra && !r.anulado && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Anular este registro?", peligro: true }).then((ok) => ok && anular.mutate(r))}>Anular</Boton> },
+            { titulo: "", className: "text-right", revelar: true, celda: (r) => registra && !r.anulado && <Boton tamano="sm" variante="fantasma" onClick={() => void confirmar({ titulo: "¿Anular este registro?", peligro: true }).then((ok) => ok && anular.mutate(r))}>Anular</Boton> },
           ]}
         />
       </Tarjeta>

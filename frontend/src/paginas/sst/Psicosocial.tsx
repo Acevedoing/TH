@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { AddRegular } from "@fluentui/react-icons";
 import { useState } from "react";
-import { AlertaError, AreaTexto, Aviso, Boton, Campo, Dato, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Aviso, Boton, Campo, Dato, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -132,7 +132,7 @@ export function Psicosocial() {
       </div>
       <div className="space-y-4">
         {lista.data?.map((a) => <TarjetaAplicacion key={a.id} a={a} />)}
-        {lista.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">Sin aplicaciones</Tarjeta>}
+        {lista.data?.length === 0 && <Tarjeta><Vacio ilustracion="escudo" accion={<Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}>Registrar aplicación</Boton>}>Sin aplicaciones</Vacio></Tarjeta>}
       </div>
       <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva aplicación" ancho="3xl"><NuevaAplicacion alCerrar={() => setNueva(false)} /></Dialogo>
     </>

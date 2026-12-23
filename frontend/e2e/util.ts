@@ -24,6 +24,12 @@ export async function ingresar(page: Page, quien: "admin" | "colaboradora") {
   await expect(page.getByRole("navigation", { name: "Menú principal" })).toBeVisible();
 }
 
+/** Cierra la sesión desde el botón de la cuenta (computador). */
+export async function salir(page: Page) {
+  await page.getByRole("banner").getByRole("button", { name: /Administrador Demo|Laura/ }).click();
+  await page.getByRole("menuitem", { name: "Cerrar sesión" }).click();
+}
+
 /** Fecha ISO (aaaa-mm-dd) de un lunes a varias semanas de hoy: siempre día hábil y futura. */
 export function lunesEnSemanas(semanas: number) {
   const d = new Date();

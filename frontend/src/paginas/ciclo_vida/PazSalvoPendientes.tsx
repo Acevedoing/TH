@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { AlertaError, Cargando, EncabezadoPagina, Tarjeta } from "@/components/ui";
+import { AlertaError, Cargando, EncabezadoPagina, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { PazSalvo } from "@/lib/tipos";
 import { TarjetaPazSalvo } from "./DetalleProceso";
@@ -18,7 +18,7 @@ export function PazSalvoPendientes() {
           {pendientes.data.map((p) => <TarjetaPazSalvo key={p.id} paz={p} abierto mostrarColaborador />)}
         </div>
       ) : pendientes.data && (
-        <Tarjeta className="p-5 text-sm text-slate-600">Sin pendientes</Tarjeta>
+        <Tarjeta><Vacio ilustracion="alDia">Al día</Vacio></Tarjeta>
       )}
     </>
   );

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { GraficoBarras } from "@/components/graficos";
-import { AlertaError, Ayuda, Cargando, EncabezadoPagina, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, Ayuda, Cargando, EncabezadoPagina, Seleccion, Tabla, Tarjeta, Vacio, type Ilustracion } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useEmpresa } from "@/lib/empresa";
 import { contar, etiqueta } from "@/lib/formato";
@@ -20,7 +20,7 @@ function Indicador({ titulo, valor, detalle }: { titulo: string; valor: string; 
   );
 }
 
-function Conteo({ titulo, datos, etiquetar = (k: string) => k, vacio }: { titulo: string; datos: Record<string, number>; etiquetar?: (k: string) => string; vacio: string }) {
+function Conteo({ titulo, datos, etiquetar = (k: string) => k, vacio, ilustracion }: { titulo: string; datos: Record<string, number>; etiquetar?: (k: string) => string; vacio: string; ilustracion: Ilustracion }) {
   const filas = Object.entries(datos).sort((a, b) => b[1] - a[1]);
   const max = Math.max(1, ...filas.map(([, v]) => v));
   return (
@@ -35,7 +35,7 @@ function Conteo({ titulo, datos, etiquetar = (k: string) => k, vacio }: { titulo
             </li>
           ))}
         </ul>
-      ) : <p className="text-sm text-slate-500">{vacio}</p>}
+      ) : <Vacio ilustracion={ilustracion} compacto>{vacio}</Vacio>}
     </Tarjeta>
   );
 }
@@ -99,16 +99,16 @@ export function Rotacion() {
           </div>
           <Mensual datos={r} />
           <div className="grid gap-4 lg:grid-cols-3">
-            <Conteo titulo="Motivo principal" datos={r.motivos_entrevista} vacio="Sin entrevistas" />
-            <Conteo titulo="Causal de terminación" datos={r.por_causal} etiquetar={etiqueta} vacio="Sin retiros" />
-            <Conteo titulo="Antigüedad al retirarse" datos={r.por_antiguedad} vacio="Sin retiros" />
+            <Conteo titulo="Motivo principal" datos={r.motivos_entrevista} vacio="Sin entrevistas" ilustracion="mensaje" />
+            <Conteo titulo="Causal de terminación" datos={r.por_causal} etiquetar={etiqueta} vacio="Sin retiros" ilustracion="personas" />
+            <Conteo titulo="Antigüedad al retirarse" datos={r.por_antiguedad} vacio="Sin retiros" ilustracion="personas" />
           </div>
           <Tarjeta>
             <h2 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Por área</h2>
             <Tabla
               filas={r.por_area}
               clave={(a) => a.etiqueta}
-              vacio="Sin datos"
+              vacio="Sin datos" ilustracion="grafico" compacto
               columnas={[
                 { titulo: "Área", celda: (a) => a.etiqueta },
                 { titulo: "Planta inicio → fin", celda: (a) => <span className="tabular-nums">{a.planta_inicio} → {a.planta_fin}</span> },

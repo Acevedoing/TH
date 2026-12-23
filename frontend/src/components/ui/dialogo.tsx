@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Ayuda } from "./ayuda";
 import { Seleccion } from "./campos";
+import { movimientoDialogo } from "./movimiento";
 
 const useEstilos = makeStyles({
   superficie: { "@media (max-width: 479px)": { padding: "16px" } },
@@ -39,8 +40,21 @@ export function Dialogo({
   useEffect(() => {
     if (abierto) superficie.current?.querySelector<HTMLElement>("[data-autofoco]")?.focus();
   }, [abierto]);
+  // Al cerrar, el foco vuelve a donde estaba. Fluent solo lo hace con `DialogTrigger`; sin esto, un diálogo abierto debajo queda oculto para los lectores de pantalla.
+  const origen = useRef<HTMLElement | null>(null);
+  if (abierto && !origen.current) origen.current = document.activeElement as HTMLElement | null;
+  useEffect(() => {
+    if (abierto || !origen.current) return;
+    const previo = origen.current;
+    origen.current = null;
+    // Después de la animación de salida, y solo si nadie más tomó el foco.
+    const t = setTimeout(() => {
+      if (previo.isConnected && (!document.activeElement || document.activeElement === document.body)) previo.focus();
+    }, 180);
+    return () => clearTimeout(t);
+  }, [abierto]);
   return (
-    <Dialog open={abierto} onOpenChange={(_, d) => alCambiar(d.open)}>
+    <Dialog surfaceMotion={movimientoDialogo} open={abierto} onOpenChange={(_, d) => alCambiar(d.open)}>
       <DialogSurface ref={superficie} className={e.superficie} style={{ maxWidth: ANCHOS[ancho] }}>
         <DialogBody>
           <DialogTitle className={e.titulo} action={<>{ayuda && <Ayuda>{ayuda}</Ayuda>}<Button appearance="subtle" aria-label="Cerrar" icon={<DismissRegular />} onClick={() => alCambiar(false)} /></>}>

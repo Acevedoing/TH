@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { pedir } from "@/components/Dialogos";
-import { Boton, BotonAprobar, Cargando, Insignia } from "@/components/ui";
+import { Boton, BotonAprobar, Cargando, Insignia, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -85,7 +85,7 @@ export function ListaPendientes({ limite, agrupar = false }: { limite?: number; 
   if (pendientes.isLoading) return <Cargando />;
   const todos = pendientes.data ?? [];
   if (!todos.length) {
-    return <p className="flex items-center gap-2 px-4 py-6 text-sm text-slate-500"><CheckmarkRegular className="size-4 text-emerald-600" /> Al día</p>;
+    return <Vacio ilustracion="alDia">Al día</Vacio>;
   }
   if (!agrupar) {
     return <ul className="divide-y divide-slate-100">{todos.slice(0, limite).map((p) => <Fila key={`${p.tipo}-${p.id}`} p={p} />)}</ul>;

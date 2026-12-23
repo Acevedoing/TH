@@ -85,7 +85,7 @@ export function DetalleSesion() {
         <Tabla
           filas={participantes}
           clave={(p) => p.colaborador_id}
-          vacio="Sin convocados"
+          vacio="Sin convocados" ilustracion="personas"
           columnas={[
             { titulo: "Participante", celda: (p) => <span className="font-medium">{p.nombre}</span> },
             { titulo: "Asistencia", celda: (p) => (p.asistio ? <Insignia tono="exito">{p.metodo === "qr" ? "QR + firma" : "Manual"}</Insignia> : <Insignia>Pendiente</Insignia>) },

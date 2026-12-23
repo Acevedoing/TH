@@ -132,7 +132,7 @@ function ContratosColaborador({ c }: { c: Colaborador }) {
         cargando={contratos.isLoading}
         clave={(k) => k.id}
         alSeleccionar={(k) => navegar(`/contratos/${k.id}`)}
-        vacio="Sin contratos"
+        vacio="Sin contratos" ilustracion="documento" accion={puede("contratos:gestionar", "empresa") && <Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Nuevo contrato</Boton>}
         columnas={[
           { titulo: "Número", celda: (k) => <span className="font-mono text-xs">{k.numero}</span> },
           { titulo: "Tipo", celda: (k) => etiqueta(k.tipo) },
@@ -175,7 +175,7 @@ function Afiliaciones({ c, editable }: { c: Colaborador; editable: boolean }) {
         filas={afiliaciones.data}
         cargando={afiliaciones.isLoading}
         clave={(a) => a.id}
-        vacio="Sin afiliaciones"
+        vacio="Sin afiliaciones" ilustracion="escudo"
         columnas={[
           { titulo: "Tipo", celda: (a) => <Insignia tono="info">{a.tipo}</Insignia> },
           { titulo: "Entidad", celda: (a) => nombrePor(entidades, a.entidad_id, "nombre") },
@@ -256,7 +256,7 @@ function HabeasDataColaborador({ c }: { c: Colaborador }) {
         filas={autorizaciones.data}
         cargando={autorizaciones.isLoading}
         clave={(a) => a.id}
-        vacio="Sin autorizaciones"
+        vacio="Sin autorizaciones" ilustracion="documento" accion={(esTitular || gestiona) && vigente.data && <Boton tamano="sm" variante="secundario" onClick={() => { registrar.reset(); setNueva(true); }}>Registrar autorización</Boton>}
         columnas={[
           { titulo: "Otorgada", celda: (a) => fechaHora(a.otorgada_at) },
           { titulo: "Política", celda: (a) => nombrePor(politicas.data ?? [], a.politica_id, "numero_version") },
@@ -415,7 +415,7 @@ function TiempoColaborador({ c }: { c: Colaborador }) {
           filas={incapacidades.data}
           cargando={incapacidades.isLoading}
           clave={(i) => i.id}
-          vacio="Sin incapacidades"
+          vacio="Sin incapacidades" ilustracion="escudo"
           columnas={[
             { titulo: "Periodo", celda: (i) => `${fecha(i.fecha_inicio)} – ${fecha(i.fecha_fin)} (${i.dias} días)` },
             { titulo: "Origen", celda: (i) => (i.origen === "laboral" ? "Laboral" : "Común") },

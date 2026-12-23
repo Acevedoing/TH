@@ -14,6 +14,9 @@ const COLABORADORA = [
 ];
 const PUBLICAS = ["/login", "/empleos", "/verificar", "/verificar-laboral"];
 
+// Sin animaciones: a mitad de una entrada los textos son semitransparentes y axe mediría un contraste que no es el final.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 async function revisar(page: Page, donde: string) {
   await expect(page.locator("h1").first()).toBeVisible();
   await page.waitForLoadState("networkidle");

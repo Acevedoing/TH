@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AddRegular, DeleteRegular } from "@fluentui/react-icons";
 import { useState } from "react";
+import { CeldaPersona } from "@/components/Iniciales";
 import { SelectorColaborador } from "@/components/SelectorColaborador";
 import { AlertaError, Boton, Campo, Casilla, Dialogo, Entrada, Insignia, PieFormulario, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -94,9 +95,9 @@ function Periodo() {
         filas={p?.filas}
         cargando={periodo.isLoading}
         clave={(f) => f.colaborador_id}
-        vacio="Sin contratos vigentes"
+        vacio="Sin contratos vigentes" ilustracion="personas"
         columnas={[
-          { titulo: "Colaborador", celda: (f) => <><p className="font-medium">{f.colaborador_nombre}</p><p className="text-xs text-slate-500">{f.cargo_nombre} · ingreso {fecha(f.ingreso)}</p></> },
+          { titulo: "Colaborador", celda: (f) => <CeldaPersona nombre={f.colaborador_nombre} detalle={`${f.cargo_nombre} · ingreso ${fecha(f.ingreso)}`} /> },
           { titulo: "Derecho", celda: (f) => <><Insignia tono={f.elegible ? "exito" : "neutro"}>{f.elegible ? "Sí" : "No"}</Insignia><p className="mt-0.5 text-xs text-slate-500">{f.motivo}</p></> },
           { titulo: "Elementos del cargo", celda: (f) => f.elementos.length ? <span className="text-xs">{f.elementos.map((e) => `${e.cantidad} × ${e.nombre}`).join(", ")}</span> : <span className="text-xs text-amber-700">Sin matriz</span> },
           {
@@ -154,7 +155,7 @@ function Catalogo() {
           filas={elementos.data}
           cargando={elementos.isLoading}
           clave={(e) => e.id}
-          vacio="Sin elementos"
+          vacio="Sin elementos" ilustracion="escudo" accion={<Boton tamano="sm" variante="secundario" onClick={() => setNuevo(true)}>Crear elemento</Boton>} compacto
           columnas={[
             { titulo: "Elemento", celda: (e) => <><p>{e.nombre}</p>{e.norma_tecnica && <p className="text-xs text-slate-500">{e.norma_tecnica}</p>}</> },
             { titulo: "Tipo", celda: (e) => <Insignia tono={e.tipo === "epp" ? "info" : "neutro"}>{e.tipo === "epp" ? "EPP" : "Dotación"}</Insignia> },
@@ -175,7 +176,7 @@ function Catalogo() {
           filas={matriz.data}
           cargando={matriz.isLoading}
           clave={(m) => m.id}
-          vacio="Sin elementos"
+          vacio="Sin elementos" ilustracion="escudo" compacto
           columnas={[
             { titulo: "Cargo", celda: (m) => m.cargo_nombre },
             { titulo: "Elemento", celda: (m) => `${m.cantidad} × ${m.elemento_nombre}` },
@@ -223,9 +224,9 @@ function Entregas() {
         filas={entregas.data}
         cargando={entregas.isLoading}
         clave={(e) => e.id}
-        vacio="Sin entregas"
+        vacio="Sin entregas" ilustracion="escudo" accion={<Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}>Registrar entrega</Boton>}
         columnas={[
-          { titulo: "Colaborador", celda: (e) => <span className="font-medium">{e.colaborador_nombre}</span> },
+          { titulo: "Colaborador", celda: (e) => <CeldaPersona nombre={e.colaborador_nombre} /> },
           { titulo: "Fecha", celda: (e) => fecha(e.fecha) },
           { titulo: "Elemento", celda: (e) => `${e.cantidad} × ${e.elemento_nombre}${e.talla ? ` (talla ${e.talla})` : ""}` },
           { titulo: "Motivo", celda: (e) => <span className="text-xs">{MOTIVO[e.motivo]}{e.dotacion_numero && ` · entrega ${e.dotacion_numero}/${e.dotacion_anio}`}</span> },

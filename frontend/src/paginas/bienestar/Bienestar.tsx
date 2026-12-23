@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { AddRegular, PeopleRegular, PollRegular } from "@fluentui/react-icons";
 import { useState } from "react";
+import { CeldaPersona } from "@/components/Iniciales";
 import { SelectorColaborador, useColaboradoresActivos } from "@/components/SelectorColaborador";
 import { AlertaError, AreaTexto, Boton, BotonEnlace, Campo, Casilla, Dato, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -127,7 +128,7 @@ function PlanAnual() {
               filas={actividades.data}
               cargando={actividades.isLoading}
               clave={(a) => a.id}
-              vacio="Sin actividades"
+              vacio="Sin actividades" ilustracion="calendario" accion={<Boton tamano="sm" variante="secundario" onClick={() => setNueva(true)}>Programar actividad</Boton>}
               columnas={[
                 { titulo: "Actividad", celda: (a) => <><p className="font-medium">{a.nombre}</p><p className="text-xs text-slate-500">{TIPOS_ACTIVIDAD[a.tipo]}{a.aliado && ` · ${a.aliado}`}{a.incluye_familia && " · con familia"}</p></> },
                 { titulo: "Fecha", celda: (a) => fecha(a.fecha_programada) },
@@ -201,9 +202,9 @@ function Beneficios() {
           filas={otorgados.data}
           cargando={otorgados.isLoading}
           clave={(o) => o.id}
-          vacio="Sin beneficios otorgados"
+          vacio="Sin beneficios otorgados" ilustracion="grafico" accion={<Boton tamano="sm" variante="secundario" onClick={() => setAbierto(true)}>Otorgar beneficio</Boton>}
           columnas={[
-            { titulo: "Colaborador", celda: (o) => <span className="font-medium">{o.colaborador_nombre}</span> },
+            { titulo: "Colaborador", celda: (o) => <CeldaPersona nombre={o.colaborador_nombre} /> },
             { titulo: "Fecha", celda: (o) => fecha(o.fecha) },
             { titulo: "Beneficio", celda: (o) => <><p>{o.beneficio_nombre}</p><p className="text-xs text-slate-500">{o.motivo}</p></> },
             { titulo: "Valor", celda: (o) => <span className="text-xs">{o.valor ? cop(o.valor) : "—"}{o.genera_novedad_prenomina && <Insignia className="ml-1!" tono="info">Prenómina</Insignia>}</span> },

@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { AddRegular, DeleteRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertaError, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Pestanas, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { CeldaPersona } from "@/components/Iniciales";
+import { AlertaError, Boton, Campo, Casilla, Dialogo, EncabezadoPagina, Entrada, Filtro, Insignia, Pestanas, PieFormulario, Seleccion, Tabla, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion, useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -45,28 +46,25 @@ function Procesos({ tipo }: { tipo: TipoProceso }) {
   const navegar = useNavigate();
   const [estado, setEstado] = useState<EstadoProceso | "">("abierto");
   const procesos = useQuery({
-    queryKey: ["procesos", empresa?.id, tipo, estado],
-    queryFn: () => api<ProcesoResumen[]>("/ciclo-vida/procesos", { query: { empresa_id: empresa?.id, tipo, estado } }),
+    queryKey: ["procesos", empresa?.id, tipo],
+    queryFn: () => api<ProcesoResumen[]>("/ciclo-vida/procesos", { query: { empresa_id: empresa?.id, tipo } }),
     enabled: !!empresa,
   });
+  const cuantos = (e: EstadoProceso) => procesos.data?.filter((p) => p.estado === e).length;
   return (
     <Tarjeta>
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3">
-        <Seleccion className="w-full! sm:ml-auto! sm:w-40!" value={estado} onChange={(e) => setEstado(e.target.value as EstadoProceso | "")} aria-label="Estado">
-          <option value="abierto">Abiertos</option>
-          <option value="cerrado">Cerrados</option>
-          <option value="cancelado">Cancelados</option>
-          <option value="">Todos</option>
-        </Seleccion>
+        <Filtro etiqueta="Estado" valor={estado} alCambiar={setEstado} opciones={[{ valor: "", etiqueta: "Todos", cantidad: procesos.data?.length }, { valor: "abierto", etiqueta: "Abiertos", cantidad: cuantos("abierto") }, { valor: "cerrado", etiqueta: "Cerrados", cantidad: cuantos("cerrado") }, { valor: "cancelado", etiqueta: "Cancelados", cantidad: cuantos("cancelado") }]} />
       </div>
       <Tabla
-        filas={procesos.data}
+        filas={procesos.data?.filter((p) => !estado || p.estado === estado)}
         cargando={procesos.isLoading}
         clave={(p) => p.id}
-        vacio={tipo === "onboarding" ? "Sin ingresos" : "Sin retiros"}
+        vacio={`Sin ${tipo === "onboarding" ? "ingresos" : "retiros"}${estado === "abierto" ? " abiertos" : ""}`}
+        ilustracion={estado === "abierto" ? "alDia" : "personas"}
         alSeleccionar={(p) => navegar(`/ciclo-vida/${p.id}`)}
         columnas={[
-          { titulo: "Colaborador", celda: (p) => <><p className="font-medium">{p.colaborador_nombre}</p><p className="text-xs text-slate-500">{p.cargo_nombre} · {p.area_nombre ?? "sin área"}</p></> },
+          { titulo: "Colaborador", celda: (p) => <CeldaPersona nombre={p.colaborador_nombre} detalle={`${p.cargo_nombre} · ${p.area_nombre ?? "sin área"}`} /> },
           { titulo: tipo === "onboarding" ? "Ingreso" : "Retiro", celda: (p) => fecha(p.fecha_evento) },
           { titulo: "Contrato", celda: (p) => <span className="font-mono text-xs">{p.contrato_numero}</span> },
           { titulo: "Avance", celda: (p) => <Avance valor={p.avance} /> },
@@ -165,7 +163,7 @@ function Plantillas() {
             </ol>
           </Tarjeta>
         ))}
-        {plantillas.data?.length === 0 && <Tarjeta className="p-5 text-sm text-slate-600">Sin plantillas propias: se usa la lista por defecto</Tarjeta>}
+        {plantillas.data?.length === 0 && <Tarjeta><Vacio ilustracion="documento">Sin plantillas propias: se usa la lista por defecto</Vacio></Tarjeta>}
       </div>
       <Dialogo abierto={nueva} alCambiar={setNueva} titulo="Nueva plantilla" ancho="3xl">
         <NuevaPlantilla alCerrar={() => setNueva(false)} />

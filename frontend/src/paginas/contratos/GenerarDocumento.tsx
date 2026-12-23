@@ -170,7 +170,7 @@ export function DocumentosContrato({ contrato, otrosies }: { contrato: Contrato;
         filas={generados.data}
         cargando={generados.isLoading}
         clave={(d) => d.id}
-        vacio="Sin documentos"
+        vacio="Sin documentos" ilustracion="documento" compacto
         columnas={[
           { titulo: "Documento", celda: (d) => (<><p className="font-medium">{d.nombre}</p><p className="text-xs text-slate-500">Plantilla: {d.plantilla}</p></>) },
           { titulo: "Generado", celda: (d) => fecha(d.generado_el) },

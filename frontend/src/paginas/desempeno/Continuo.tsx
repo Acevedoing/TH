@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AddRegular, ArrowTrendingRegular, CheckboxCheckedRegular, CheckboxUncheckedRegular, CommentAddRegular, LockClosedRegular, SendRegular, ThumbLikeRegular } from "@fluentui/react-icons";
 import { useEffect, useMemo, useState } from "react";
-import { AlertaError, AreaTexto, Boton, Campo, Cargando, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tarjeta } from "@/components/ui";
+import { AlertaError, AreaTexto, Boton, Campo, Cargando, Casilla, Dialogo, EncabezadoPagina, Entrada, Insignia, Pestanas, PieFormulario, Seleccion, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
 import { etiqueta, cn, fecha, hoyISO } from "@/lib/formato";
@@ -242,7 +242,7 @@ function Solicitudes() {
   if (lista.isLoading) return <Cargando />;
   return (
     <>
-      {!lista.data?.length ? <Tarjeta className="p-6 text-center text-sm text-slate-500">Sin solicitudes</Tarjeta> : (
+      {!lista.data?.length ? <Tarjeta><Vacio ilustracion="mensaje">Sin solicitudes</Vacio></Tarjeta> : (
         <div className="space-y-2">
           {lista.data.map((x) => (
             <Tarjeta key={x.id} className="flex flex-wrap items-center gap-3 p-4">

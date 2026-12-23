@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { LockClosedRegular, TableRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { BarraSegmentada, GraficoLinea, segmentos } from "@/components/graficos";
-import { AlertaError, Ayuda, Boton, Cargando, EncabezadoPagina, Entrada, Seleccion, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, Ayuda, Boton, Cargando, EncabezadoPagina, Entrada, Seleccion, Tabla, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useCatalogoOrganizacion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -49,7 +49,7 @@ function Barras({ titulo, datos, unidad = "" }: { titulo: string; datos: Record<
   return (
     <Tarjeta className="p-4">
       <h2 className="mb-3 text-sm font-semibold">{titulo}</h2>
-      {filas.length === 0 ? <p className="text-sm text-slate-500">Sin datos</p> : (
+      {filas.length === 0 ? <Vacio ilustracion="grafico" compacto>Sin datos</Vacio> : (
         <ul className="space-y-2">
           {filas.map(([etiqueta, valor]) => (
             <li key={etiqueta} className="group" title={`${etiqueta}: ${num(valor)}${unidad}`}>

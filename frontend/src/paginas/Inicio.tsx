@@ -1,15 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarAddRegular } from "@fluentui/react-icons";
+import { CalendarAddRegular, DocumentSignatureRegular, FingerprintRegular, MegaphoneRegular, PersonAddRegular } from "@fluentui/react-icons";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AlertasCriticas } from "@/components/AlertasCriticas";
 import { BarraSegmentada, EnlaceTarjeta, ESTADO, GraficoLinea, segmentos, TarjetaResumen } from "@/components/graficos";
+import { categoria } from "@/components/menu";
 import { PilaAvatares } from "@/components/Iniciales";
 import { ListaPendientes, usePendientes } from "@/components/Pendientes";
-import { Boton, BotonEnlace, Cargando, EncabezadoPagina, Tarjeta } from "@/components/ui";
+import { Anillo, Portada, useBotonesPortada } from "@/components/Portada";
+import { Boton, BotonEnlace, Cargando, EncabezadoPagina, Filtro, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useEmpresa } from "@/lib/empresa";
-import { cn, contar, fecha, hoyISO } from "@/lib/formato";
+import { cn, fecha, hoyISO, hoyLargo, numero } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { AlertaVencimiento, CuotaSena, EstadoConfiguracion, Pagina, SaldoVacaciones, TableroAnalitica } from "@/lib/tipos";
 import { BotonCertificadoLaboral } from "./colaboradores/CertificadoLaboral";
@@ -61,8 +63,28 @@ function ConfiguracionGuiada() {
   );
 }
 
+const useSaldo = (colaboradorId: string) => useQuery({ queryKey: ["saldo", colaboradorId], queryFn: () => api<SaldoVacaciones>(`/tiempos/vacaciones/${colaboradorId}/saldo`), retry: false });
+
+/** Vacaciones disponibles en la portada del colaborador. */
+function MisVacaciones({ colaboradorId }: { colaboradorId: string }) {
+  const saldo = useSaldo(colaboradorId).data;
+  if (!saldo) return null;
+  const disponible = Number(saldo.saldo_disponible);
+  const corto = disponible.toLocaleString("es-CO", { maximumFractionDigits: 1 });
+  return (
+    <div className="flex items-center gap-4">
+      <Anillo valor={disponible} total={Number(saldo.causados)} texto={corto} etiqueta={`${numero(disponible)} días de vacaciones disponibles de ${numero(saldo.causados)} causados`} />
+      <div className="text-sm">
+        <p className="font-semibold">Días de vacaciones</p>
+        <p className="text-[13px]">{numero(saldo.causados)} causados</p>
+        {Number(saldo.pendientes) > 0 && <p className="text-[13px]">{numero(saldo.pendientes)} por aprobar</p>}
+      </div>
+    </div>
+  );
+}
+
 function MiTiempo({ colaboradorId }: { colaboradorId: string }) {
-  const saldo = useQuery({ queryKey: ["saldo", colaboradorId], queryFn: () => api<SaldoVacaciones>(`/tiempos/vacaciones/${colaboradorId}/saldo`), retry: false });
+  const saldo = useSaldo(colaboradorId);
   return (
     <Bloque titulo="Mi espacio" enlace={{ a: `/colaboradores/${colaboradorId}`, texto: "Expediente" }}>
       <div className="space-y-4 p-4 sm:px-5">
@@ -97,8 +119,10 @@ function QuienNoEsta() {
     </li>
   );
   return (
-    <Bloque titulo="Quién no está" enlace={{ a: "/calendario", texto: "Calendario" }}>
-      {ausencias.isLoading ? <Cargando /> : (
+    <Bloque titulo="Quién no está" className="flex grow flex-col" enlace={{ a: "/calendario", texto: "Calendario" }}>
+      {ausencias.isLoading ? <Cargando /> : !hoyFuera.length && !proximas.length ? (
+        <Vacio ilustracion="calendario" className="grow">Equipo completo</Vacio>
+      ) : (
         <div className="space-y-4 p-4 text-sm sm:px-5">
           <div className="flex min-h-9 items-center justify-between gap-3">
             <p className="text-3xl font-semibold tabular-nums">{hoyFuera.length}<span className="ml-1.5 text-sm font-normal text-slate-500">hoy</span></p>
@@ -127,14 +151,10 @@ function Tendencia({ tablero }: { tablero: TableroAnalitica | undefined }) {
   const [serie, setSerie] = useState<keyof typeof TENDENCIAS>("planta");
   const t = TENDENCIAS[serie];
   return (
-    <Tarjeta className="p-4 sm:p-5 lg:col-span-2">
+    <Tarjeta className="col-span-2 flex flex-col p-4 sm:p-5 lg:col-start-3 lg:row-span-2 lg:row-start-1">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">Últimos 12 meses</h2>
-        <div className="flex rounded-lg bg-gray-100 p-0.5" role="group" aria-label="Indicador">
-          {(Object.keys(TENDENCIAS) as (keyof typeof TENDENCIAS)[]).map((k) => (
-            <button key={k} type="button" aria-pressed={serie === k} onClick={() => setSerie(k)} className={cn("cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium max-lg:py-2.5", serie === k ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900")}>{TENDENCIAS[k].titulo}</button>
-          ))}
-        </div>
+        <Filtro etiqueta="Indicador" valor={serie} alCambiar={setSerie} opciones={(Object.keys(TENDENCIAS) as (keyof typeof TENDENCIAS)[]).map((k) => ({ valor: k, etiqueta: TENDENCIAS[k].titulo }))} />
       </div>
       {tablero ? <GraficoLinea nombre={t.titulo} sufijo={t.sufijo} enteros={t.enteros} puntos={tablero.tendencia.map((m) => ({ etiqueta: m.etiqueta, valor: t.valor(m) }))} /> : <Cargando />}
     </Tarjeta>
@@ -172,63 +192,62 @@ export function Inicio() {
   const vencidos = alertas?.filter((a) => !a.preaviso_notificado_el && a.fecha_limite_preaviso < hoy).length ?? 0;
   const formacion = tablero?.formacion;
 
-  const bandeja = (
-    <Bloque titulo="Mis pendientes" enlace={lista.length > 5 ? { a: "/pendientes", texto: "Ver todos" } : undefined} className={verTablero ? "lg:col-span-3" : "lg:col-span-2"}>
-      <div className="pt-1 pb-2"><ListaPendientes limite={5} /></div>
-    </Bloque>
+  const boton = useBotonesPortada();
+  // Quien solo se gestiona a sí mismo ve lo suyo en la portada; los demás, sus accesos de gestión.
+  const propio = !verPersonal ? me?.colaborador_id : null;
+  const comunica = puede("comunicados:gestionar", "empresa");
+  const gestion = empresa && (gestionaPersonal || gestionaContratos || comunica) && (
+    <div className="flex flex-wrap gap-2">
+      {gestionaPersonal && <BotonEnlace a="/colaboradores" estado={{ nuevo: true }} variante="secundario" className={boton.vidrio}><PersonAddRegular /> Colaborador</BotonEnlace>}
+      {gestionaContratos && <BotonEnlace a="/contratos" estado={{ nuevo: true }} variante="secundario" className={boton.vidrio}><DocumentSignatureRegular /> Contrato</BotonEnlace>}
+      {comunica && <BotonEnlace a="/comunicados?ver=gestion" estado={{ nuevo: true }} variante="secundario" className={boton.vidrio}><MegaphoneRegular /> Comunicado</BotonEnlace>}
+    </div>
   );
-  const miTiempo = me?.colaborador_id && <MiTiempo colaboradorId={me.colaborador_id} />;
 
   return (
     <>
-      <EncabezadoPagina
-        titulo={`Hola, ${me?.nombre.split(" ")[0]}`}
-        descripcion={!verPersonal && lista.length ? `${contar(lista.length, "pendiente")}${urgentes ? `, ${contar(urgentes, "urgente")}` : ""}` : undefined}
-      />
-      <AlertasCriticas contratos={verContratos ? alertas : undefined} cuota={cuota} />
+      <Portada titulo={`Hola, ${me?.nombre.split(" ")[0]}`} sobre={hoyLargo()} lado={propio ? <MisVacaciones colaboradorId={propio} /> : gestion}>
+        <AlertasCriticas contratos={verContratos ? alertas : undefined} cuota={cuota} />
+        {propio && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {puede("asistencia:marcar") && <BotonEnlace a="/marcar" variante="secundario" className={boton.claro}><FingerprintRegular /> Marcar asistencia</BotonEnlace>}
+            {puede("novedades:solicitar") && <BotonEnlace a="/novedades" variante="secundario" className={boton.vidrio}><CalendarAddRegular /> Vacaciones</BotonEnlace>}
+            <BotonCertificadoLaboral colaboradorId={propio} texto="Certificado" className={boton.vidrio} />
+          </div>
+        )}
+      </Portada>
 
-      {verPersonal && (
-        <div className="mb-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
-          {verTablero
-            ? <TarjetaResumen titulo="Planta" ayuda="Personas con contrato vigente hoy, sin los que ya pasaron su fecha de fin." valor={tablero?.planta.activos ?? "—"} enlace={{ a: "/colaboradores" }}><BarraSegmentada datos={segmentos(tablero?.planta.por_area ?? {})} /></TarjetaResumen>
-            : <TarjetaResumen titulo="Colaboradores" valor={activos ?? "—"} enlace={{ a: "/colaboradores" }} />}
-          <TarjetaResumen titulo="Pendientes" valor={pendientes.data ? lista.length : "—"} enlace={{ a: "/pendientes" }}>
+      {/* Cuadrícula de piezas de distinto tamaño: cifras, tendencia (2 × 2), bandeja y equipo. */}
+      <div className="escalonado grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {verPersonal && (verTablero ? (
+          <TarjetaResumen titulo="Planta" seccion={categoria("Personas")} ayuda="Personas con contrato vigente hoy, sin los que ya pasaron su fecha de fin." valor={tablero?.planta.activos ?? "—"} enlace={{ a: "/colaboradores" }}><BarraSegmentada datos={segmentos(tablero?.planta.por_area ?? {})} /></TarjetaResumen>
+        ) : (
+          <TarjetaResumen titulo="Colaboradores" seccion={categoria("Personas")} valor={activos ?? "—"} enlace={{ a: "/colaboradores" }} />
+        ))}
+        {verPersonal && (
+          <TarjetaResumen titulo="Pendientes" seccion={categoria("Mi espacio")} className={!verTablero && !verContratos ? "lg:col-span-2" : undefined} valor={pendientes.data ? lista.length : "—"} enlace={{ a: "/pendientes" }}>
             <BarraSegmentada datos={[{ etiqueta: "Urgentes", valor: urgentes, color: ESTADO.mal }, { etiqueta: "Otros", valor: lista.length - urgentes, color: ESTADO.neutro }]} />
           </TarjetaResumen>
-          {verContratos && (
-            <TarjetaResumen titulo="Contratos por vencer" valor={alertas?.length ?? "—"} unidad="en 45 días" enlace={{ a: "/contratos/vencimientos" }}>
+        )}
+        {verPersonal && verContratos && (
+          <TarjetaResumen titulo="Contratos por vencer" seccion={categoria("Contratación")} className={verTablero ? undefined : "max-lg:col-span-2 lg:col-span-2"} valor={alertas?.length ?? "—"} unidad="en 45 días" enlace={{ a: "/contratos/vencimientos" }}>
               <BarraSegmentada datos={[{ etiqueta: "Preaviso vencido", valor: vencidos, color: ESTADO.mal }, { etiqueta: "Por decidir", valor: (alertas?.length ?? 0) - vencidos - notificados, color: ESTADO.aviso }, { etiqueta: "Notificado", valor: notificados, color: ESTADO.bien }]} />
             </TarjetaResumen>
-          )}
-          {formacion && (
-            <TarjetaResumen titulo="Formación al día" valor={formacion.cumplimiento === null ? "—" : `${Number(formacion.cumplimiento).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`} enlace={{ a: "/formacion" }}>
-              <BarraSegmentada datos={[{ etiqueta: "Al día", valor: formacion.al_dia, color: ESTADO.bien }, { etiqueta: "Vencidos", valor: formacion.vencidos, color: ESTADO.mal }, { etiqueta: "Pendientes", valor: Math.max(0, formacion.requisitos - formacion.al_dia - formacion.vencidos), color: ESTADO.neutro }]} />
-            </TarjetaResumen>
-          )}
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
-        {verTablero ? (
-          <>
-            <Tendencia tablero={tablero} />
-            <div className="space-y-4">
-              {verEquipo && <QuienNoEsta />}
-              {miTiempo}
-              {gestionaPersonal && <ConfiguracionGuiada />}
-            </div>
-            {bandeja}
-          </>
-        ) : (
-          <>
-            {bandeja}
-            <div className="space-y-4">
-              {miTiempo}
-              {verEquipo && <QuienNoEsta />}
-              {gestionaPersonal && <ConfiguracionGuiada />}
-            </div>
-          </>
         )}
+        {verPersonal && verTablero && (
+          <TarjetaResumen titulo="Formación al día" seccion={categoria("Desarrollo")} valor={!formacion || formacion.cumplimiento === null ? "—" : `${Number(formacion.cumplimiento).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`} enlace={{ a: "/formacion" }}>
+              <BarraSegmentada datos={!formacion ? [] : [{ etiqueta: "Al día", valor: formacion.al_dia, color: ESTADO.bien }, { etiqueta: "Vencidos", valor: formacion.vencidos, color: ESTADO.mal }, { etiqueta: "Pendientes", valor: Math.max(0, formacion.requisitos - formacion.al_dia - formacion.vencidos), color: ESTADO.neutro }]} />
+            </TarjetaResumen>
+        )}
+        {verTablero && <Tendencia tablero={tablero} />}
+        <Bloque titulo="Mis pendientes" enlace={lista.length > 5 ? { a: "/pendientes", texto: "Ver todos" } : undefined} className={propio && !verEquipo ? "col-span-full" : "col-span-2"}>
+          <div className="pt-1 pb-2"><ListaPendientes limite={5} /></div>
+        </Bloque>
+        <div className="col-span-2 flex flex-col gap-3 empty:hidden sm:gap-4">
+          {me?.colaborador_id && !propio && <MiTiempo colaboradorId={me.colaborador_id} />}
+          {verEquipo && <QuienNoEsta />}
+          {gestionaPersonal && <ConfiguracionGuiada />}
+        </div>
       </div>
       {!me?.colaborador_id && !verPersonal && (
         <Tarjeta className="mt-4 p-5 text-sm text-slate-600">Usuario sin colaborador vinculado</Tarjeta>

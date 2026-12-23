@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Iniciales } from "@/components/Iniciales";
 import { PanelPersona } from "@/components/PanelPersona";
-import { AlertaError, Boton, BotonEnlace, Cargando, EncabezadoPagina, Entrada, Seleccion, Tarjeta } from "@/components/ui";
+import { AlertaError, Boton, BotonEnlace, Cargando, EncabezadoPagina, Entrada, Seleccion, Tarjeta, Vacio } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useEmpresa } from "@/lib/empresa";
 import { antiguedad, cn, cop, fecha } from "@/lib/formato";
@@ -185,6 +185,7 @@ export function Directorio() {
       {personas.isLoading ? <Cargando /> : personas.error ? <AlertaError error={personas.error} /> : (
         <>
           <p className="mb-2 text-xs text-slate-500">{lista.length} {lista.length === 1 ? "persona" : "personas"}</p>
+          {!lista.length && <Tarjeta><Vacio ilustracion={texto || area ? "lupa" : "personas"} accion={(texto || area) && <Boton tamano="sm" variante="secundario" onClick={() => { setTexto(""); setArea(""); }}>Limpiar filtros</Boton>}>{texto || area ? "Sin resultados" : "Sin personas"}</Vacio></Tarjeta>}
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {lista.map((p) => <TarjetaPersona key={p.id} p={p} jefe={p.jefe_id ? porId.get(p.jefe_id) : undefined} resaltada={p.id === resaltada} alAbrir={() => elegir(p.id)} />)}
           </div>
@@ -263,7 +264,7 @@ export function Organigrama() {
           <Tarjeta className="overflow-x-auto p-4">
             {conEquipo.length ? (
               <ul>{conEquipo.map((r) => <Nodo key={r.id} p={r} hijos={hijos} nivel={0} abiertos={actuales} alternar={alternar} />)}</ul>
-            ) : <p className="text-sm text-slate-500">Sin jefes registrados</p>}
+            ) : <Vacio ilustracion="personas">Sin jefes registrados</Vacio>}
           </Tarjeta>
           {sueltos.length > 0 && (
             <Tarjeta className="p-4">

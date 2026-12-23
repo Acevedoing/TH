@@ -34,6 +34,7 @@ import {
   PollRegular,
   RibbonRegular,
   ScalesRegular,
+  SettingsRegular,
   ShieldCheckmarkRegular,
   ShieldRegular,
   SignatureRegular,
@@ -51,17 +52,29 @@ export interface ItemMenu {
   permiso?: [string, Alcance?];
   /** Solo para usuarios vinculados a un colaborador (autoservicio). */
   propio?: boolean;
+  /** Solo para quien puede ver el directorio de la empresa. */
+  directorio?: boolean;
 }
 
 export interface SeccionMenu {
   titulo: string;
+  /** Color propio de la categoría: identifica, no indica estado. Siempre junto a su ícono y su nombre. */
+  icono?: FluentIcon;
+  color?: string;
+  fondo?: string;
   items: ItemMenu[];
 }
+
+/** Color de una categoría del menú, para repetirlo en las tarjetas de sus datos. */
+export const categoria = (titulo: string) => SECCIONES.find((s) => s.titulo === titulo)!;
 
 export const SECCIONES: SeccionMenu[] = [
   { titulo: "", items: [{ a: "/", titulo: "Inicio", icono: HomeRegular }, { a: "/pendientes", titulo: "Mis pendientes", icono: MailInboxRegular }] },
   {
     titulo: "Mi espacio",
+    icono: PersonRegular,
+    color: "#1e56a3",
+    fondo: "#e8f0fb",
     items: [
       { a: "/mi-ficha", titulo: "Mi ficha", icono: PersonRegular, propio: true },
       { a: "/marcar", titulo: "Marcar asistencia", icono: FingerprintRegular, permiso: ["asistencia:marcar"], propio: true },
@@ -77,28 +90,37 @@ export const SECCIONES: SeccionMenu[] = [
     ],
   },
   {
-    titulo: "Nuestra gente",
+    titulo: "Personas",
+    icono: PeopleRegular,
+    color: "#0f766e",
+    fondo: "#e2f5f2",
     items: [
-      { a: "/directorio", titulo: "Directorio", icono: ContactCardRegular },
-      { a: "/organigrama", titulo: "Organigrama", icono: OrganizationRegular },
-      { a: "/reconocimientos", titulo: "Reconocimientos", icono: RibbonRegular, permiso: ["cultura:participar"] },
+      { a: "/colaboradores", titulo: "Colaboradores", icono: PeopleRegular, permiso: ["colaboradores:leer", "equipo"] },
+      { a: "/directorio", titulo: "Directorio", icono: ContactCardRegular, directorio: true },
+      { a: "/organigrama", titulo: "Organigrama", icono: OrganizationRegular, directorio: true },
+      { a: "/documentos", titulo: "Documentos y firmas", icono: DocumentRegular, permiso: ["colaboradores:gestionar", "empresa"] },
+      { a: "/reconocimientos", titulo: "Reconocimientos", icono: RibbonRegular, permiso: ["cultura:participar"], directorio: true },
     ],
   },
   {
-    titulo: "Personal",
+    titulo: "Contratación",
+    icono: DocumentSignatureRegular,
+    color: "#6d46c4",
+    fondo: "#f0ebfb",
     items: [
-      { a: "/colaboradores", titulo: "Colaboradores", icono: PeopleRegular, permiso: ["colaboradores:leer", "equipo"] },
+      { a: "/seleccion", titulo: "Selección", icono: BriefcaseRegular, permiso: ["seleccion:evaluar"] },
       { a: "/contratos", titulo: "Contratos", icono: DocumentSignatureRegular, permiso: ["contratos:leer", "equipo"] },
       { a: "/contratos/vencimientos", titulo: "Vencimientos", icono: AlertRegular, permiso: ["contratos:leer", "equipo"] },
       { a: "/contratos/plantillas", titulo: "Plantillas", icono: DocumentTextRegular, permiso: ["contratos:gestionar", "empresa"] },
-      { a: "/documentos", titulo: "Documentos y firmas", icono: DocumentRegular, permiso: ["colaboradores:gestionar", "empresa"] },
-      { a: "/seleccion", titulo: "Selección", icono: BriefcaseRegular, permiso: ["seleccion:evaluar"] },
       { a: "/ciclo-vida", titulo: "Ingresos y retiros", icono: ArrowSwapRegular, permiso: ["ciclo_vida:gestionar", "empresa"] },
       { a: "/paz-salvo", titulo: "Paz y salvo", icono: ClipboardCheckmarkRegular, permiso: ["paz_salvo:aprobar", "equipo"] },
     ],
   },
   {
     titulo: "Tiempos",
+    icono: ClockRegular,
+    color: "#a64b08",
+    fondo: "#fdf0e0",
     items: [
       { a: "/jornadas", titulo: "Asistencia", icono: TimerRegular, permiso: ["novedades:leer", "equipo"] },
       { a: "/calendario", titulo: "Calendario del equipo", icono: CalendarWeekNumbersRegular, permiso: ["novedades:leer", "equipo"] },
@@ -109,19 +131,33 @@ export const SECCIONES: SeccionMenu[] = [
   },
   {
     titulo: "Desarrollo",
+    icono: HatGraduationRegular,
+    color: "#b4327a",
+    fondo: "#fcebf4",
     items: [
       { a: "/formacion", titulo: "Formación", icono: HatGraduationRegular, permiso: ["formacion:gestionar", "empresa"] },
+      { a: "/desempeno", titulo: "Desempeño", icono: TargetArrowRegular, permiso: ["desempeno:gestionar", "empresa"] },
       { a: "/encuestas", titulo: "Encuestas y clima", icono: PollRegular, permiso: ["encuestas:gestionar", "empresa"] },
       { a: "/planes-accion", titulo: "Planes de acción", icono: ClipboardTaskRegular, permiso: ["encuesta_resultado:ver", "empresa"] },
       { a: "/comunicados", titulo: "Comunicados", icono: MegaphoneRegular, permiso: ["comunicados:gestionar", "empresa"] },
-      { a: "/desempeno", titulo: "Desempeño", icono: TargetArrowRegular, permiso: ["desempeno:gestionar", "empresa"] },
       { a: "/bienestar", titulo: "Bienestar", icono: BalloonRegular, permiso: ["bienestar:gestionar", "empresa"] },
+    ],
+  },
+  {
+    titulo: "Analítica",
+    icono: DataBarVerticalRegular,
+    color: "#0e7490",
+    fondo: "#e1f4f9",
+    items: [
       { a: "/analitica", titulo: "Analítica de personas", icono: DataBarVerticalRegular, permiso: ["analitica:ver", "empresa"] },
       { a: "/rotacion", titulo: "Rotación y retención", icono: ArrowTrendingDownRegular, permiso: ["analitica:ver", "empresa"] },
     ],
   },
   {
     titulo: "SST",
+    icono: ShieldRegular,
+    color: "#2f7d32",
+    fondo: "#e8f5e9",
     items: [
       { a: "/sst", titulo: "Seguridad y salud", icono: ShieldRegular, permiso: ["sst:leer", "empresa"] },
       { a: "/comites", titulo: "Comités", icono: PeopleTeamRegular, permiso: ["comites:leer", "empresa"] },
@@ -130,6 +166,9 @@ export const SECCIONES: SeccionMenu[] = [
   },
   {
     titulo: "Configuración",
+    icono: SettingsRegular,
+    color: "#52607a",
+    fondo: "#e9edf2",
     items: [
       { a: "/organizacion", titulo: "Organización", icono: BuildingRegular, permiso: ["colaboradores:gestionar", "empresa"] },
       { a: "/habeas-data", titulo: "Habeas data y entidades", icono: BuildingBankRegular, permiso: ["colaboradores:gestionar", "empresa"] },

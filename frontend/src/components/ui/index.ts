@@ -5,4 +5,7 @@ export * from "./campos";
 export * from "./contenedores";
 export * from "./dialogo";
 export * from "./escala";
+export * from "./filtro";
 export * from "./tabla";
+export * from "./vacio";
+export { movimientoDialogo, movimientoGlobo, movimientoPanel, Plegable } from "./movimiento";

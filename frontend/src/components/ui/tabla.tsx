@@ -1,5 +1,6 @@
 import { makeStyles, mergeClasses, shorthands, Skeleton, SkeletonItem, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, Text, tokens } from "@fluentui/react-components";
 import type { KeyboardEvent, ReactNode } from "react";
+import { Vacio, type Ilustracion } from "./vacio";
 
 const MOVIL = "@media (max-width: 767px)";
 
@@ -23,7 +24,7 @@ const useEstilos = makeStyles({
   celda: {
     height: "auto",
     padding: "13px 16px",
-    verticalAlign: "top",
+    verticalAlign: "middle",
     [MOVIL]: {
       display: "grid",
       gridTemplateColumns: "minmax(88px, 34%) minmax(0, 1fr)",
@@ -47,17 +48,23 @@ export interface Columna<T> {
   titulo: string;
   celda: (fila: T) => ReactNode;
   className?: string;
+  /** Acciones secundarias: con mouse aparecen al pasar por la fila o al llegar con el teclado; en pantallas táctiles siempre se ven. */
+  revelar?: boolean;
 }
 
 const alineacion = (className?: string) => (className?.includes("text-right") ? "derecha" : className?.includes("text-center") ? "centro" : undefined);
 
+/** Primeras columnas que llevan `CeldaPersona`. */
+const PERSONA = new Set(["Colaborador", "Miembro", "Firmante", "Usuario"]);
+
 /** Silueta con las mismas columnas de la tabla que se está cargando. */
-function SiluetaTabla({ columnas, filas = 5 }: { columnas: number; filas?: number }) {
+function SiluetaTabla({ columnas, persona, filas = 5 }: { columnas: number; persona: boolean; filas?: number }) {
   return (
-    <Skeleton aria-label="Cargando…">
+    <Skeleton aria-label="Cargando…" className="silueta">
       <div className="space-y-4 p-4">
         {Array.from({ length: filas }, (_, f) => (
-          <div key={f} className="flex gap-6">
+          <div key={f} className="flex items-center gap-6">
+            {persona && <div className="-mr-3"><SkeletonItem shape="circle" size={32} /></div>}
             {Array.from({ length: Math.min(columnas, 6) }, (_, c) => (
               <div key={c} className={c > 1 ? "hidden flex-1 md:block" : "flex-1"}>
                 <SkeletonItem style={{ width: c === 0 ? "85%" : "60%" }} />
@@ -76,7 +83,10 @@ export function Tabla<T>({
   filas,
   clave,
   cargando,
-  vacio = "No hay registros.",
+  vacio = "Sin registros",
+  ilustracion = "documento",
+  accion,
+  compacto,
   alSeleccionar,
 }: {
   columnas: Columna<T>[];
@@ -84,11 +94,18 @@ export function Tabla<T>({
   clave: (fila: T) => string;
   cargando?: boolean;
   vacio?: string;
+  ilustracion?: Ilustracion;
+  /** Lo que sigue cuando no hay filas; solo si la persona puede hacerlo. */
+  accion?: ReactNode;
+  /** Dibujo pequeño, para tablas dentro de una pantalla con más contenido. */
+  compacto?: boolean;
   alSeleccionar?: (fila: T) => void;
 }) {
   const e = useEstilos();
-  if (cargando) return <SiluetaTabla columnas={columnas.length} />;
-  if (!filas?.length) return <Text className={e.mensaje}>{vacio}</Text>;
+  if (cargando) return <SiluetaTabla columnas={columnas.length} persona={PERSONA.has(columnas[0]?.titulo)} />;
+  // Sin respuesta (error o consulta en espera) no se invita a crear nada.
+  if (!filas) return <Text className={e.mensaje}>{vacio}</Text>;
+  if (!filas.length) return <Vacio ilustracion={ilustracion} accion={accion} compacto={compacto}>{vacio}</Vacio>;
   return (
     <div className="overflow-x-auto">
       {/* Los roles van explícitos: con display:block el navegador deja de anunciar la tabla. */}
@@ -105,7 +122,7 @@ export function Tabla<T>({
             })}
           </TableRow>
         </TableHeader>
-        <TableBody role="rowgroup" className={e.cuerpo}>
+        <TableBody role="rowgroup" className={mergeClasses(e.cuerpo, "escalonado")}>
           {filas.map((fila) => (
             <TableRow
               key={clave(fila)}
@@ -126,7 +143,7 @@ export function Tabla<T>({
                 const vacia = contenido === null || contenido === undefined || contenido === false || contenido === "";
                 return (
                   <TableCell key={c.titulo} role="cell" data-titulo={c.titulo} className={mergeClasses(e.celda, (i === 0 || !c.titulo) && e.completa, vacia && e.vacia, c.className)}>
-                    <div className={e.contenido}>{contenido}</div>
+                    <div className={e.contenido}>{c.revelar ? <div className="revelar">{contenido}</div> : contenido}</div>
                   </TableCell>
                 );
               })}

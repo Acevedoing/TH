@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeftRegular, EyeOffRegular, LockClosedRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { CeldaPersona } from "@/components/Iniciales";
 import { AlertaError, Aviso, Boton, Cargando, EncabezadoPagina, Insignia, Seleccion, Tabla, Tarjeta } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAccion } from "@/lib/consultas";
@@ -115,9 +116,9 @@ export function ResultadosEncuesta() {
             filas={identificadas.data}
             cargando={identificadas.isLoading}
             clave={(x) => x.colaborador_id}
-            vacio="Sin respuestas"
+            vacio="Sin respuestas" ilustracion="mensaje"
             columnas={[
-              { titulo: "Colaborador", celda: (x) => <span className="font-medium">{x.colaborador_nombre}</span> },
+              { titulo: "Colaborador", celda: (x) => <CeldaPersona nombre={x.colaborador_nombre} /> },
               { titulo: "Fecha", celda: (x) => fecha(x.fecha) },
               { titulo: "Respuestas", celda: (x) => <dl className="space-y-1.5 text-sm">{Object.entries(x.respuestas).map(([k, v]) => <div key={k}><dt className="text-xs text-slate-500">{textos[k] ?? k}</dt><dd>{Array.isArray(v) ? v.join(", ") : String(v)}</dd></div>)}</dl> },
             ]}

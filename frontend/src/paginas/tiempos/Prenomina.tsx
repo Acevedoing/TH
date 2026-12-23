@@ -3,7 +3,7 @@ import { AddRegular, ArrowDownloadRegular, LockClosedRegular } from "@fluentui/r
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Tabla, Tarjeta } from "@/components/ui";
+import { AlertaError, Boton, Campo, Dialogo, EncabezadoPagina, Entrada, Insignia, PieFormulario, Tabla, Tarjeta, Vacio } from "@/components/ui";
 import { api, descargar } from "@/lib/api";
 import { mensajeError, useAccion } from "@/lib/consultas";
 import { useEmpresa } from "@/lib/empresa";
@@ -91,7 +91,7 @@ export function Prenomina() {
               ))}
             </ul>
           ) : (
-            <p className="p-4 text-sm text-slate-500">Sin cortes</p>
+            <Vacio ilustracion="calendario" compacto>Sin cortes</Vacio>
           )}
         </Tarjeta>
 
@@ -118,7 +118,7 @@ export function Prenomina() {
               filas={items.data}
               cargando={items.isLoading}
               clave={(i) => `${i.colaborador_id}-${i.concepto}-${i.detalle}`}
-              vacio="Sin novedades"
+              vacio="Sin novedades" ilustracion="documento"
               columnas={[
                 { titulo: "Colaborador", celda: (i) => (<><p className="font-medium">{i.nombre}</p><p className="text-xs text-slate-500">{i.documento}</p></>) },
                 { titulo: "C. costo", celda: (i) => i.centro_costo ?? "—" },
